@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل دورة التصويت - {{ school_settings.school_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-4xl font-bold">
+                        <i class="fas fa-edit text-yellow-300 ml-3"></i>
+                        تعديل دورة التصويت
+                    </h1>
+                    <p class="text-lg opacity-90 mt-2">{{ school_settings.school_name }}</p>
+                </div>
+                <a href="/admin/star-survey" class="bg-white/20 hover:bg-white/30 px-6 py-3 rounded-lg transition-all duration-300 backdrop-blur-sm">
+                    <i class="fas fa-arrow-right ml-2"></i>
+                    العودة للقائمة
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto py-8 px-4">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} bg-{{ 'red' if category == 'danger' else 'green' if category == 'success' else 'blue' if category == 'info' else 'yellow' }}-100 border border-{{ 'red' if category == 'danger' else 'green' if category == 'success' else 'blue' if category == 'info' else 'yellow' }}-400 text-{{ 'red' if category == 'danger' else 'green' if category == 'success' else 'blue' if category == 'info' else 'yellow' }}-700 px-4 py-3 rounded mb-4" role="alert">
+                            <div class="flex items-center">
+                                <i class="fas fa-{{ 'exclamation-triangle' if category == 'danger' else 'check-circle' if category == 'success' else 'info-circle' if category == 'info' else 'exclamation-circle' }} ml-2"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Edit Form -->
+        <div class="container p-8">
+            <div class="text-center mb-8">
+                <i class="fas fa-star text-6xl text-yellow-500 mb-4"></i>
+                <h2 class="text-3xl font-bold text-gray-800">تعديل دورة التصويت</h2>
+                <p class="text-gray-600 mt-2">{{ poll.title }}</p>
+            </div>
+
+            <form method="POST" action="/admin/star-survey/update/{{ poll.id }}" class="space-y-6" onsubmit="handleFormSubmit(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">
+                            <i class="fas fa-star text-yellow-500 ml-1"></i>
+                            عنوان الدورة
+                        </label>
+                        <select name="poll_title" id="pollTitleSelect" required onchange="toggleCustomTitle()" class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="">اختر عنوان الدورة</option>
+                            {% for title in poll_titles %}
+                                <option value="{{ title }}" {% if poll.title == title %}selected{% endif %}>
+                                    {{ title }}
+                                </option>
+                            {% endfor %}
+                            <option value="__custom__" {% if poll.title not in poll_titles %}selected{% endif %}>أخرى... (إدخال عنوان مخصص)</option>
+                        </select>
+                        <input type="text" name="custom_poll_title" id="customTitleInput" placeholder="أدخل عنوان مخصص..." 
+                               class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors mt-2 {% if poll.title in poll_titles %}hidden{% endif %}"
+                               value="{% if poll.title not in poll_titles %}{{ poll.title }}{% endif %}">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">الصف الدراسي</label>
+                        <select name="grade" required class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors">
+                            <option value="">اختر الصف</option>
+                            <option value="10" {% if poll.grade == '10' %}selected{% endif %}>10</option>
+                            <option value="11 أدبي" {% if poll.grade == '11 أدبي' %}selected{% endif %}>11 أدبي</option>
+                            <option value="11 علمي" {% if poll.grade == '11 علمي' %}selected{% endif %}>11 علمي</option>
+                            <option value="12 أدبي" {% if poll.grade == '12 أدبي' %}selected{% endif %}>12 أدبي</option>
+                            <option value="12 علمي" {% if poll.grade == '12 علمي' %}selected{% endif %}>12 علمي</option>
+                            <option value="أفضل فصل" {% if poll.grade == 'أفضل فصل' %}selected{% endif %}>أفضل فصل</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">تاريخ بداية التصويت</label>
+                        <input name="start_date" type="datetime-local" required 
+                               value="{{ poll.start_date.strftime('%Y-%m-%dT%H:%M') if poll.start_date else '' }}"
+                               class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors">
+                        <p class="text-xs text-gray-500 mt-1">التاريخ والوقت كما هو مسجل في قاعدة البيانات</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">تاريخ نهاية التصويت</label>
+                        <input name="end_date" type="datetime-local" required 
+                               value="{{ poll.end_date.strftime('%Y-%m-%dT%H:%M') if poll.end_date else '' }}"
+                               class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors">
+                        <p class="text-xs text-gray-500 mt-1">التاريخ والوقت كما هو مسجل في قاعدة البيانات</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">وصف الدورة (اختياري)</label>
+                    <textarea name="description" rows="4" placeholder="وصف قصير عن دورة التصويت وأهدافها..."
+                              class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors">{{ poll.description or '' }}</textarea>
+                </div>
+
+                <div class="text-center flex gap-4 justify-center">
+                    <button type="submit" class="bg-gradient-to-r from-green-600 to-blue-600 text-white px-8 py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-save ml-2"></i>
+                        حفظ التعديلات
+                    </button>
+                    <a href="/admin/star-survey" class="bg-gradient-to-r from-gray-500 to-gray-600 text-white px-8 py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-times ml-2"></i>
+                        إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Toggle custom title input
+        function toggleCustomTitle() {
+            const titleSelect = document.getElementById('pollTitleSelect');
+            const customInput = document.getElementById('customTitleInput');
+            
+            if (titleSelect.value === '__custom__') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+                titleSelect.required = false;
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+                titleSelect.required = true;
+                customInput.value = '';
+            }
+        }
+
+        // Handle form submission
+        function handleFormSubmit(event) {
+            const titleSelect = document.getElementById('pollTitleSelect');
+            const customInput = document.getElementById('customTitleInput');
+            
+            // If custom title is selected, ensure it has a value
+            if (titleSelect.value === '__custom__') {
+                if (!customInput.value.trim()) {
+                    event.preventDefault();
+                    alert('يرجى إدخال عنوان مخصص');
+                    customInput.focus();
+                    return false;
+                }
+                // Set the custom title as the main title value
+                titleSelect.value = customInput.value.trim();
+            }
+            return true;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleCustomTitle();
+        });
+    </script>
+</body>
+</html>

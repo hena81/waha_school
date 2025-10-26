@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حالات الفصل - {{ student.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .fade-in-up-delay-1 { animation-delay: 0.1s; }
+        .fade-in-up-delay-2 { animation-delay: 0.2s; }
+        .fade-in-up-delay-3 { animation-delay: 0.3s; }
+        .fade-in-up-delay-4 { animation-delay: 0.4s; }
+        
+        /* Card Hover Effects */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Status Badges */
+        .status-active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .status-inactive {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+        }
+        
+        /* Statistics Cards */
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border: 1px solid #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Class Card */
+        .class-card {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+        }
+        
+        .class-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Status ribbon */
+        .class-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+        .class-card.status-inactive::before { background: linear-gradient(135deg, #94a3b8, #64748b); }
+        .class-card.status-active::before { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+        /* Status pill */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .status-active-pill { background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; }
+        .status-inactive-pill { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        
+        /* Progress Bar */
+        .progress-bar {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            border-radius: 9999px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #10b981, #059669);
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Alert Badge */
+        .alert-badge {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Empty State */
+        .empty-state {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 2px dashed #0ea5e9;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+            
+            .class-card {
+                margin-bottom: 1rem;
+            }
+        }
+        
+        /* Arabic Typography */
+        .arabic-text {
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "liga" 1, "kern" 1;
+        }
+        
+        /* Header Gradient */
+        .header-gradient {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9, #5b21b6);
+        }
+        
+        /* Date Display */
+        .date-display {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            border: 1px solid #cbd5e1;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+            color: #475569;
+        }
+        
+        /* Back Button */
+        .back-button {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .back-button:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-purple-50 to-indigo-100 min-h-screen arabic-text">
+    <!-- Header -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار" class="h-14 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار" class="h-14 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار" class="h-14 w-auto">
+                    {% endif %}
+                    <span class="text-xl md:text-2xl font-extrabold text-yellow-400">{{ school_settings.school_name if school_settings and school_settings.school_name else 'المدرسة' }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="/student_home" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية"><i class="fas fa-home text-xl"></i></a>
+                    <a href="/student_logout" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="خروج"><i class="fas fa-sign-out-alt text-xl"></i></a>
+                </div>
+            </div>
+            <div class="mt-6">
+                <h1 class="text-2xl md:text-3xl font-bold">حالات الفصل</h1>
+            </div>
+        </div>
+    </section>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Student Info Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 fade-in-up">
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <div class="bg-purple-100 p-4 rounded-full">
+                    <i class="fas fa-user-graduate text-purple-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">{{ student.name }}</h2>
+                    <div class="flex items-center space-x-4 space-x-reverse mt-2 text-gray-600">
+                        <span class="flex items-center space-x-2 space-x-reverse">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الصف: {{ student.grade }}</span>
+                        </span>
+                        <span class="flex items-center space-x-2 space-x-reverse">
+                            <i class="fas fa-users"></i>
+                            <span>الشعبة: {{ student.section }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics removed as per request -->
+
+        <!-- Class Records -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden fade-in-up fade-in-up-delay-4">
+            <div class="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-6">
+                <h3 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-clipboard-list ml-3"></i>
+                    حالات الفصل
+                </h3>
+            </div>
+            
+            <div class="p-6">
+                {% if class_records %}
+                    <div class="space-y-6">
+                        {% for class_record in class_records %}
+                        <div class="class-card rounded-xl p-6 border border-gray-200 {% if class_record.status == 'active' %}status-active{% else %}status-inactive{% endif %}">
+                            <div class="flex flex-col gap-5">
+                                <!-- Header: status and created at -->
+                                <div class="flex items-center justify-between">
+                                    {% set st = 'upcoming' %}
+                                    {% if today_date >= class_record.class_start_date and today_date <= class_record.class_end_date %}
+                                        {% set st = 'active' %}
+                                    {% elif today_date > class_record.class_end_date %}
+                                        {% set st = 'ended' %}
+                                    {% else %}
+                                        {% set st = 'upcoming' %}
+                                    {% endif %}
+
+                                    {% if st == 'active' %}
+                                    <span class="status-pill status-active-pill">
+                                        <i class="fas fa-bell"></i>
+                                        حالة نشطة
+                                    </span>
+                                    {% elif st == 'ended' %}
+                                    <span class="status-pill status-inactive-pill">
+                                        <i class="fas fa-check-circle"></i>
+                                        حالة منتهية
+                                    </span>
+                                    {% else %}
+                                    <span class="status-pill status-inactive-pill">
+                                        <i class="fas fa-clock"></i>
+        								حالة قادمة
+                                    </span>
+                                    {% endif %}
+                                    <div class="text-xs text-gray-500">
+                                        <i class="fas fa-calendar-plus ml-1"></i>
+                                        {{ class_record.created_at.strftime('%Y/%m/%d %H:%M') }}
+                                    </div>
+                                </div>
+
+                                <!-- Dates -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="date-display">
+                                        <div class="text-lg font-bold text-gray-800 flex items-center justify-center gap-2">
+                                            <i class="fas fa-play text-emerald-500"></i>
+                                            {{ class_record.class_start_date.strftime('%Y/%m/%d') }}
+                                        </div>
+                                        <div class="text-sm text-gray-600 mt-1">تاريخ البداية</div>
+                                    </div>
+                                    <div class="date-display">
+                                        <div class="text-lg font-bold text-gray-800 flex items-center justify-center gap-2">
+                                            <i class="fas fa-flag-checkered text-indigo-500"></i>
+                                            {{ class_record.class_end_date.strftime('%Y/%m/%d') }}
+                                        </div>
+                                        <div class="text-sm text-gray-600 mt-1">تاريخ النهاية</div>
+                                    </div>
+                                </div>
+
+                                <!-- Reason -->
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-2 flex items-center">
+                                        <i class="fas fa-info-circle text-blue-500 ml-2"></i>
+                                        سبب الفصل
+                                    </h4>
+                                    <div class="p-4 rounded-xl border bg-gradient-to-br from-red-50 to-rose-50 border-red-200">
+                                        <p class="text-gray-800">{{ class_record.violation_reason }}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Additional Notes -->
+                                {% if class_record.additional_notes %}
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-2 flex items-center">
+                                        <i class="fas fa-sticky-note text-amber-500 ml-2"></i>
+                                        ملاحظات إضافية
+                                    </h4>
+                                    <div class="p-4 rounded-xl border bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200">
+                                        <p class="text-gray-800">{{ class_record.additional_notes }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state rounded-xl p-12 text-center">
+                        <div class="text-6xl mb-4">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-green-700">ممتاز!</h3>
+                        <p class="text-lg text-green-600 mb-4">لا توجد حالات فصل نشطة</p>
+                        <p class="text-green-500">استمر في السلوك الجيد والالتزام!</p>
+                        <div class="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+                            <p class="text-green-700 text-sm">
+                                <i class="fas fa-info-circle ml-2"></i>
+                                هذه الصفحة تعرض الحالات النشطة فقط. للحصول على سجل كامل، راجع الإدارة.
+                            </p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add fade-in animation to elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.fade-in-up');
+            elements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

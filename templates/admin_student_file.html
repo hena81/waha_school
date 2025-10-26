@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملف الطالب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-['Cairo'] bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Right: Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% endif %}
+                </div>
+                
+                <!-- Center: School Name -->
+                <div class="flex-1 flex justify-center">
+                    <h1 class="text-2xl md:text-3xl font-bold text-yellow-400">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            ملف الطالب
+                        {% endif %}
+                    </h1>
+                </div>
+                
+                <!-- Left: Navigation -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="/admin" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-200 flex items-center">
+                        <i class="fas fa-home ml-2"></i>
+                        
+                    </a>
+                    <a href="/logout" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 flex items-center">
+                        <i class="fas fa-sign-out-alt ml-2"></i>
+                        
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Title -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">ملف الطالب</h2>
+            <p class="text-gray-600">عرض شامل لجميع سجلات الطالب</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="mb-4 p-3 rounded border text-sm {% if category == 'success' %}bg-green-50 border-green-300 text-green-800{% elif category == 'error' or category=='danger' %}bg-red-50 border-red-300 text-red-800{% else %}bg-yellow-50 border-yellow-300 text-yellow-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="bg-white rounded-lg shadow p-4 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الصف</label>
+                <select id="grade" name="grade" class="w-full border rounded px-3 py-2">
+                    <option value="">اختر الصف</option>
+                    {% for g in grades %}
+                    <option value="{{ g }}">{{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الشعبة</label>
+                <select id="section" name="section" class="w-full border rounded px-3 py-2"></select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">اسم الطالب</label>
+                <select id="student_civil_id" name="student_civil_id" class="w-full border rounded px-3 py-2"></select>
+            </div>
+            <div class="md:col-span-3 flex items-center justify-end gap-2">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded">عرض</button>
+            </div>
+        </form>
+
+        {% if student_data %}
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center justify-center h-16 w-16 rounded-full bg-indigo-100 text-indigo-600">
+                        <i class="fas fa-user-graduate text-3xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">{{ student_data.student.name }}</h2>
+                        <div class="text-gray-600">الصف: {{ student_data.student.grade }} | الشعبة: {{ student_data.student.section }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ملخص إحصائي -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4 mb-8">
+                <div class="bg-blue-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-600">{{ student_data.totals.attendance }}</div>
+                    <div class="text-sm text-blue-800">أيام الغياب</div>
+                </div>
+                <div class="bg-yellow-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-yellow-600">{{ student_data.totals.late }}</div>
+                    <div class="text-sm text-yellow-800">حالات التأخير</div>
+                </div>
+                <div class="bg-green-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-green-600">{{ student_data.totals.positives }}</div>
+                    <div class="text-sm text-green-800">الإيجابيات</div>
+                </div>
+                <div class="bg-red-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-red-600">{{ student_data.totals.negatives }}</div>
+                    <div class="text-sm text-red-800">السلبيات</div>
+                </div>
+                <div class="bg-purple-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-600">{{ student_data.totals.pledges }}</div>
+                    <div class="text-sm text-purple-800">التعهدات</div>
+                </div>
+                <div class="bg-orange-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-orange-600">{{ student_data.totals.classes }}</div>
+                    <div class="text-sm text-orange-800">حالات الفصل</div>
+                </div>
+                <div class="bg-cyan-50 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-cyan-600">{{ student_data.totals.summons }}</div>
+                    <div class="text-sm text-cyan-800">الاستدعاءات</div>
+                </div>
+            </div>
+
+            <!-- تفاصيل البيانات -->
+            <div class="space-y-6">
+                <!-- الغياب -->
+                {% if student_data.attendance %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-calendar-times text-blue-600 ml-2"></i>
+                        أيام الغياب ({{ student_data.totals.attendance }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.attendance %}
+                            <div class="bg-blue-50 rounded-lg p-4">
+                                <div class="text-sm text-blue-800 font-medium">{{ record.date.strftime('%Y-%m-%d') if record.date else '' }}</div>
+                                <div class="text-sm text-blue-600">الحصص: {{ record.periods|join(', ') }}</div>
+                                <div class="text-sm text-blue-600">المعلمون: {{ record.teachers|join(', ') }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+
+                <!-- حالات التأخير -->
+                {% if student_data.late_records %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-clock text-yellow-600 ml-2"></i>
+                        حالات التأخير ({{ student_data.totals.late }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.late_records %}
+                            <div class="bg-yellow-50 rounded-lg p-4">
+                                <div class="text-sm text-yellow-800 font-medium">{{ record.date.strftime('%Y-%m-%d') if record.date else '' }}</div>
+                                <div class="text-sm text-yellow-600">الحصة: {{ record.period }}</div>
+                                <div class="text-sm text-yellow-600">المعلم: {{ record.teacher_name }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+
+                <!-- الإيجابيات -->
+                {% if student_data.positives %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-smile-beam text-green-600 ml-2"></i>
+                        السلوك الإيجابي ({{ student_data.totals.positives }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.positives %}
+                            <div class="bg-green-50 rounded-lg p-4">
+                                <div class="text-sm text-green-800 font-medium">{{ record.positivity_type }}</div>
+                                <div class="text-sm text-green-600">الحصة: {{ record.period }}</div>
+                                <div class="text-sm text-green-600">المعلم: {{ record.teacher_name }}</div>
+                                <div class="text-xs text-green-500">{{ record.created_at.strftime('%Y-%m-%d') if record.created_at else '' }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+
+                <!-- السلبيات -->
+                {% if student_data.negatives %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-frown text-red-600 ml-2"></i>
+                        السلوك السلبي ({{ student_data.totals.negatives }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.negatives %}
+                            <div class="bg-red-50 rounded-lg p-4">
+                                <div class="text-sm text-red-800 font-medium">{{ record.negativity_type }}</div>
+                                <div class="text-sm text-red-600">الحصة: {{ record.period }}</div>
+                                <div class="text-sm text-red-600">المعلم: {{ record.teacher_name }}</div>
+                                <div class="text-xs text-red-500">{{ record.created_at.strftime('%Y-%m-%d') if record.created_at else '' }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+
+                <!-- التعهدات -->
+                {% if student_data.pledges %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-handshake text-purple-600 ml-2"></i>
+                        حالات التعهد ({{ student_data.totals.pledges }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.pledges %}
+                            <div class="bg-purple-50 rounded-lg p-4">
+                                <div class="text-sm text-purple-800 font-medium">{{ record.violation_reason }}</div>
+                                <div class="text-sm text-purple-600">التاريخ: {{ record.pledge_date.strftime('%Y-%m-%d') if record.pledge_date else '' }}</div>
+                                {% if record.additional_notes %}
+                                <div class="text-xs text-purple-500">{{ record.additional_notes }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+
+                <!-- حالات الفصل -->
+                {% if student_data.classes %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-door-open text-orange-600 ml-2"></i>
+                        حالات الفصل ({{ student_data.totals.classes }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.classes %}
+                            <div class="bg-orange-50 rounded-lg p-4">
+                                <div class="text-sm text-orange-800 font-medium">{{ record.violation_reason }}</div>
+                                <div class="text-sm text-orange-600">من: {{ record.class_start_date.strftime('%Y-%m-%d') if record.class_start_date else '' }}</div>
+                                <div class="text-sm text-orange-600">إلى: {{ record.class_end_date.strftime('%Y-%m-%d') if record.class_end_date else '' }}</div>
+                                <div class="text-xs text-orange-500">الحالة: {{ record.status }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+
+                <!-- الاستدعاءات -->
+                {% if student_data.summons %}
+                <details class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <summary class="text-lg font-bold text-gray-800 p-4 cursor-pointer flex items-center hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-phone text-cyan-600 ml-2"></i>
+                        حالات الاستدعاء ({{ student_data.totals.summons }})
+                        <i class="fas fa-chevron-down mr-auto text-gray-400 transition-transform duration-200"></i>
+                    </summary>
+                    <div class="p-4 pt-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {% for record in student_data.summons %}
+                            <div class="bg-cyan-50 rounded-lg p-4">
+                                <div class="text-sm text-cyan-800 font-medium">{{ record.reason }}</div>
+                                <div class="text-sm text-cyan-600">التاريخ: {{ record.summons_date.strftime('%Y-%m-%d') if record.summons_date else '' }}</div>
+                                <div class="text-sm text-cyan-600">المعلم: {{ record.teacher_name }}</div>
+                                <div class="text-xs text-cyan-500">الحالة: {{ record.status }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <style>
+    /* تحسينات لعناصر details */
+    details[open] summary i.fa-chevron-down {
+        transform: rotate(180deg);
+    }
+    
+    details summary {
+        list-style: none;
+    }
+    
+    details summary::-webkit-details-marker {
+        display: none;
+    }
+    
+    details summary::-moz-list-bullet {
+        list-style-type: none;
+    }
+    
+    details[open] summary {
+        border-bottom: 1px solid #e5e7eb;
+    }
+    </style>
+
+    <script>
+    const gradeSel = document.getElementById('grade');
+    const sectionSel = document.getElementById('section');
+    const studentSel = document.getElementById('student_civil_id');
+
+    function loadSections() {
+        sectionSel.innerHTML = '<option value="">اختر الشعبة</option>';
+        studentSel.innerHTML = '<option value="">اختر الطالب</option>';
+        const g = gradeSel.value;
+        if (!g) return;
+        fetch(`/admin/summons/get_sections_by_grade?grade=${encodeURIComponent(g)}`)
+          .then(r=>r.json()).then(list=>{
+            list.forEach(s=>{
+              const opt = document.createElement('option');
+              opt.value = s; opt.textContent = s; sectionSel.appendChild(opt);
+            })
+          });
+    }
+
+    function loadStudents() {
+        studentSel.innerHTML = '<option value="">اختر الطالب</option>';
+        const g = gradeSel.value, s = sectionSel.value;
+        if (!g || !s) return;
+        fetch(`/admin/summons/get_students_by_grade_section?grade=${encodeURIComponent(g)}&section=${encodeURIComponent(s)}`)
+          .then(r=>r.json()).then(list=>{
+            list.sort((a,b)=> a.name.localeCompare(b.name,'ar'));
+            list.forEach(st=>{
+              const opt = document.createElement('option');
+              opt.value = st.civil_id; opt.textContent = st.name; studentSel.appendChild(opt);
+            })
+          });
+    }
+
+    gradeSel.addEventListener('change', ()=>{ loadSections(); });
+    sectionSel.addEventListener('change', ()=>{ loadStudents(); });
+    </script>
+</body>
+</html>

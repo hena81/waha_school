@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خروج طالب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px);} to { opacity:1; transform: translateY(0);} }
+        .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+        /* طباعة جزء محدد فقط */
+        @media print {
+            @page { margin: 12mm 10mm; }
+            html, body { margin: 0 !important; padding: 0 !important; height: auto !important; }
+            /* أخفِ كل عناصر الجسم ما عدا مساحة الطباعة لإلغاء الحيز الفارغ */
+            body > :not(#printArea) { display: none !important; }
+            #printArea { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+            #printArea table { width: 100% !important; border-collapse: collapse !important; }
+            #printArea th, #printArea td { border: 1px solid #ddd !important; padding: 6px 8px !important; }
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header (مثل صفحة التعهدات) -->
+    <header class="bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% endif %}
+                </div>
+                <div class="flex-1 flex justify-center">
+                    <h1 class="text-2xl md:text-3xl font-bold text-yellow-400">خروج طالب</h1>
+                </div>
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="/admin" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-200 flex items-center">
+                        <i class="fas fa-home ml-2"></i>
+                    </a>
+                    <a href="/logout" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 flex items-center">
+                        <i class="fas fa-sign-out-alt ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-6 p-4 rounded-lg {% if category == 'warning' %}bg-yellow-100 border border-yellow-400 text-yellow-800{% elif category == 'success' %}bg-green-100 border border-green-400 text-green-800{% elif category == 'error' or category=='danger' %}bg-red-100 border border-red-400 text-red-800{% else %}bg-blue-100 border border-blue-400 text-blue-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="bg-white rounded-lg shadow-lg p-6 animate-fade-in-up">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-user-minus text-red-600 ml-2"></i>
+                تسجيل خروج طالب
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الصف</label>
+                    <select id="grade" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">اختر الصف</option>
+                        {% for g in grades %}
+                        <option value="{{ g }}">{{ g }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الشعبة</label>
+                    <select id="section" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">اختر الشعبة</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">اسم الطالب</label>
+                    <select id="student" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">اختر الطالب</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الحصة</label>
+                    <select id="period" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">اختر الحصة</option>
+                        <option value="الأولى">الأولى</option>
+                        <option value="الثانية">الثانية</option>
+                        <option value="الثالثة">الثالثة</option>
+                        <option value="الرابعة">الرابعة</option>
+                        <option value="الخامسة">الخامسة</option>
+                        <option value="السادسة">السادسة</option>
+                        <option value="السابعة">السابعة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button id="checkoutBtn" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 flex items-center" disabled>
+                    <i class="fas fa-sign-out-alt ml-2"></i>
+                    تسجيل خروج
+                </button>
+            </div>
+        </div>
+
+        <!-- تقرير الخروج -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mt-8 animate-fade-in-up">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-print text-blue-600 ml-2"></i>
+                طباعة تقرير الخروج
+            </h3>
+            <div class="flex flex-col md:flex-row gap-4 items-end mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">التاريخ</label>
+                    <input type="date" id="reportDate" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex gap-2">
+                    <button id="fetchReportBtn" class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-rotate ml-2"></i>
+                        استرجاع
+                    </button>
+                    <button id="printReportBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-file-export ml-2"></i>
+                        طباعة
+                    </button>
+                </div>
+            </div>
+
+            <div id="printArea" class="bg-white p-6 border border-gray-200 rounded-lg">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <div class="text-sm text-gray-700">وزارة التربية</div>
+                    <div class="text-sm text-gray-700">{{ school_settings.school_region if school_settings and school_settings.school_region else '' }}</div>
+                    <div class="text-lg font-bold text-gray-900">{{ school_settings.school_name if school_settings and school_settings.school_name else '' }}</div>
+                    <div class="text-sm text-gray-700">
+                        العام الدراسي: {{ school_settings.academic_year if school_settings and school_settings.academic_year else '' }} -
+                        الفصل الدراسي: {{ school_settings.semester if school_settings and school_settings.semester else '' }}
+                    </div>
+                </div>
+                <h4 class="text-center text-xl font-bold text-gray-800 mb-4">تقرير الخروج - <span id="reportDateText"></span></h4>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th class="px-3 py-2 border">م</th>
+                                <th class="px-3 py-2 border">اسم الطالب</th>
+                                <th class="px-3 py-2 border">الصف</th>
+                                <th class="px-3 py-2 border">الشعبة</th>
+                                <th class="px-3 py-2 border">وقت الخروج</th>
+                                <th class="px-3 py-2 border">الحصة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportBody">
+                            <tr>
+                                <td class="px-3 py-2 border text-center" colspan="6">اختر تاريخاً ثم اضغط طباعة لإظهار البيانات</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const SCHOOL_SETTINGS = {
+            region: "{{ school_settings.school_region if school_settings and school_settings.school_region else '' }}",
+            name: "{{ school_settings.school_name if school_settings and school_settings.school_name else '' }}",
+            academicYear: "{{ school_settings.academic_year if school_settings and school_settings.academic_year else '' }}",
+            semester: "{{ school_settings.semester if school_settings and school_settings.semester else '' }}"
+        };
+        const SCHOOL_LOGO_URL = "{% if school_settings and school_settings.school_logo %}/assets/images/{{ school_settings.school_logo }}{% else %}/assets/images/logo.png{% endif %}";
+        function refreshSections() {
+            const grade = document.getElementById('grade').value;
+            const section = document.getElementById('section');
+            section.innerHTML = '<option value="">اختر الشعبة</option>';
+            if (!grade) return;
+            fetch(`/admin/checkout/sections?grade=${encodeURIComponent(grade)}`)
+                .then(r=>r.json()).then(list=>{
+                    list.forEach(s=>{
+                        const opt=document.createElement('option');
+                        opt.value=s; opt.textContent=s; section.appendChild(opt);
+                    });
+                    refreshStudents();
+                });
+        }
+        function refreshStudents() {
+            const grade = document.getElementById('grade').value;
+            const section = document.getElementById('section').value;
+            const student = document.getElementById('student');
+            student.innerHTML = '<option value="">اختر الطالب</option>';
+            const url = new URL(window.location.origin + '/admin/checkout/students');
+            if (grade) url.searchParams.set('grade', grade);
+            if (section) url.searchParams.set('section', section);
+            fetch(url).then(r=>r.json()).then(list=>{
+                list.forEach(s=>{
+                    const opt=document.createElement('option');
+                    opt.value=s.civil_id; opt.textContent=s.name; student.appendChild(opt);
+                });
+                updateButtonState();
+            });
+        }
+        function updateButtonState() {
+            const btn = document.getElementById('checkoutBtn');
+            btn.disabled = !(document.getElementById('student').value && document.getElementById('period').value);
+        }
+        document.getElementById('grade').addEventListener('change', function(){ refreshSections(); });
+        document.getElementById('section').addEventListener('change', function(){ refreshStudents(); });
+        document.getElementById('student').addEventListener('change', function(){ updateButtonState(); });
+        document.getElementById('period').addEventListener('change', function(){ updateButtonState(); });
+
+        document.getElementById('checkoutBtn').addEventListener('click', function(){
+            const studentCivilId = document.getElementById('student').value;
+            const studentName = (document.getElementById('student').selectedOptions[0] || {}).textContent || '';
+            const grade = document.getElementById('grade').value || '';
+            const section = document.getElementById('section').value || '';
+            const period = document.getElementById('period').value;
+            if (!studentCivilId || !period) return;
+            fetch('/admin/checkout/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_civil_id: studentCivilId, period: period })
+            }).then(r=>r.json()).then(res=>{
+                if (res && res.success) {
+                    try {
+                        const today = new Date();
+                        const dateStr = today.toISOString().split('T')[0];
+                        printCashierReceipt({
+                            schoolName: SCHOOL_SETTINGS.name || '',
+                            logoUrl: SCHOOL_LOGO_URL,
+                            studentName: studentName,
+                            grade: grade,
+                            section: section,
+                            period: period,
+                            date: dateStr
+                        });
+                    } catch (e) {
+                        console.error(e);
+                    }
+                    alert('تم تسجيل خروج الطالب بنجاح');
+                } else {
+                    alert(res.message || 'حدث خطأ');
+                }
+            }).catch(()=> alert('حدث خطأ'));
+        });
+
+        function buildCashierReceiptHtml(data) {
+            const { schoolName, logoUrl, studentName, grade, section, period, date } = data;
+            return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>إيصال خروج طالب</title>
+    <style>
+        /* إعداد حجم إيصال طابعة كاشير قياس 80مم تقريباً */
+        @page { size: 80mm auto; margin: 4mm 4mm; }
+        html, body { direction: rtl; font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .receipt { width: 72mm; margin: 0 auto; text-align: center; }
+        .logo { width: 48mm; max-width: 100%; margin: 0 auto 6px; display: block; }
+        .school { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+        .line { margin: 6px 0; font-size: 14px; }
+        .sep { border-top: 1px dashed #999; margin: 8px 0; }
+        .small { font-size: 12px; color: #444; }
+        @media print { .no-print { display: none; } }
+    </style>
+    </head>
+<body>
+    <div class="receipt">
+        ${logoUrl ? `<img class="logo" src="${logoUrl}" alt="شعار المدرسة">` : ''}
+        <div class="school">${schoolName || ''}</div>
+        <div class="sep"></div>
+        <div class="line">اسم الطالب: <strong>${studentName || ''}</strong></div>
+        <div class="line">الصف والشعبة: <strong>${(grade || '')}${grade && section ? ' - ' : ''}${section || ''}</strong></div>
+        <div class="line">الحصة: <strong>${period || ''}</strong></div>
+        <div class="line">التاريخ: <strong>${date || ''}</strong></div>
+        <div class="sep"></div>
+        <div class="small">تم إنشاء الإيصال آليًا من نظام المدرسة</div>
+    </div>
+    <script>
+        window.onload = function(){
+            window.focus();
+            setTimeout(function(){ window.print(); }, 100);
+            setTimeout(function(){ window.close(); }, 400);
+        };
+    <\/script>
+</body>
+</html>`;
+        }
+
+        function printCashierReceipt(data) {
+            const html = buildCashierReceiptHtml(data);
+            const w = window.open('', '_blank');
+            if (!w) return;
+            w.document.open();
+            w.document.write(html);
+            w.document.close();
+        }
+
+        // أول تحميل
+        document.addEventListener('DOMContentLoaded', function(){
+            updateButtonState();
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('reportDate');
+            dateInput.value = today;
+            document.getElementById('reportDateText').textContent = today;
+        });
+
+        // تحميل وطباعة التقرير
+        function loadReport() {
+            const dateVal = document.getElementById('reportDate').value;
+            if (!dateVal) {
+                const tbody = document.getElementById('reportBody');
+                tbody.innerHTML = '<tr><td class="px-3 py-2 border text-center" colspan="6">الرجاء اختيار التاريخ</td></tr>';
+                return Promise.resolve(false);
+            }
+            document.getElementById('reportDateText').textContent = dateVal;
+            return fetch(`/admin/checkout/report_data?date=${encodeURIComponent(dateVal)}`)
+                .then(r=>r.json()).then(res=>{
+                    const tbody = document.getElementById('reportBody');
+                    tbody.innerHTML = '';
+                    if (!res.success) { tbody.innerHTML = '<tr><td class="px-3 py-2 border text-center" colspan="6">حدث خطأ</td></tr>'; return false; }
+                    if (!res.records || res.records.length === 0) {
+                        tbody.innerHTML = '<tr><td class="px-3 py-2 border text-center" colspan="6">لا توجد بيانات لهذا التاريخ</td></tr>';
+                        return false;
+                    }
+                    res.records.forEach(r=>{
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class=\"px-3 py-2 border text-center\">${r.idx}</td>
+                            <td class=\"px-3 py-2 border\">${r.student_name}</td>
+                            <td class=\"px-3 py-2 border text-center\">${r.grade}</td>
+                            <td class=\"px-3 py-2 border text-center\">${r.section}</td>
+                            <td class=\"px-3 py-2 border text-center\">${r.checkout_time}</td>
+                            <td class=\"px-3 py-2 border text-center\">${r.period}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    return true;
+                }).catch(()=>{
+                    const tbody = document.getElementById('reportBody');
+                    tbody.innerHTML = '<tr><td class="px-3 py-2 border text-center" colspan="6">حدث خطأ أثناء جلب البيانات</td></tr>';
+                    return false;
+                });
+        }
+
+        // زر استرجاع البيانات
+        document.getElementById('fetchReportBtn').addEventListener('click', function(){
+            loadReport();
+        });
+
+        document.getElementById('printReportBtn').addEventListener('click', function(){
+            loadReport().then(hasData => {
+                if (hasData) {
+                    const dateVal = document.getElementById('reportDate').value;
+                    const rows = Array.from(document.querySelectorAll('#reportBody tr')).map(tr => {
+                        const tds = tr.querySelectorAll('td');
+                        return {
+                            idx: tds[0].textContent.trim(),
+                            student_name: tds[1].textContent.trim(),
+                            grade: tds[2].textContent.trim(),
+                            section: tds[3].textContent.trim(),
+                            checkout_time: tds[4].textContent.trim(),
+                            period: tds[5].textContent.trim()
+                        };
+                    });
+                    const html = buildPrintHtml(rows, dateVal);
+                    const w = window.open('', '_blank');
+                    w.document.open();
+                    w.document.write(html);
+                    w.document.close();
+                    w.focus();
+                    setTimeout(() => { w.print(); }, 150);
+                }
+            });
+        });
+
+        function buildPrintHtml(records, dateStr) {
+            const head = `
+                <meta charset="utf-8">
+                <title>تقرير الخروج - ${dateStr}</title>
+                <style>
+                    @page{ margin: 12mm 10mm; }
+                    html,body{ direction: rtl; font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+                    .container{ width: 100%; }
+                    .header{ text-align:center; color:#374151; margin-bottom:10px; }
+                    .header .title1{ font-size:12px; }
+                    .header .title2{ font-size:13px; }
+                    .header .school{ font-size:18px; font-weight:700; color:#111827; }
+                    .header .meta{ font-size:12px; }
+                    .report-title{ text-align:center; font-size:18px; font-weight:700; color:#111827; margin:12px 0; }
+                    table{ width:100%; border-collapse:collapse; }
+                    th,td{ border:1px solid #d1d5db; padding:8px 10px; font-size:13px; }
+                    thead tr{ background:#f3f4f6; color:#374151; }
+                    td.center, th.center{ text-align:center; }
+                </style>`;
+            const header = `
+                <div class="header">
+                    <div class="title1">وزارة التربية</div>
+                    <div class="title2">${SCHOOL_SETTINGS.region || ''}</div>
+                    <div class="school">${SCHOOL_SETTINGS.name || ''}</div>
+                    <div class="meta">${SCHOOL_SETTINGS.academicYear || ''} - ${SCHOOL_SETTINGS.semester || ''}</div>
+                </div>
+                <div class="report-title">تقرير الخروج - ${dateStr}</div>`;
+            const bodyRows = records.map(r => `
+                <tr>
+                    <td class="center">${r.idx}</td>
+                    <td>${r.student_name}</td>
+                    <td class="center">${r.grade}</td>
+                    <td class="center">${r.section}</td>
+                    <td class="center">${r.checkout_time}</td>
+                    <td class="center">${r.period}</td>
+                </tr>
+            `).join('');
+            const table = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="center">م</th>
+                            <th>اسم الطالب</th>
+                            <th class="center">الصف</th>
+                            <th class="center">الشعبة</th>
+                            <th class="center">وقت الخروج</th>
+                            <th class="center">الحصة</th>
+                        </tr>
+                    </thead>
+                    <tbody>${bodyRows}</tbody>
+                </table>`;
+            return `<!DOCTYPE html><html lang="ar" dir="rtl"><head>${head}</head><body><div class="container">${header}${table}</div></body></html>`;
+        }
+    </script>
+</body>
+</html>
+
+

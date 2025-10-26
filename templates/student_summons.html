@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حالات الاستدعاء - {{ student.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .header-gradient { background: linear-gradient(135deg, #14b8a6, #0ea5e9, #6366f1); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .label-chip { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .value-chip { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+        .arabic-text { text-rendering: optimizeLegibility; font-feature-settings: "liga" 1, "kern" 1; }
+    </style>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { cairo: ["Cairo", "sans-serif"] } } } } </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            document.querySelectorAll('[data-delay]').forEach(function(el, idx){ el.style.animationDelay = (idx * 80)+'ms'; });
+        });
+    </script>
+    <style> .fade-in{opacity:0; animation:fadeIn .5s ease forwards} @keyframes fadeIn{to{opacity:1}} </style>
+</head>
+<body class="font-cairo arabic-text bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    <!-- Header -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار" class="h-14 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار" class="h-14 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار" class="h-14 w-auto">
+                    {% endif %}
+                    <span class="text-xl md:text-2xl font-extrabold text-yellow-400">{{ school_settings.school_name if school_settings and school_settings.school_name else 'المدرسة' }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="/student_home" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية"><i class="fas fa-home text-xl"></i></a>
+                    <a href="/student_logout" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="خروج"><i class="fas fa-sign-out-alt text-xl"></i></a>
+                </div>
+            </div>
+            <div class="mt-6">
+                <h1 class="text-2xl md:text-3xl font-bold">حالات الاستدعاء</h1>
+            </div>
+        </div>
+    </section>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Student Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 card-hover fade-in" data-delay>
+            <div class="flex items-center gap-4">
+                <div class="bg-cyan-100 p-4 rounded-full">
+                    <i class="fas fa-user-graduate text-cyan-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">{{ student.name }}</h2>
+                    <div class="flex items-center gap-4 mt-2 text-gray-600">
+                        <span class="inline-flex items-center gap-2"><i class="fas fa-graduation-cap"></i> الصف: {{ student.grade }}</span>
+                        <span class="inline-flex items-center gap-2"><i class="fas fa-users"></i> الشعبة: {{ student.section }}</span>
+                    </div>
+                </div>
+                <div class="mr-auto">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-sm">
+                        <i class="fas fa-list-check text-indigo-600"></i>
+                        إجمالي الاستدعاءات: <span class="font-bold">{{ total_summons }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summons List -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-cyan-600 to-indigo-700 text-white p-6">
+                <h3 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-bullhorn ml-3"></i>
+                    حالات الاستدعاء
+                </h3>
+            </div>
+            <div class="p-6">
+                {% if summons_list and summons_list|length > 0 %}
+                    <div class="space-y-6">
+                        {% for s in summons_list %}
+                        <div class="rounded-xl p-6 border border-gray-200 card-hover fade-in" data-delay>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- summons_date -->
+                                <div class="flex items-center gap-2">
+                                    <span class="label-chip px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-2">
+                                        <i class="fas fa-calendar"></i> تاريخ الاستدعاء
+                                    </span>
+                                    <span class="value-chip px-3 py-1 rounded-full text-sm font-bold">
+                                        {{ s.summons_date.strftime('%Y/%m/%d') if s.summons_date else '-' }}
+                                    </span>
+                                </div>
+                                <!-- subject -->
+                                <div class="flex items-center gap-2">
+                                    <span class="label-chip px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-2">
+                                        <i class="fas fa-book"></i> المادة
+                                    </span>
+                                    <span class="value-chip px-3 py-1 rounded-full text-sm font-bold truncate max-w-full">
+                                        {{ s.subject }}
+                                    </span>
+                                </div>
+                                <!-- violation_reason -->
+                                <div class="flex items-center gap-2 md:col-span-2">
+                                    <span class="label-chip px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-2">
+                                        <i class="fas fa-triangle-exclamation"></i> سبب الاستدعاء
+                                    </span>
+                                    <span class="value-chip px-3 py-1 rounded-full text-sm font-bold truncate max-w-full">
+                                        {{ s.reason }}
+                                    </span>
+                                </div>
+                                <!-- teacher -->
+                                <div class="flex items-center gap-2">
+                                    <span class="label-chip px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-2">
+                                        <i class="fas fa-chalkboard-teacher"></i> المعلم
+                                    </span>
+                                    <span class="value-chip px-3 py-1 rounded-full text-sm font-bold">
+                                        {{ s.teacher_name }}
+                                    </span>
+                                </div>
+                                <!-- created_at -->
+                                <div class="flex items-center gap-2">
+                                    <span class="label-chip px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-2">
+                                        <i class="fas fa-clock"></i> تاريخ الإنشاء
+                                    </span>
+                                    <span class="value-chip px-3 py-1 rounded-full text-sm font-bold">
+                                        {{ s.created_at.strftime('%Y/%m/%d %H:%M') if s.created_at else '-' }}
+                                    </span>
+                                </div>
+                                
+                                <!-- status -->
+                                <div class="flex items-center gap-2">
+                                    <span class="label-chip px-3 py-1 rounded-full text-sm font-bold inline-flex items-center gap-2">
+                                        <i class="fas fa-info-circle"></i> الحالة
+                                    </span>
+                                    <span class="value-chip px-3 py-1 rounded-full text-sm font-bold">
+                                        {{ s.status or 'pending' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="rounded-xl p-10 text-center bg-gradient-to-br from-green-50 to-emerald-50 border border-emerald-200">
+                        <div class="text-6xl mb-4">
+                            <i class="fas fa-check-circle text-emerald-500"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-emerald-700">لا توجد حالات استدعاء</h3>
+                        <p class="text-emerald-600">ممتاز! لا توجد أي استدعاءات مسجلة عليك.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+

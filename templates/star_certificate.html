@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="شهادة تقدير">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#1e40af">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+    <title>شهادة تقدير - {{ star.student_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+         <style>
+         /* Base Variables for Responsive Design */
+         :root {
+             --certificate-padding-mobile: 1rem;
+             --certificate-padding-tablet: 1.5rem;
+             --certificate-padding-desktop: 2rem;
+             --border-radius-mobile: 1rem;
+             --border-radius-tablet: 1.5rem;
+             --border-radius-desktop: 2rem;
+             --photo-size-mobile: 120px;
+             --photo-size-tablet: 140px;
+             --photo-size-desktop: 150px;
+             --logo-size-mobile: 60px;
+             --logo-size-tablet: 70px;
+             --logo-size-desktop: 80px;
+             --transition-speed: 0.3s;
+         }
+
+         /* Responsive Typography */
+         html {
+             font-size: 16px;
+         }
+
+         @media (max-width: 768px) {
+             html {
+                 font-size: 14px;
+             }
+         }
+
+         @media (min-width: 1200px) {
+             html {
+                 font-size: 18px;
+             }
+         }
+
+         /* Responsive Container */
+         .certificate-container {
+             max-width: 90vw;
+             width: 100%;
+             margin: 1rem auto;
+             transition: all var(--transition-speed) ease;
+         }
+
+         @media (min-width: 640px) {
+             .certificate-container {
+                 max-width: 85vw;
+             }
+         }
+
+         @media (min-width: 768px) {
+             .certificate-container {
+                 max-width: 80vw;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .certificate-container {
+                 max-width: 70vw;
+                 max-width: 1200px;
+             }
+         }
+
+         @media (min-width: 1280px) {
+             .certificate-container {
+                 max-width: 1200px;
+             }
+         }
+
+         /* Responsive Certificate Border */
+         .certificate-border {
+             background: linear-gradient(45deg, #1e3a8a, #3b82f6, #1e40af, #3b82f6, #1e3a8a);
+             background-size: 400% 400%;
+             animation: gradientShift 3s ease infinite;
+             padding: var(--certificate-padding-mobile);
+             border-radius: var(--border-radius-mobile);
+             position: relative;
+             box-shadow: 0 15px 35px rgba(30, 64, 175, 0.3);
+         }
+
+         @media (min-width: 768px) {
+             .certificate-border {
+                 padding: var(--certificate-padding-tablet);
+                 border-radius: var(--border-radius-tablet);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .certificate-border {
+                 padding: var(--certificate-padding-desktop);
+                 border-radius: var(--border-radius-desktop);
+             }
+         }
+         
+         @keyframes gradientShift {
+             0% { background-position: 0% 50%; }
+             50% { background-position: 100% 50%; }
+             100% { background-position: 0% 50%; }
+         }
+         
+         /* Responsive Ornate Inner Border */
+         .ornate-inner-border {
+             position: absolute;
+             top: 4px;
+             left: 4px;
+             right: 4px;
+             bottom: 4px;
+             border: 2px solid rgba(255, 255, 255, 0.3);
+             border-radius: calc(var(--border-radius-mobile) - 8px);
+             background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+         }
+
+         @media (min-width: 768px) {
+             .ornate-inner-border {
+                 top: 6px;
+                 left: 6px;
+                 right: 6px;
+                 bottom: 6px;
+                 border-radius: calc(var(--border-radius-tablet) - 12px);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-inner-border {
+                 top: 8px;
+                 left: 8px;
+                 right: 8px;
+                 bottom: 8px;
+                 border-radius: calc(var(--border-radius-desktop) - 16px);
+             }
+         }
+         
+         /* Responsive Ornate Corners */
+         .ornate-corner {
+             position: absolute;
+             width: 20px;
+             height: 20px;
+             border: 2px solid #f59e0b;
+             z-index: 5;
+         }
+
+         @media (min-width: 768px) {
+             .ornate-corner {
+                 width: 25px;
+                 height: 25px;
+                 border-width: 2.5px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-corner {
+                 width: 30px;
+                 height: 30px;
+                 border-width: 3px;
+             }
+         }
+         
+         .ornate-corner.top-left {
+             top: 10px;
+             left: 10px;
+             border-right: none;
+             border-bottom: none;
+             border-radius: 10px 0 0 0;
+         }
+
+         @media (min-width: 768px) {
+             .ornate-corner.top-left {
+                 top: 15px;
+                 left: 15px;
+                 border-radius: 12.5px 0 0 0;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-corner.top-left {
+                 top: 20px;
+                 left: 20px;
+                 border-radius: 15px 0 0 0;
+             }
+         }
+         
+         .ornate-corner.top-right {
+             top: 10px;
+             right: 10px;
+             border-left: none;
+             border-bottom: none;
+             border-radius: 0 10px 0 0;
+         }
+
+         @media (min-width: 768px) {
+             .ornate-corner.top-right {
+                 top: 15px;
+                 right: 15px;
+                 border-radius: 0 12.5px 0 0;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-corner.top-right {
+                 top: 20px;
+                 right: 20px;
+                 border-radius: 0 15px 0 0;
+             }
+         }
+         
+         .ornate-corner.bottom-left {
+             bottom: 10px;
+             left: 10px;
+             border-right: none;
+             border-top: none;
+             border-radius: 0 0 0 10px;
+         }
+
+         @media (min-width: 768px) {
+             .ornate-corner.bottom-left {
+                 bottom: 15px;
+                 left: 15px;
+                 border-radius: 0 0 0 12.5px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-corner.bottom-left {
+                 bottom: 20px;
+                 left: 20px;
+                 border-radius: 0 0 0 15px;
+             }
+         }
+         
+         .ornate-corner.bottom-right {
+             bottom: 10px;
+             right: 10px;
+             border-left: none;
+             border-top: none;
+             border-radius: 0 0 10px 0;
+         }
+
+         @media (min-width: 768px) {
+             .ornate-corner.bottom-right {
+                 bottom: 15px;
+                 right: 15px;
+                 border-radius: 0 0 12.5px 0;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-corner.bottom-right {
+                 bottom: 20px;
+                 right: 20px;
+                 border-radius: 0 0 15px 0;
+             }
+         }
+         
+         /* Responsive Ornate Dots */
+         .ornate-dots {
+             position: absolute;
+             width: 100%;
+             height: 100%;
+             pointer-events: none;
+             z-index: 5;
+         }
+         
+         .ornate-dots::before,
+         .ornate-dots::after {
+             content: '';
+             position: absolute;
+             width: 6px;
+             height: 6px;
+             background: #f59e0b;
+             border-radius: 50%;
+             box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+         }
+
+         @media (min-width: 768px) {
+             .ornate-dots::before,
+             .ornate-dots::after {
+                 width: 7px;
+                 height: 7px;
+                 box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-dots::before,
+             .ornate-dots::after {
+                 width: 8px;
+                 height: 8px;
+                 box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+             }
+         }
+         
+         .ornate-dots::before {
+             top: 50%;
+             left: 25px;
+             transform: translateY(-50%);
+         }
+
+         @media (min-width: 768px) {
+             .ornate-dots::before {
+                 left: 30px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-dots::before {
+                 left: 40px;
+             }
+         }
+         
+         .ornate-dots::after {
+             top: 50%;
+             right: 25px;
+             transform: translateY(-50%);
+         }
+
+         @media (min-width: 768px) {
+             .ornate-dots::after {
+                 right: 30px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .ornate-dots::after {
+                 right: 40px;
+             }
+         }
+         
+         /* Responsive Certificate Inner */
+         .certificate-inner {
+             background: linear-gradient(135deg, #fefefe 0%, #f8fafc 100%);
+             border-radius: calc(var(--border-radius-mobile) - 8px);
+             position: relative;
+             overflow: hidden;
+             padding: var(--certificate-padding-mobile);
+         }
+
+         @media (min-width: 768px) {
+             .certificate-inner {
+                 border-radius: calc(var(--border-radius-tablet) - 12px);
+                 padding: var(--certificate-padding-tablet);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .certificate-inner {
+                 border-radius: calc(var(--border-radius-desktop) - 16px);
+                 padding: var(--certificate-padding-desktop);
+             }
+         }
+         
+         .certificate-inner::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             right: 0;
+             bottom: 0;
+             background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="%23f1f5f9" opacity="0.3"/><circle cx="75" cy="75" r="1" fill="%23f1f5f9" opacity="0.3"/><circle cx="50" cy="10" r="0.5" fill="%23f1f5f9" opacity="0.2"/><circle cx="10" cy="60" r="0.5" fill="%23f1f5f9" opacity="0.2"/><circle cx="90" cy="40" r="0.5" fill="%23f1f5f9" opacity="0.2"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+             pointer-events: none;
+         }
+         
+         /* Responsive Student Photo */
+         .student-photo {
+             width: var(--photo-size-mobile);
+             height: var(--photo-size-mobile);
+             border: 4px solid #1e40af;
+             border-radius: 50%;
+             object-fit: cover;
+             background: #f8fafc;
+             box-shadow: 0 6px 20px rgba(30, 64, 175, 0.3);
+             position: relative;
+             z-index: 10;
+         }
+
+         @media (min-width: 768px) {
+             .student-photo {
+                 width: var(--photo-size-tablet);
+                 height: var(--photo-size-tablet);
+                 border-width: 5px;
+                 box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .student-photo {
+                 width: var(--photo-size-desktop);
+                 height: var(--photo-size-desktop);
+                 border-width: 6px;
+                 box-shadow: 0 10px 30px rgba(30, 64, 175, 0.3);
+             }
+         }
+         
+         /* Responsive Student Photo Container */
+         .student-photo-container {
+             position: relative;
+             padding: 15px;
+             background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+             border-radius: 50%;
+             box-shadow: 0 8px 25px rgba(30, 64, 175, 0.2);
+             border: 2px solid #3b82f6;
+         }
+
+         @media (min-width: 768px) {
+             .student-photo-container {
+                 padding: 18px;
+                 border-width: 2.5px;
+                 box-shadow: 0 10px 30px rgba(30, 64, 175, 0.2);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .student-photo-container {
+                 padding: 20px;
+                 border-width: 3px;
+                 box-shadow: 0 12px 35px rgba(30, 64, 175, 0.2);
+             }
+         }
+         
+         .student-photo-container::before {
+             content: '';
+             position: absolute;
+             top: -4px;
+             left: -4px;
+             right: -4px;
+             bottom: -4px;
+             background: linear-gradient(45deg, #1e40af, #3b82f6, #1e40af);
+             border-radius: 50%;
+             z-index: -1;
+             animation: photoGlow 3s ease-in-out infinite alternate;
+         }
+
+         @media (min-width: 768px) {
+             .student-photo-container::before {
+                 top: -5px;
+                 left: -5px;
+                 right: -5px;
+                 bottom: -5px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .student-photo-container::before {
+                 top: -6px;
+                 left: -6px;
+                 right: -6px;
+                 bottom: -6px;
+             }
+         }
+         
+         @keyframes photoGlow {
+             0% { transform: scale(1); opacity: 0.8; }
+             100% { transform: scale(1.05); opacity: 1; }
+         }
+         
+         .student-photo-frame {
+             position: relative;
+             display: inline-block;
+         }
+         
+         .student-photo-frame::after {
+             content: '⭐';
+             position: absolute;
+             top: -8px;
+             right: -8px;
+             font-size: 18px;
+             background: #f59e0b;
+             color: white;
+             border-radius: 50%;
+             width: 30px;
+             height: 30px;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             box-shadow: 0 3px 6px rgba(245, 158, 11, 0.3);
+             z-index: 20;
+         }
+
+         @media (min-width: 768px) {
+             .student-photo-frame::after {
+                 top: -10px;
+                 right: -10px;
+                 font-size: 20px;
+                 width: 35px;
+                 height: 35px;
+                 box-shadow: 0 4px 8px rgba(245, 158, 11, 0.4);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .student-photo-frame::after {
+                 top: -12px;
+                 right: -12px;
+                 font-size: 24px;
+                 width: 40px;
+                 height: 40px;
+                 box-shadow: 0 5px 10px rgba(245, 158, 11, 0.5);
+             }
+         }
+        
+         /* Responsive Achievement Type Badge */
+         .achievement-type-badge {
+             background: linear-gradient(135deg, #f59e0b, #d97706);
+             color: white;
+             padding: 6px 12px;
+             border-radius: 16px;
+             font-weight: 600;
+             box-shadow: 0 3px 6px rgba(245, 158, 11, 0.3);
+             font-size: 0.875rem;
+         }
+
+         @media (min-width: 768px) {
+             .achievement-type-badge {
+                 padding: 8px 16px;
+                 border-radius: 20px;
+                 font-size: 1rem;
+                 box-shadow: 0 4px 8px rgba(245, 158, 11, 0.4);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .achievement-type-badge {
+                 padding: 10px 20px;
+                 border-radius: 24px;
+                 font-size: 1.125rem;
+                 box-shadow: 0 5px 10px rgba(245, 158, 11, 0.5);
+             }
+         }
+         
+         /* Responsive School Logo */
+         .school-logo {
+             max-height: var(--logo-size-mobile);
+             width: auto;
+         }
+
+         @media (min-width: 768px) {
+             .school-logo {
+                 max-height: var(--logo-size-tablet);
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .school-logo {
+                 max-height: var(--logo-size-desktop);
+             }
+         }
+         
+         /* Responsive Decorative Corners */
+         .decorative-corner {
+             position: absolute;
+             width: 40px;
+             height: 40px;
+             border: 2px solid #1e40af;
+         }
+
+         @media (min-width: 768px) {
+             .decorative-corner {
+                 width: 50px;
+                 height: 50px;
+                 border-width: 2.5px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .decorative-corner {
+                 width: 60px;
+                 height: 60px;
+                 border-width: 3px;
+             }
+         }
+         
+         .decorative-corner.top-left {
+             top: 15px;
+             left: 15px;
+             border-right: none;
+             border-bottom: none;
+             border-radius: 15px 0 0 0;
+         }
+
+         @media (min-width: 768px) {
+             .decorative-corner.top-left {
+                 top: 18px;
+                 left: 18px;
+                 border-radius: 18px 0 0 0;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .decorative-corner.top-left {
+                 top: 20px;
+                 left: 20px;
+                 border-radius: 20px 0 0 0;
+             }
+         }
+         
+         .decorative-corner.top-right {
+             top: 15px;
+             right: 15px;
+             border-left: none;
+             border-bottom: none;
+             border-radius: 0 15px 0 0;
+         }
+
+         @media (min-width: 768px) {
+             .decorative-corner.top-right {
+                 top: 18px;
+                 right: 18px;
+                 border-radius: 0 18px 0 0;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .decorative-corner.top-right {
+                 top: 20px;
+                 right: 20px;
+                 border-radius: 0 20px 0 0;
+             }
+         }
+         
+         .decorative-corner.bottom-left {
+             bottom: 15px;
+             left: 15px;
+             border-right: none;
+             border-top: none;
+             border-radius: 0 0 0 15px;
+         }
+
+         @media (min-width: 768px) {
+             .decorative-corner.bottom-left {
+                 bottom: 18px;
+                 left: 18px;
+                 border-radius: 0 0 0 18px;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .decorative-corner.bottom-left {
+                 bottom: 20px;
+                 left: 20px;
+                 border-radius: 0 0 0 20px;
+             }
+         }
+         
+         .decorative-corner.bottom-right {
+             bottom: 15px;
+             right: 15px;
+             border-left: none;
+             border-top: none;
+             border-radius: 0 0 15px 0;
+         }
+
+         @media (min-width: 768px) {
+             .decorative-corner.bottom-right {
+                 bottom: 18px;
+                 right: 18px;
+                 border-radius: 0 0 18px 0;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .decorative-corner.bottom-right {
+                 bottom: 20px;
+                 right: 20px;
+                 border-radius: 0 0 20px 0;
+             }
+         }
+         
+         /* Responsive Achievement Text */
+         .achievement-text {
+             background: linear-gradient(135deg, #1e40af, #3b82f6);
+             -webkit-background-clip: text;
+             -webkit-text-fill-color: transparent;
+             background-clip: text;
+             line-height: 1.6;
+             font-size: 1rem;
+         }
+
+         @media (min-width: 768px) {
+             .achievement-text {
+                 line-height: 1.7;
+                 font-size: 1.125rem;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .achievement-text {
+                 line-height: 1.8;
+                 font-size: 1.25rem;
+             }
+         }
+
+         /* Responsive Typography */
+         .responsive-title {
+             font-size: clamp(1.5rem, 4vw, 2.5rem);
+             line-height: 1.2;
+         }
+
+         .responsive-subtitle {
+             font-size: clamp(1rem, 2.5vw, 1.5rem);
+             line-height: 1.4;
+         }
+
+         .responsive-text-lg {
+             font-size: clamp(1.125rem, 3vw, 1.5rem);
+             line-height: 1.5;
+         }
+
+         .responsive-text-base {
+             font-size: clamp(1rem, 2.5vw, 1.25rem);
+             line-height: 1.6;
+         }
+
+         .responsive-text-sm {
+             font-size: clamp(0.875rem, 2vw, 1rem);
+             line-height: 1.5;
+         }
+
+         /* Responsive Spacing */
+         .responsive-spacing {
+             margin-bottom: 1rem;
+         }
+
+         @media (min-width: 768px) {
+             .responsive-spacing {
+                 margin-bottom: 1.5rem;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .responsive-spacing {
+                 margin-bottom: 2rem;
+             }
+         }
+
+         /* Responsive Layout */
+         .responsive-layout {
+             display: flex;
+             flex-direction: column;
+             gap: 1rem;
+             align-items: center;
+         }
+
+         @media (min-width: 1024px) {
+             .responsive-layout {
+                 flex-direction: row;
+                 gap: 2rem;
+                 align-items: flex-start;
+             }
+         }
+
+         /* Responsive Button */
+         .responsive-button {
+             padding: 0.75rem 1.5rem;
+             font-size: 0.875rem;
+             border-radius: 0.5rem;
+             min-height: 2.75rem;
+             transition: all var(--transition-speed) ease;
+         }
+
+         @media (min-width: 768px) {
+             .responsive-button {
+                 padding: 1rem 2rem;
+                 font-size: 1rem;
+                 min-height: 3rem;
+             }
+         }
+
+         /* Touch-friendly targets */
+         @media (pointer: coarse) {
+             .responsive-button {
+                 min-height: 2.75rem;
+                 padding: 0.75rem 1.5rem;
+             }
+         }
+
+         /* Responsive Body */
+         body {
+             background: #f3f4f6;
+             min-height: 100vh;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             padding: 1rem;
+         }
+
+         @media (min-width: 768px) {
+             body {
+                 padding: 1.5rem;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             body {
+                 padding: 2rem;
+             }
+         }
+
+         /* Mobile-first adjustments */
+         @media (max-width: 640px) {
+             .certificate-container {
+                 margin: 0.5rem auto;
+             }
+             
+             .certificate-inner {
+                 padding: 1rem;
+             }
+             
+             .responsive-layout {
+                 gap: 0.75rem;
+             }
+         }
+
+         /* Landscape orientation for mobile */
+         @media (max-width: 768px) and (orientation: landscape) {
+             .certificate-container {
+                 max-width: 95vw;
+             }
+             
+             .certificate-inner {
+                 padding: 0.75rem;
+             }
+             
+             .student-photo {
+                 width: 100px;
+                 height: 100px;
+             }
+             
+             .school-logo {
+                 max-height: 50px;
+             }
+         }
+
+         /* High DPI Displays */
+         @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+             .student-photo,
+             .school-logo {
+                 image-rendering: -webkit-optimize-contrast;
+                 image-rendering: crisp-edges;
+             }
+         }
+
+         /* Focus Styles for Accessibility */
+         .responsive-button:focus {
+             outline: 2px solid #3b82f6;
+             outline-offset: 2px;
+         }
+
+         /* Hover Effects for Non-Touch Devices */
+         @media (hover: hover) {
+             .responsive-button:hover {
+                 transform: translateY(-1px);
+                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+             }
+         }
+
+         /* Touch Device Optimizations */
+         @media (hover: none) and (pointer: coarse) {
+             .responsive-button:active {
+                 transform: scale(0.98);
+             }
+         }
+
+         /* Reduced motion support */
+         @media (prefers-reduced-motion: reduce) {
+             .certificate-border,
+             .student-photo-container::before {
+                 animation: none !important;
+             }
+         }
+
+         /* High contrast mode support */
+         @media (prefers-contrast: high) {
+             .certificate-border {
+                 border: 3px solid #000000;
+             }
+             
+             .ornate-corner,
+             .decorative-corner {
+                 border-color: #000000;
+             }
+         }
+
+         /* Dark mode support */
+         @media (prefers-color-scheme: dark) {
+             .certificate-inner {
+                 background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+                 color: #f9fafb;
+             }
+             
+             .achievement-text {
+                 color: #60a5fa !important;
+                 -webkit-text-fill-color: #60a5fa !important;
+             }
+         }
+
+         /* Extra Small Devices (phones, 320px and down) */
+         @media (max-width: 320px) {
+             .certificate-container {
+                 margin: 0.25rem auto;
+             }
+             
+             .certificate-inner {
+                 padding: 0.75rem;
+             }
+             
+             .student-photo {
+                 width: 100px;
+                 height: 100px;
+             }
+             
+             .school-logo {
+                 max-height: 50px;
+             }
+             
+             .responsive-title {
+                 font-size: 1.25rem;
+             }
+             
+             .responsive-subtitle {
+                 font-size: 0.875rem;
+             }
+         }
+
+         /* Small Devices (phones, 321px to 480px) */
+         @media (min-width: 321px) and (max-width: 480px) {
+             .certificate-container {
+                 margin: 0.5rem auto;
+             }
+             
+             .certificate-inner {
+                 padding: 1rem;
+             }
+             
+             .student-photo {
+                 width: 110px;
+                 height: 110px;
+             }
+             
+             .school-logo {
+                 max-height: 55px;
+             }
+         }
+
+         /* Medium Devices (tablets, 481px to 768px) */
+         @media (min-width: 481px) and (max-width: 768px) {
+             .certificate-container {
+                 margin: 0.75rem auto;
+             }
+             
+             .certificate-inner {
+                 padding: 1.25rem;
+             }
+             
+             .student-photo {
+                 width: 130px;
+                 height: 130px;
+             }
+             
+             .school-logo {
+                 max-height: 65px;
+             }
+         }
+
+         /* Responsive Body */
+         .responsive-body {
+             background: #f3f4f6;
+             min-height: 100vh;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             padding: 1rem;
+         }
+
+         @media (min-width: 768px) {
+             .responsive-body {
+                 padding: 1.5rem;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .responsive-body {
+                 padding: 2rem;
+             }
+         }
+
+         /* Responsive Spacing Utilities */
+         .responsive-spacing {
+             margin-bottom: 1rem;
+         }
+
+         @media (min-width: 768px) {
+             .responsive-spacing {
+                 margin-bottom: 1.5rem;
+             }
+         }
+
+         @media (min-width: 1024px) {
+             .responsive-spacing {
+                 margin-bottom: 2rem;
+             }
+         }
+
+         /* Responsive Layout */
+         .responsive-layout {
+             display: flex;
+             flex-direction: column;
+             gap: 1rem;
+             align-items: center;
+             margin-bottom: 2rem;
+         }
+
+         @media (min-width: 1024px) {
+             .responsive-layout {
+                 flex-direction: row;
+                 gap: 2rem;
+                 align-items: flex-start;
+                 margin-bottom: 2rem;
+             }
+         }
+
+         /* Responsive Button */
+         .responsive-button {
+             padding: 0.75rem 1.5rem;
+             font-size: 0.875rem;
+             border-radius: 0.5rem;
+             min-height: 2.75rem;
+             transition: all var(--transition-speed) ease;
+         }
+
+         @media (min-width: 768px) {
+             .responsive-button {
+                 padding: 1rem 2rem;
+                 font-size: 1rem;
+                 min-height: 3rem;
+             }
+         }
+
+         /* Touch-friendly targets */
+         @media (pointer: coarse) {
+             .responsive-button {
+                 min-height: 2.75rem;
+                 padding: 0.75rem 1.5rem;
+             }
+         }
+
+         /* Responsive Typography */
+         .responsive-title {
+             font-size: clamp(1.5rem, 4vw, 2.5rem);
+             line-height: 1.2;
+         }
+
+         .responsive-subtitle {
+             font-size: clamp(1rem, 2.5vw, 1.5rem);
+             line-height: 1.4;
+         }
+
+         .responsive-text-lg {
+             font-size: clamp(1.125rem, 3vw, 1.5rem);
+             line-height: 1.5;
+         }
+
+         .responsive-text-base {
+             font-size: clamp(1rem, 2.5vw, 1.25rem);
+             line-height: 1.6;
+         }
+
+         .responsive-text-sm {
+             font-size: clamp(0.875rem, 2vw, 1rem);
+             line-height: 1.5;
+         }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 responsive-body">
+         <div class="certificate-container max-w-4xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+         <div class="certificate-border">
+             <!-- إطار زخرفي داخلي -->
+             <div class="ornate-inner-border"></div>
+             
+             <!-- زوايا زخرفية ذهبية -->
+             <div class="ornate-corner top-left"></div>
+             <div class="ornate-corner top-right"></div>
+             <div class="ornate-corner bottom-left"></div>
+             <div class="ornate-corner bottom-right"></div>
+             
+             <!-- نقاط زخرفية -->
+             <div class="ornate-dots"></div>
+             
+             <div class="certificate-inner p-8 md:p-12 relative">
+                 <!-- الزوايا المزخرفة الأصلية -->
+                 <div class="decorative-corner top-left"></div>
+                 <div class="decorative-corner top-right"></div>
+                 <div class="decorative-corner bottom-left"></div>
+                 <div class="decorative-corner bottom-right"></div>
+                
+                <!-- شعار المدرسة -->
+                <div class="text-center mb-8">
+                    {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="school-logo mx-auto mb-4">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="school-logo mx-auto mb-4">
+                    {% endif %}
+                    <h1 class="responsive-title font-bold text-blue-900 mb-2" style="font-family: 'Amiri', serif;">شهادة تقدير</h1>
+                    {% if school_settings and school_settings.school_name %}
+                        <h2 class="responsive-subtitle font-semibold text-blue-800">{{ school_settings.school_name }}</h2>
+                    {% endif %}
+                </div>
+                
+                                 <!-- محتوى الشهادة -->
+                 <div class="responsive-layout">
+                     <!-- صورة الطالب -->
+                     <div class="flex-shrink-0">
+                         <div class="student-photo-frame">
+                             <div class="student-photo-container">
+                                 {% if star.student_photo %}
+                                     <img src="/assets/images/stars/{{ star.student_photo }}" alt="{{ star.student_name }}" class="student-photo">
+                                 {% else %}
+                                     <div class="student-photo flex items-center justify-center">
+                                         <svg viewBox="0 0 24 24" class="w-20 h-20 text-gray-400" xmlns="http://www.w3.org/2000/svg">
+                                             <circle cx="12" cy="8" r="4.5" fill="currentColor"/>
+                                             <path d="M4 20c0-4 4-7 8-7s8 3 8 7" fill="currentColor"/>
+                                         </svg>
+                                     </div>
+                                 {% endif %}
+                             </div>
+                         </div>
+                     </div>
+                    
+                    <!-- معلومات الطالب -->
+                    <div class="flex-1 text-center lg:text-right">
+                        <h3 class="responsive-text-lg font-bold text-gray-900 mb-3" style="font-family: 'Cairo', sans-serif;">{{ star.student_name }}</h3>
+                        <div class="responsive-text-base text-gray-700 mb-4">{{ star.grade_class }}</div>
+                        <div class="achievement-type-badge inline-block mb-4">{{ star.achievement_type }}</div>
+                        <div class="responsive-text-sm text-gray-600">{{ star.achievement_date.strftime('%d/%m/%Y') }}</div>
+                    </div>
+                </div>
+                
+                <!-- وصف الإنجاز -->
+                <div class="text-center responsive-spacing">
+                    <div class="achievement-text responsive-text-base font-medium max-w-3xl mx-auto">
+                        {{ star.achievement_description }}
+                    </div>
+                </div>
+                
+                
+                
+                <!-- معلومات إضافية -->
+                <div class="text-center mt-8 responsive-text-sm text-gray-500">
+                    <p>تم إصدار هذه الشهادة في {{ star.achievement_date.strftime('%d/%m/%Y') }}</p>
+                    <p>رقم الشهادة: {{ star.id }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+         <!-- زر الإغلاق -->
+     <div class="no-print fixed bottom-4 right-4">
+         <button onclick="window.close()" class="responsive-button bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition-colors">
+             ❌ إغلاق
+         </button>
+     </div>
+     
+     <script>
+         // تحسين الطباعة عند تحميل الصفحة
+         document.addEventListener('DOMContentLoaded', function() {
+             // تأكد من تحميل الخطوط
+             document.fonts.ready.then(() => {
+                 console.log('الخطوط جاهزة للطباعة');
+             });
+         });
+     </script>
+ </body>
+ </html>

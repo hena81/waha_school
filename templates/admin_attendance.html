@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الغياب والحضور</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .attendance-row {
+            transition: all 0.3s ease;
+        }
+        
+        .attendance-row:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-present {
+            background-color: #f0fdf4;
+            border-left: 4px solid #22c55e;
+        }
+        
+        .status-late {
+            background-color: #fff7ed;
+            border-left: 4px solid #f97316;
+        }
+        
+        .status-absent {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .status-default {
+            background-color: #f8fafc;
+            border-left: 4px solid #e2e8f0;
+        }
+        
+        .status-none {
+            background-color: #f8fafc;
+            border-left: 4px solid #e2e8f0;
+        }
+        
+        .status-suspended {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .status-summons {
+            background-color: #fff7ed;
+            border-left: 4px solid #f97316;
+        }
+        
+        .status-special-case {
+            background-color: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .class-status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+        
+        .class-status-active {
+            background-color: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+        
+        .class-status-inactive {
+            background-color: #10b981;
+        }
+        
+        .toggle-button {
+            transition: all 0.2s ease;
+        }
+        
+        .toggle-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .toggle-button.active {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .stats-card h3 {
+            color: white;
+        }
+        
+        .stats-card .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Right: Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% endif %}
+                </div>
+                
+                <!-- Center: School Name -->
+                <div class="flex-1 flex justify-center">
+                    <h1 class="text-xl md:text-3xl font-bold text-yellow-400">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            تسجيل الغياب والحضور
+                        {% endif %}
+                    </h1>
+                </div>
+                
+                <!-- Left: Navigation -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="/admin" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-200 flex items-center text-base md:text-sm">
+                        <i class="fas fa-home ml-2"></i>
+                        
+                    </a>
+                    <a href="/logout" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 flex items-center text-base md:text-sm">
+                        <i class="fas fa-sign-out-alt ml-2"></i>
+                        
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Title -->
+        <div class="text-center mb-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">تسجيل الغياب والحضور</h2>
+            <p class="text-base md:text-lg text-gray-600">نظام إدارة حضور الطلاب</p>
+        </div>
+        <!-- Date Display -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6 animate-fade-in-up">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div class="flex-1">
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4">اختيار التاريخ</h2>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 sm:space-x-reverse">
+                        <div class="flex items-center space-x-4 space-x-reverse">
+                            <label for="date-picker" class="text-base md:text-sm font-medium text-gray-700">اختر التاريخ:</label>
+                            <input type="date" id="date-picker" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-base md:text-sm">
+                            <button id="reset-date-btn" class="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-base md:text-sm" title="إعادة تعيين إلى اليوم الحالي">
+                                <i class="fas fa-calendar-day"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-4 space-x-reverse">
+                            <div class="text-base md:text-lg font-bold text-blue-600" id="current-date"></div>
+                            <div class="text-base md:text-lg text-gray-600" id="current-date-arabic"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <div class="text-base md:text-sm text-gray-500">وقت النظام</div>
+                    <div class="text-base md:text-lg font-semibold text-gray-700" id="current-time"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selection Controls -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6 animate-fade-in-up">
+            <h3 class="text-base md:text-lg font-bold text-gray-800 mb-4">اختيار الحصة والصف والفصل</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Period Selection -->
+                <div>
+                    <label class="block text-base md:text-sm font-medium text-gray-700 mb-2">الحصة</label>
+                    <select id="period-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-base md:text-sm">
+                        <option value="">اختر الحصة</option>
+                        <option value="الأولى">الأولى</option>
+                        <option value="الثانية">الثانية</option>
+                        <option value="الثالثة">الثالثة</option>
+                        <option value="الرابعة">الرابعة</option>
+                        <option value="الخامسة">الخامسة</option>
+                        <option value="السادسة">السادسة</option>
+                        <option value="السابعة">السابعة</option>
+                    </select>
+                </div>
+                
+                <!-- Grade Selection -->
+                <div>
+                    <label class="block text-base md:text-sm font-medium text-gray-700 mb-2">الصف</label>
+                    <select id="grade-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-base md:text-sm">
+                        <option value="">اختر الصف</option>
+                    </select>
+                </div>
+                
+                <!-- Section Selection -->
+                <div>
+                    <label class="block text-base md:text-sm font-medium text-gray-700 mb-2">الفصل</label>
+                    <select id="section-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-base md:text-sm">
+                        <option value="">اختر الفصل</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 mt-6">
+                <button id="retrieve-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center text-base md:text-sm">
+                    <i class="fas fa-search mr-2"></i>
+                    استرجاع البيانات
+                </button>
+                <button id="save-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center text-base md:text-sm" disabled>
+                    <i class="fas fa-save mr-2"></i>
+                    تسجيل الغياب
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Card -->
+        <div class="stats-card rounded-lg shadow-md p-6 mb-6 animate-fade-in-up" id="stats-card" style="display: none;">
+            <h3 class="text-base md:text-lg font-bold mb-4">إحصائيات الحضور</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <div class="stat-number" id="total-students">0</div>
+                    <div class="text-base md:text-sm opacity-90">الاجمالي</div>
+                </div>
+                <div class="text-center">
+                    <div class="stat-number text-green-300" id="present-count">0</div>
+                    <div class="text-base md:text-sm opacity-90">حاضر</div>
+                </div>
+                <div class="text-center">
+                    <div class="stat-number text-orange-300" id="late-count">0</div>
+                    <div class="text-base md:text-sm opacity-90">متأخر</div>
+                </div>
+                <div class="text-center">
+                    <div class="stat-number text-red-300" id="absent-count">0</div>
+                    <div class="text-base md:text-sm opacity-90">غائب</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden animate-fade-in-up" id="students-table-container" style="display: none;">
+            <div class="px-6 py-4 bg-gray-50 border-b">
+                <h3 class="text-xl md:text-lg font-bold text-gray-800">قائمة الطلاب</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-6 py-3 text-center text-sm md:text-xs font-medium text-gray-500 uppercase tracking-wider">م</th>
+                            <th class="px-6 py-3 text-right text-sm md:text-xs font-medium text-gray-500 uppercase tracking-wider">اسم الطالب</th>
+                            <th class="hidden md:table-cell px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">حاضر</th>
+                            <th class="hidden md:table-cell px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">متأخر</th>
+                            <th class="hidden md:table-cell px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">غائب</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody" class="bg-white divide-y divide-gray-200">
+                        <!-- Students will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="alert-container" class="fixed top-4 right-4 z-50"></div>
+        
+        <!-- Success/Error Messages -->
+        <div id="message-container" class="fixed top-20 right-4 z-50 max-w-md"></div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-4 space-x-reverse">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span class="text-base md:text-lg font-medium">جاري التحميل...</span>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let studentsData = [];
+        let attendanceData = {};
+        let isReadOnly = false;
+        let currentAttendanceRecord = null;
+        // On admin page, allow overriding read-only records (securely set from server)
+        const userIsAdmin = {{ 'true' if user_is_admin else 'false' }};
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDate();
+            loadGrades();
+            setupEventListeners();
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+
+        // Initialize date display
+        function initializeDate() {
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const arabicDate = formatArabicDate(now);
+            
+            // Set date picker to today
+            document.getElementById('date-picker').value = dateStr;
+            
+            document.getElementById('current-date').textContent = dateStr;
+            document.getElementById('current-date-arabic').textContent = arabicDate;
+        }
+
+        // Update date display
+        function updateDateDisplay(date) {
+            const dateStr = date.toISOString().split('T')[0];
+            const arabicDate = formatArabicDate(date);
+            
+            document.getElementById('current-date').textContent = dateStr;
+            document.getElementById('current-date-arabic').textContent = arabicDate;
+        }
+
+        // Format date in Arabic
+        function formatArabicDate(date) {
+            const months = [
+                'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+            ];
+            
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            
+            return `${day} ${month} ${year}`;
+        }
+
+        // Update time display
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ar-SA', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeStr;
+        }
+
+        // Load grades from server
+        async function loadGrades() {
+            try {
+                const response = await fetch('/api/grades');
+                const grades = await response.json();
+                
+                const gradeSelect = document.getElementById('grade-select');
+                gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+                
+                grades.forEach(grade => {
+                    const option = document.createElement('option');
+                    option.value = grade;
+                    option.textContent = grade;
+                    gradeSelect.appendChild(option);
+                });
+            } catch (error) {
+                showErrorMessage('خطأ في تحميل الصفوف');
+            }
+        }
+
+        // Load sections when grade changes
+        async function loadSections(grade) {
+            if (!grade) {
+                document.getElementById('section-select').innerHTML = '<option value="">اختر الفصل</option>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/sections?grade=${encodeURIComponent(grade)}`);
+                const sections = await response.json();
+                
+                const sectionSelect = document.getElementById('section-select');
+                sectionSelect.innerHTML = '<option value="">اختر الفصل</option>';
+                
+                sections.forEach(section => {
+                    const option = document.createElement('option');
+                    option.value = section;
+                    option.textContent = section;
+                    sectionSelect.appendChild(option);
+                });
+            } catch (error) {
+                showErrorMessage('خطأ في تحميل الفصول');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Date picker change event
+            document.getElementById('date-picker').addEventListener('change', function() {
+                const selectedDate = new Date(this.value);
+                updateDateDisplay(selectedDate);
+                clearStudentsTable();
+            });
+
+            // Grade change event
+            document.getElementById('grade-select').addEventListener('change', function() {
+                const grade = this.value;
+                loadSections(grade);
+                clearStudentsTable();
+            });
+
+            // Section change event
+            document.getElementById('section-select').addEventListener('change', function() {
+                clearStudentsTable();
+            });
+
+            // Retrieve button
+            document.getElementById('retrieve-btn').addEventListener('click', retrieveData);
+
+            // Save button
+            document.getElementById('save-btn').addEventListener('click', saveAttendance);
+
+            // Reset date button
+            document.getElementById('reset-date-btn').addEventListener('click', function() {
+                const today = new Date();
+                document.getElementById('date-picker').value = today.toISOString().split('T')[0];
+                updateDateDisplay(today);
+                clearStudentsTable();
+            });
+        }
+
+        // Retrieve attendance data
+        async function retrieveData() {
+            const period = document.getElementById('period-select').value;
+            const grade = document.getElementById('grade-select').value;
+            const section = document.getElementById('section-select').value;
+
+            if (!period || !grade || !section) {
+                showWarningMessage('يرجى اختيار الحصة والصف والفصل');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch('/api/attendance/retrieve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        period: period,
+                        grade: grade,
+                        section: section,
+                        date: document.getElementById('date-picker').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    studentsData = data.students;
+                    attendanceData = data.attendance_data || {};
+                    // Admin override: allow editing even if originally read-only
+                    isReadOnly = userIsAdmin ? false : (data.is_read_only || false);
+                    currentAttendanceRecord = data.attendance_record;
+
+                    displayStudents();
+                    updateStatistics();
+                    showSuccessMessage(data.message);
+                    if (userIsAdmin && data.is_read_only) {
+                        showAlert('تم فتح السجل للتحرير بصلاحية المشرف', 'info');
+                    }
+                } else {
+                    showErrorMessage(data.message);
+                }
+            } catch (error) {
+                showErrorMessage('خطأ في استرجاع البيانات');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Display students in table
+        function displayStudents() {
+            const tbody = document.getElementById('students-tbody');
+            tbody.innerHTML = '';
+
+            studentsData.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.className = 'attendance-row status-default';
+                row.setAttribute('data-civil-id', student.civil_id);
+                
+                // تحديد حالة الحضور - إذا كان الطالب عليه فصل نشط، اجعله غائب
+                let status = attendanceData[student.civil_id] || 'present';
+                const isSuspended = student.class_status && student.class_status.has_active_class;
+                const hasSummons = student.summons_status && student.summons_status.has_pending_summons;
+                const hasSpecialCase = student.special_case && student.special_case.has_special_case;
+                
+                if (isSuspended) {
+                    status = 'absent'; // تحويل حالة الطلاب المعلقين إلى غائب
+                    attendanceData[student.civil_id] = 'absent'; // تحديث البيانات المحلية
+                }
+                
+                updateRowStatus(row, status);
+                
+                // إضافة فئة خاصة للطلاب الذين عليهم فصل نشط
+                if (isSuspended) {
+                    row.classList.add('status-suspended');
+                }
+                
+                // إضافة فئة خاصة للطلاب الذين عليهم استدعاء
+                if (hasSummons) {
+                    row.classList.add('status-summons');
+                }
+                
+                // إضافة فئة خاصة للطلاب الذين عليهم حالات خاصة
+                if (hasSpecialCase) {
+                    row.classList.add('status-special-case');
+                }
+
+                // إنشاء مؤشر حالة الفصل
+                const classStatusIndicator = student.class_status && student.class_status.has_active_class 
+                    ? `<span class="class-status-indicator class-status-active" title="الطالب عليه فصل نشط"></span>`
+                    : `<span class="class-status-indicator class-status-inactive" title="الطالب ليس عليه فصل"></span>`;
+                
+                // إنشاء مؤشر الحالة الخاصة
+                const specialCaseIndicator = hasSpecialCase
+                    ? `<span class="class-status-indicator class-status-active" title="الطالب له حالة خاصة" style="background-color: #f59e0b;"></span>`
+                    : '';
+                
+                // إنشاء نص إضافي للطلاب الذين عليهم فصل
+                const classInfo = student.class_status && student.class_status.has_active_class
+                    ? `<div class="text-sm text-amber-600 mt-2">
+                         <i class="fas fa-exclamation-triangle ml-1"></i>
+                         فصل نشط
+                       </div>`
+                    : '';
+                
+                // إنشاء نص إضافي للطلاب الذين عليهم استدعاء
+                const summonsInfo = hasSummons
+                    ? `<div class="text-sm text-orange-600 mt-2">
+                         <i class="fas fa-bell ml-1"></i>
+                         استدعاء
+                       </div>`
+                    : '';
+                
+                // إنشاء نص إضافي للطلاب الذين عليهم حالات خاصة
+                const specialCaseInfo = hasSpecialCase
+                    ? `<div class="text-sm text-amber-600 mt-2">
+                         <i class="fas fa-exclamation-triangle ml-1"></i>
+                         حالة خاصة: ${student.special_case.status}
+                         ${student.special_case.action ? `<br><span class="text-gray-500 text-sm">الإجراء: ${student.special_case.action}</span>` : ''}
+                       </div>`
+                    : '';
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-center text-lg font-medium text-gray-500">${index + 1}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-xl font-medium text-gray-900 mb-3 flex items-center">
+                            ${student.name}
+                            ${classStatusIndicator}
+                            ${specialCaseIndicator}
+                        </div>
+                        ${classInfo}
+                        ${summonsInfo}
+                        ${specialCaseInfo}
+                        <!-- Mobile layout: buttons below name -->
+                        <div class="md:hidden flex justify-start space-x-6 space-x-reverse">
+                            <button class="toggle-button ${status === 'present' ? 'active bg-green-500 text-white' : 'bg-gray-200 text-gray-700'} w-12 h-12 rounded-full flex items-center justify-center text-lg" 
+                                    data-civil-id="${student.civil_id}" data-status="present" ${isReadOnly || isSuspended ? 'disabled' : ''}>
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="toggle-button ${status === 'late' ? 'active bg-orange-500 text-white' : 'bg-gray-200 text-gray-700'} w-12 h-12 rounded-full flex items-center justify-center text-lg" 
+                                    data-civil-id="${student.civil_id}" data-status="late" ${isReadOnly || isSuspended ? 'disabled' : ''}>
+                                <i class="fas fa-clock"></i>
+                            </button>
+                            <button class="toggle-button ${status === 'absent' ? 'active bg-red-500 text-white' : 'bg-gray-200 text-gray-700'} w-12 h-12 rounded-full flex items-center justify-center text-lg" 
+                                    data-civil-id="${student.civil_id}" data-status="absent" ${isReadOnly || isSuspended ? 'disabled' : ''}>
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <!-- Desktop layout: buttons in separate columns -->
+                    <td class="hidden md:table-cell px-6 py-4 text-center">
+                        <button class="toggle-button ${status === 'present' ? 'active bg-green-500 text-white' : 'bg-gray-200 text-gray-700'} w-10 h-10 rounded-full flex items-center justify-center" 
+                                data-civil-id="${student.civil_id}" data-status="present" ${isReadOnly || isSuspended ? 'disabled' : ''}>
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </td>
+                    <td class="hidden md:table-cell px-6 py-4 text-center">
+                        <button class="toggle-button ${status === 'late' ? 'active bg-orange-500 text-white' : 'bg-gray-200 text-gray-700'} w-10 h-10 rounded-full flex items-center justify-center" 
+                                data-civil-id="${student.civil_id}" data-status="late" ${isReadOnly || isSuspended ? 'disabled' : ''}>
+                            <i class="fas fa-clock"></i>
+                        </button>
+                    </td>
+                    <td class="hidden md:table-cell px-6 py-4 text-center">
+                        <button class="toggle-button ${status === 'absent' ? 'active bg-red-500 text-white' : 'bg-gray-200 text-gray-700'} w-10 h-10 rounded-full flex items-center justify-center" 
+                                data-civil-id="${student.civil_id}" data-status="absent" ${isReadOnly || isSuspended ? 'disabled' : ''}>
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            // Add click event listeners to buttons
+            if (!isReadOnly) {
+                tbody.querySelectorAll('.toggle-button').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const civilId = this.dataset.civilId;
+                        const status = this.dataset.status;
+                        
+                        // التحقق من أن الطالب ليس معلقاً
+                        const student = studentsData.find(s => s.civil_id === civilId);
+                        const isSuspended = student && student.class_status && student.class_status.has_active_class;
+                        
+                        if (!isSuspended) {
+                            updateStudentStatus(civilId, status);
+                        } else {
+                            showWarningMessage('لا يمكن تعديل حالة الطالب المعلق');
+                        }
+                    });
+                });
+            }
+
+            // Show table and stats
+            document.getElementById('students-table-container').style.display = 'block';
+            document.getElementById('stats-card').style.display = 'block';
+            document.getElementById('save-btn').disabled = isReadOnly;
+            
+            // Show read-only message if applicable
+            if (isReadOnly) {
+                showWarningMessage('هذا السجل مسجل بواسطة معلم آخر - يمكنك فقط عرض البيانات');
+            }
+        }
+
+        // Update student status
+        function updateStudentStatus(civilId, status) {
+            attendanceData[civilId] = status;
+            
+            // Update button states
+            const row = document.querySelector(`tr[data-civil-id="${civilId}"]`) || 
+                       document.querySelector(`button[data-civil-id="${civilId}"]`).closest('tr');
+            
+            updateRowStatus(row, status);
+            
+            // Update button appearances for both mobile and desktop layouts
+            const buttons = row.querySelectorAll(`button[data-civil-id="${civilId}"]`);
+            buttons.forEach(button => {
+                const buttonStatus = button.dataset.status;
+                const isMobile = button.closest('.md\\:hidden');
+                const sizeClass = isMobile ? 'w-12 h-12' : 'w-10 h-10';
+                const textClass = isMobile ? 'text-lg' : '';
+                
+                if (buttonStatus === status) {
+                    button.classList.add('active');
+                    if (status === 'present') {
+                        button.className = `toggle-button active bg-green-500 text-white ${sizeClass} rounded-full flex items-center justify-center ${textClass}`;
+                    } else if (status === 'late') {
+                        button.className = `toggle-button active bg-orange-500 text-white ${sizeClass} rounded-full flex items-center justify-center ${textClass}`;
+                    } else if (status === 'absent') {
+                        button.className = `toggle-button active bg-red-500 text-white ${sizeClass} rounded-full flex items-center justify-center ${textClass}`;
+                    } else if (status === 'none') {
+                        button.className = `toggle-button bg-gray-200 text-gray-700 ${sizeClass} rounded-full flex items-center justify-center ${textClass}`;
+                    }
+                } else {
+                    button.classList.remove('active');
+                    button.className = `toggle-button bg-gray-200 text-gray-700 ${sizeClass} rounded-full flex items-center justify-center ${textClass}`;
+                }
+            });
+
+            updateStatistics();
+        }
+
+        // Update row status styling
+        function updateRowStatus(row, status) {
+            row.className = 'attendance-row';
+            if (status === 'present') {
+                row.classList.add('status-present');
+            } else if (status === 'late') {
+                row.classList.add('status-late');
+            } else if (status === 'absent') {
+                row.classList.add('status-absent');
+            } else if (status === 'none') {
+                row.classList.add('status-none');
+            } else {
+                row.classList.add('status-default');
+            }
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const total = studentsData.length;
+            const late = Object.values(attendanceData).filter(status => status === 'late').length;
+            const absent = Object.values(attendanceData).filter(status => status === 'absent').length;
+            // اعتبر غير المحددين حضورًا افتراضيًا
+            const present = total - late - absent;
+
+            document.getElementById('total-students').textContent = total;
+            document.getElementById('present-count').textContent = present;
+            document.getElementById('late-count').textContent = late;
+            document.getElementById('absent-count').textContent = absent;
+        }
+
+        // Save attendance data
+        async function saveAttendance() {
+            const period = document.getElementById('period-select').value;
+            const grade = document.getElementById('grade-select').value;
+            const section = document.getElementById('section-select').value;
+
+            if (!period || !grade || !section) {
+                showWarningMessage('يرجى اختيار الحصة والصف والفصل');
+                return;
+            }
+
+            if (studentsData.length === 0) {
+                showWarningMessage('لا توجد بيانات طلاب لحفظها');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                // تجهيز بيانات مكتملة: كل الطلاب مع تعيين الافتراضي "present" لمن لم تُحدد حالتهم
+                const completeAttendance = {};
+                (studentsData || []).forEach(st => {
+                    const status = attendanceData[st.civil_id] || 'present';
+                    completeAttendance[st.civil_id] = status;
+                });
+                const response = await fetch('/api/attendance/save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        period: period,
+                        grade: grade,
+                        section: section,
+                        date: document.getElementById('date-picker').value,
+                        attendance_data: completeAttendance,
+                        is_update: currentAttendanceRecord !== null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccessMessage(data.message);
+                    currentAttendanceRecord = data.attendance_record;
+                    isReadOnly = false; // Allow further edits
+                } else {
+                    showErrorMessage(data.message);
+                }
+            } catch (error) {
+                showErrorMessage('خطأ في حفظ البيانات');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Clear students table
+        function clearStudentsTable() {
+            document.getElementById('students-table-container').style.display = 'none';
+            document.getElementById('stats-card').style.display = 'none';
+            document.getElementById('save-btn').disabled = true;
+            studentsData = [];
+            attendanceData = {};
+            currentAttendanceRecord = null;
+            isReadOnly = false;
+        }
+
+        // Show loading overlay
+        function showLoading(show) {
+            document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            const alertClass = {
+                'success': 'bg-green-100 border-green-400 text-green-700',
+                'error': 'bg-red-100 border-red-400 text-red-700',
+                'warning': 'bg-yellow-100 border-yellow-400 text-yellow-700',
+                'info': 'bg-blue-100 border-blue-400 text-blue-700'
+            }[type] || 'bg-gray-100 border-gray-400 text-gray-700';
+
+            const alert = document.createElement('div');
+            alert.id = alertId;
+            alert.className = `border-l-4 p-4 mb-4 rounded shadow-lg ${alertClass} animate-fade-in-up`;
+            alert.innerHTML = `
+                <div class="flex items-center">
+                    <div class="flex-1">
+                        <p class="text-base md:text-sm font-medium">${message}</p>
+                    </div>
+                    <button onclick="closeAlert('${alertId}')" class="ml-4 text-lg font-bold opacity-50 hover:opacity-75">
+                        ×
+                    </button>
+                </div>
+            `;
+
+            alertContainer.appendChild(alert);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                closeAlert(alertId);
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            showAlert(message, 'success');
+        }
+
+        // Show error message
+        function showErrorMessage(message) {
+            showAlert(message, 'error');
+        }
+
+        // Show warning message
+        function showWarningMessage(message) {
+            showAlert(message, 'warning');
+        }
+
+        // Close alert
+        function closeAlert(alertId) {
+            const alert = document.getElementById(alertId);
+            if (alert) {
+                alert.remove();
+            }
+        }
+    </script>
+</body>
+</html>

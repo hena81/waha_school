@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير الفصل والاستدعاء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            @page { size: A4 landscape; margin: 8mm; }
+            .no-print { display: none !important; }
+        }
+        .print-table th, .print-table td { border: 1px solid #e5e7eb; }
+        .print-table { border-collapse: collapse; table-layout: fixed; }
+    </style>
+    <script>
+        function formatDateInputToISO(value){
+            try { const d = new Date(value); if (!isNaN(d)) return d.toISOString().split('T')[0]; } catch(e){}
+            return '';
+        }
+        function printReport(){
+            const printWindow = window.open('', '_blank');
+            const date = document.getElementById('date-picker').value;
+            const iso = formatDateInputToISO(date);
+            const schoolName = `{{ school_settings.school_name if school_settings and school_settings.school_name else '' }}`;
+            const logoTag = `{% if school_settings and school_settings.logo_url %}<img src="{{ school_settings.logo_url }}" style="height:48px;width:auto">{% elif school_settings and school_settings.school_logo %}<img src="/assets/images/{{ school_settings.school_logo }}" style="height:48px;width:auto">{% else %}<img src="/assets/images/logo.png" style="height:48px;width:auto">{% endif %}`;
+            const academicYear = `{{ school_settings.academic_year if school_settings and school_settings.academic_year else '' }}`;
+            const semester = `{{ school_settings.academic_semester if school_settings and school_settings.academic_semester else '' }}`;
+
+            const buildAndPrint = (items=[]) => {
+                const tableHtml = `
+                    <table class="print-table" style="width:100%">
+                        <colgroup>
+                            <col style=\"width:5%\"><col style=\"width:20%\"><col style=\"width:8%\"><col style=\"width:8%\"><col style=\"width:12%\"><col style=\"width:12%\"><col style=\"width:35%\">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th class=\"px-3 py-2 text-center\">م</th>
+                                <th class=\"px-3 py-2 text-right\">اسم الطالب</th>
+                                <th class=\"px-3 py-2 text-center\">الصف</th>
+                                <th class=\"px-3 py-2 text-center\">الشعبة</th>
+                                <th class=\"px-3 py-2 text-center\">بداية الفصل</th>
+                                <th class=\"px-3 py-2 text-center\">نهاية الفصل</th>
+                                <th class=\"px-3 py-2 text-right\">سبب الفصل</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${items.map((it,idx)=>`
+                                <tr>
+                                    <td class=\\"px-3 py-2 text-center\\">${idx+1}</td>
+                                    <td class=\\"px-3 py-2\\">${it.student_name||''}</td>
+                                    <td class=\\"px-3 py-2 text-center\\">${it.grade||''}</td>
+                                    <td class=\\"px-3 py-2 text-center\\">${it.section||''}</td>
+                                    <td class=\\"px-3 py-2 text-center\\">${it.class_start_date||''}</td>
+                                    <td class=\\"px-3 py-2 text-center\\">${it.class_end_date||''}</td>
+                                    <td class=\\"px-3 py-2\\">${it.violation_reason||''}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
+
+                const html = `<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"UTF-8\"><style>@media print{@page{size:A4 landscape;margin:8mm}}*{font-family:'Cairo',sans-serif} table{width:100%;border-collapse:collapse;table-layout:fixed} th,td{border:1px solid #e5e7eb;padding:6px 8px;vertical-align:top} th{background:#f3f4f6}</style></head><body>
+                    <div style=\"display:flex;align-items:center;gap:12px;margin-bottom:8px\">${logoTag}
+                        <div>
+                            <div style=\"font-weight:700;font-size:18px\">${schoolName}</div>
+                            <div style=\"color:#374151;font-size:14px\">العام الدراسي: ${academicYear} - الفصل الدراسي: ${semester}</div>
+                        </div>
+                    </div>
+                    <h2 style=\"margin:8px 0 12px 0;font-weight:800;color:#111827\">تقرير الفصل - ${date}</h2>
+                    ${tableHtml}
+                </body></html>`;
+                printWindow.document.open();
+                printWindow.document.write(html);
+                printWindow.document.close();
+                printWindow.onload = function(){ try { printWindow.print(); } catch(e){} };
+            };
+
+            if(!iso){ buildAndPrint([]); return; }
+            fetch(`/api/class_suspensions_by_date?date=${encodeURIComponent(iso)}`)
+                .then(r=>r.json())
+                .then(d=>{ if(d && d.success){ buildAndPrint(d.items||[]); } else { buildAndPrint([]); } })
+                .catch(()=> buildAndPrint([]));
+        }
+        // تأكيد توفر الدوال في النطاق العام لاستدعاء onclick
+        window.printReport = printReport;
+
+        document.addEventListener('DOMContentLoaded',()=>{
+            const today = new Date().toISOString().split('T')[0];
+            const picker = document.getElementById('date-picker');
+            picker.value = today;
+        });
+    </script>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header مطابق لصفحة الحضور -->
+    <header class="bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار المدرسة" class="h-12 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-12 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-12 w-auto">
+                    {% endif %}
+                </div>
+                <div class="flex-1 flex justify-center">
+                    <h1 class="text-2xl md:text-3xl font-bold text-yellow-400">تقرير الفصل والاستدعاء</h1>
+                </div>
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="/admin" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-200 flex items-center"><i class="fas fa-home ml-2"></i></a>
+                    <a href="/logout" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 flex items-center"><i class="fas fa-sign-out-alt ml-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-end gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">اختر التاريخ</label>
+                    <input type="date" id="date-picker" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="printReport()" class="no-print px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700">طباعة (الفصل)</button>
+                    <button onclick="printSummonsReport()" class="no-print px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700">طباعة (الاستدعاءات)</button>
+                </div>
+            </div>
+        </div>
+
+        
+    </main>
+    <script>
+        async function printSummonsReport(){
+            const date = document.getElementById('date-picker').value;
+            const iso = formatDateInputToISO(date);
+            if(!iso){ alert('يرجى اختيار التاريخ'); return; }
+            let items = [];
+            try{
+                const res = await fetch(`/api/summons_by_date?date=${encodeURIComponent(iso)}`);
+                const data = await res.json();
+                if(!data.success){ alert(data.message || 'خطأ في جلب البيانات'); return; }
+                items = data.items||[];
+            }catch(e){ alert('حدث خطأ غير متوقع'); return; }
+
+            const printWindow = window.open('', '_blank');
+            const schoolName = `{{ school_settings.school_name if school_settings and school_settings.school_name else '' }}`;
+            const logoTag = `{% if school_settings and school_settings.logo_url %}<img src="{{ school_settings.logo_url }}" style=\"height:48px;width:auto\">{% elif school_settings and school_settings.school_logo %}<img src="/assets/images/{{ school_settings.school_logo }}" style=\"height:48px;width:auto\">{% else %}<img src="/assets/images/logo.png" style=\"height:48px;width:auto\">{% endif %}`;
+            const academicYear = `{{ school_settings.academic_year if school_settings and school_settings.academic_year else '' }}`;
+            const semester = `{{ school_settings.academic_semester if school_settings and school_settings.academic_semester else '' }}`;
+
+            // بناء جدول الاستدعاءات بنفس التنسيق والأعمدة المطلوبة
+            const table = document.createElement('table');
+            table.className = 'print-table';
+            table.style.width = '100%';
+            table.innerHTML = `
+                <colgroup>
+                    <col style="width:5%">
+                    <col style="width:20%">
+                    <col style="width:8%">
+                    <col style="width:8%">
+                    <col style="width:12%">
+                    <col style="width:27%">
+                    <col style="width:20%">
+                </colgroup>
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-3 py-2 text-center">م</th>
+                        <th class="px-3 py-2 text-right">اسم الطالب</th>
+                        <th class="px-3 py-2 text-center">الصف</th>
+                        <th class="px-3 py-2 text-center">الشعبة</th>
+                        <th class="px-3 py-2 text-center">تاريخ الاستدعاء</th>
+                        <th class="px-3 py-2 text-right">السبب</th>
+                        <th class="px-3 py-2 text-right">اسم المعلم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${items.map((it,idx)=>`
+                        <tr>
+                            <td class="px-3 py-2 text-center">${idx+1}</td>
+                            <td class="px-3 py-2">${it.student_name||''}</td>
+                            <td class="px-3 py-2 text-center">${it.grade||''}</td>
+                            <td class="px-3 py-2 text-center">${it.section||''}</td>
+                            <td class="px-3 py-2 text-center">${it.summons_date||''}</td>
+                            <td class="px-3 py-2">${it.reason||''}</td>
+                            <td class="px-3 py-2">${it.teacher_name||''}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+
+            const html = `<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"UTF-8\"><style>@media print{@page{size:A4 landscape;margin:8mm}}*{font-family:'Cairo',sans-serif} table{width:100%;border-collapse:collapse;table-layout:fixed} th,td{border:1px solid #e5e7eb;padding:6px 8px;vertical-align:top} th{background:#f3f4f6}</style></head><body>
+                <div style=\"display:flex;align-items:center;gap:12px;margin-bottom:8px\">${logoTag}
+                    <div>
+                        <div style=\"font-weight:700;font-size:18px\">${schoolName}</div>
+                        <div style=\"color:#374151;font-size:14px\">العام الدراسي: ${academicYear} - الفصل الدراسي: ${semester}</div>
+                    </div>
+                </div>
+                <h2 style=\"margin:8px 0 12px 0;font-weight:800;color:#111827\">تقرير الاستدعاء</h2>
+            </body></html>`;
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.body.appendChild(table);
+            printWindow.document.close();
+            printWindow.onload = function(){ try { printWindow.print(); } catch(e){} };
+        }
+        window.printSummonsReport = printSummonsReport;
+    </script>
+</body>
+</html>
+

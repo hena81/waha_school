@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة نجوم المدرسة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<style>
+    /* Touch-friendly controls on mobile/tablet */
+    @media (pointer: coarse) {
+        a, button { min-height: 44px; }
+        input, select { min-height: 44px; }
+        .touch-target { min-width: 2.75rem; min-height: 2.75rem; } /* ~44px */
+    }
+
+    /* Break long names/words gracefully */
+    .break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
+
+    /* Reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+    }
+
+    /* Table readability on small screens */
+    @media (max-width: 640px) {
+        table th, table td { padding: 0.5rem; }
+    }
+</style>
+<body class="font-['Cairo'] bg-gradient-to-br from-amber-50 to-yellow-100 min-h-screen">
+    <section class="relative bg-gradient-to-br from-gray-900 via-blue-900 to-indigo-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="relative z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-32 md:h-36 lg:h-40">
+                    <div class="flex items-center flex-shrink-0">
+                        {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                        {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 flex justify-center">
+                        <span class="text-xl md:text-3xl font-extrabold text-yellow-400 select-none">
+                            {% if school_settings and school_settings.school_name %}
+                                {{ school_settings.school_name }}
+                            {% else %}
+                                إدارة نجوم المدرسة
+                            {% endif %}
+                        </span>
+                    </div>
+                    <!-- Left: Navigation -->
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <!-- Desktop Nav -->
+                        <nav class="hidden md:flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="لوحة التحكم">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                        <!-- Mobile Nav -->
+                        <nav class="md:hidden flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="لوحة التحكم">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- Hero Content -->
+        <div class="relative z-10 pb-24 md:pb-28 lg:pb-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16">
+                <div class="text-center">
+                    <h1 class="text-3xl md:text-5xl font-bold mb-4 mt-4">إدارة نجوم المدرسة</h1>
+                    <p class="text-lg md:text-2xl text-white/80 mb-6 max-w-3xl mx-auto">إضافة وإدارة بيانات الطلاب المتميزين في النظام</p>
+                    <div class="flex justify-center">
+                        <a href="#star-form" class="cta-button bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-8 py-3 rounded-full font-bold text-base shadow-lg hover:shadow-xl transition-all duration-300">➕ إضافة نجم جديد</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- أيقونة الرئيسية -->
+    <div class="fixed left-4 top-1/2 transform -translate-y-1/2 z-50">
+        <a href="/admin" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl" title="العودة للوحة التحكم">
+            <i class="fas fa-home text-xl"></i>
+        </a>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        {% set total = stars|length %}
+        {% set approved = stars|selectattr('status','equalto','approved')|list|length %}
+        {% set suspended = stars|selectattr('status','equalto','suspended')|list|length %}
+
+        <!-- إحصائيات عامة -->
+        <div class="grid grid-flow-col auto-cols-max gap-4 mb-6 justify-items-center overflow-x-auto sm:grid-flow-row sm:grid-cols-2 md:grid-cols-3 sm:overflow-visible">
+            <div class="rounded-xl p-4 text-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow w-full max-w-[280px]">
+                <div class="text-sm opacity-90">الإجمالي</div>
+                <div class="text-2xl font-extrabold">{{ total }}</div>
+            </div>
+            <div class="rounded-xl p-4 text-center bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow w-full max-w-[280px]">
+                <div class="text-sm opacity-90">المعتمد</div>
+                <div class="text-2xl font-extrabold">{{ approved }}</div>
+            </div>
+            <div class="rounded-xl p-4 text-center bg-gradient-to-br from-slate-500 to-gray-700 text-white shadow w-full max-w-[280px]">
+                <div class="text-sm opacity-90">معلّق عن العرض</div>
+                <div class="text-2xl font-extrabold">{{ suspended }}</div>
+            </div>
+        </div>
+
+        {# احتساب يدعم التخزين بالكود أو بالنص العربي #}
+        {% set academic_count = (stars|selectattr('achievement_type','equalto','academic')|list|length) + (stars|selectattr('achievement_type','equalto','التميز الأكاديمي')|list|length) %}
+        {% set sport_count = (stars|selectattr('achievement_type','equalto','sport')|list|length) + (stars|selectattr('achievement_type','equalto','التميز الرياضي')|list|length) %}
+        {% set art_count = (stars|selectattr('achievement_type','equalto','art')|list|length) + (stars|selectattr('achievement_type','equalto','التميز الفني')|list|length) %}
+        {% set behavior_count = (stars|selectattr('achievement_type','equalto','behavior')|list|length) + (stars|selectattr('achievement_type','equalto','التميز في السلوك')|list|length) %}
+        {% set activities_count = (stars|selectattr('achievement_type','equalto','activities')|list|length) + (stars|selectattr('achievement_type','equalto','التميز في الأنشطة')|list|length) %}
+        {% set innovation_count = (stars|selectattr('achievement_type','equalto','innovation')|list|length) + (stars|selectattr('achievement_type','equalto','التميز في الابتكار')|list|length) %}
+        {% set som_count = (stars|selectattr('achievement_type','equalto','student_of_month')|list|length) + (stars|selectattr('achievement_type','equalto','طالب الشهر')|list|length) %}
+
+        <!-- توزيع حسب نوع التميز -->
+        <div class="bg-white rounded-xl shadow p-4 mb-6">
+            <div class="text-sm text-gray-600 mb-3">توزيع حسب نوع التميز</div>
+            <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-sm">📚 أكاديمي: {{ academic_count }}</span>
+                <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-sm">🏃‍♂️ رياضي: {{ sport_count }}</span>
+                <span class="px-3 py-1 rounded-full bg-pink-50 text-pink-700 text-sm">🎨 فني: {{ art_count }}</span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-sm">🤝 سلوك: {{ behavior_count }}</span>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-sm">🧠 أنشطة: {{ activities_count }}</span>
+                <span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-sm">💡 ابتكار: {{ innovation_count }}</span>
+                <span class="px-3 py-1 rounded-full bg-yellow-50 text-yellow-700 text-sm">🏆 طالب الشهر: {{ som_count }}</span>
+            </div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="mb-4">
+              {% for category, message in messages %}
+                <li class="text-{{ 'red' if category == 'danger' else 'green' }}-600">{{ message }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+
+        {% if edit_star %}
+            {% set parts = edit_star.grade_class.split(' - شعبة ') %}
+            {% set edit_grade = parts[0] %}
+            {% set edit_section = parts[1] if parts|length > 1 else '' %}
+        {% endif %}
+        <form id="star-form" method="POST" enctype="multipart/form-data" class="bg-white rounded-xl shadow p-6 grid grid-cols-1 md:grid-cols-3 gap-4" action="{% if edit_star %}/admin/star_students/edit/{{ edit_star.id }}{% else %}/admin/star_students{% endif %}">
+            <div>
+                <label class="block text-sm font-medium mb-1">الصف الدراسي</label>
+                <select name="grade" id="grade" class="w-full border rounded px-3 py-2" required>
+                    <option value="">اختر الصف</option>
+                    {% for g in grades %}<option value="{{ g }}" {% if edit_star and edit_grade == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">الشعبة</label>
+                <select name="section" id="section" class="w-full border rounded px-3 py-2" required>
+                    <option value="">اختر الشعبة</option>
+                    {% for s in sections %}<option value="{{ s }}" {% if edit_star and edit_section == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">اسم الطالب</label>
+                <select name="student_name" id="student_name" class="w-full border rounded px-3 py-2" required data-current="{% if edit_star %}{{ edit_star.student_name }}{% endif %}">
+                    <option value="">اختر الطالب</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">نوع التميز</label>
+                    <select name="achievement_type" id="achievement_type" class="w-full border rounded px-3 py-2" required data-current-text="{% if edit_star %}{{ edit_star.achievement_type }}{% endif %}">
+                        <option value="academic">📚 التميز الأكاديمي</option>
+                        <option value="sport">🏃‍♂️ التميز الرياضي</option>
+                        <option value="art">🎨 التميز الفني</option>
+                        <option value="behavior">🤝 التميز في السلوك</option>
+                        <option value="activities">🧠 التميز في الأنشطة</option>
+                        <option value="innovation">💡 التميز في الابتكار</option>
+                        <option value="student_of_month">🏆 طالب الشهر</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">تاريخ التكريم</label>
+                    <input type="date" name="achievement_date" class="w-full border rounded px-3 py-2" required value="{% if edit_star %}{{ edit_star.achievement_date }}{% endif %}">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">مدة العرض</label>
+                    <select name="display_duration" class="w-full border rounded px-3 py-2" required>
+                        <option value="week" {% if edit_star and edit_star.display_duration == 'week' %}selected{% endif %}>أسبوع</option>
+                        <option value="month" {% if (not edit_star) or (edit_star and edit_star.display_duration == 'month') %}selected{% endif %}>شهر</option>
+                        <option value="permanent" {% if edit_star and edit_star.display_duration == 'permanent' %}selected{% endif %}>دائم</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="md:col-span-3">
+                <label class="block text-sm font-medium mb-1">وصف الإنجاز</label>
+                <textarea name="achievement_description" class="w-full border rounded px-3 py-2 min-h-[140px]" required placeholder="اكتب تفاصيل الإنجاز...">{% if edit_star %}{{ edit_star.achievement_description|striptags }}{% endif %}</textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-1">صورة الطالب (اختياري)</label>
+                <div id="drop-student" class="drag-drop-area border-2 border-dashed border-gray-300 rounded p-3 text-center bg-gray-50 hover:bg-gray-100 cursor-pointer transition-all duration-300">
+                    <div class="flex flex-col items-center gap-2">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        <div class="text-sm text-gray-600">
+                            <span class="font-medium">اسحب وأفلت الصورة هنا</span><br>
+                            <span class="text-xs">أو انقر للاختيار</span>
+                        </div>
+                        <div class="text-xs text-gray-500">JPG, PNG, WebP</div>
+                    </div>
+                    <input id="input-student" type="file" name="student_photo" accept="image/*" class="hidden">
+                </div>
+                <div id="preview-container-student" class="mt-2 hidden">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <div class="flex items-center gap-2 mb-2">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-sm font-medium text-green-800">صورة جديدة محددة</span>
+                        </div>
+                        <img id="preview-student" class="max-h-28 rounded border-2 border-green-200" alt="معاينة صورة الطالب">
+                        <div class="mt-2 flex gap-2">
+                            <button type="button" onclick="removeImage('student')" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg transition-colors">
+                                🗑️ حذف الصورة
+                            </button>
+                            <button type="button" onclick="viewImageFullscreen('preview-student')" class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-lg transition-colors">
+                                👁️ عرض كامل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- عرض الصورة الحالية إذا كانت موجودة -->
+                {% if edit_star and edit_star.student_photo %}
+                <div class="mt-2">
+                    <label class="block text-sm font-medium mb-1 text-gray-600">الصورة الحالية:</label>
+                    <div class="relative inline-block">
+                        <img src="/assets/images/stars/{{ edit_star.student_photo }}" alt="صورة الطالب الحالية" class="max-h-28 rounded border">
+                        <button type="button" onclick="removeCurrentImage('student')" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">
+                            ×
+                        </button>
+                    </div>
+                    <input type="hidden" name="remove_student_photo" id="remove_student_photo" value="false">
+                </div>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">صورة الشهادة/الإنجاز (اختياري)</label>
+                <div id="drop-certificate" class="drag-drop-area border-2 border-dashed border-gray-300 rounded p-3 text-center bg-gray-50 hover:bg-gray-100 cursor-pointer transition-all duration-300">
+                    <div class="flex flex-col items-center gap-2">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <div class="text-sm text-gray-600">
+                            <span class="font-medium">اسحب وأفلت الصورة هنا</span><br>
+                            <span class="text-xs">أو انقر للاختيار</span>
+                        </div>
+                        <div class="text-xs text-gray-500">JPG, PNG, WebP</div>
+                    </div>
+                    <input id="input-certificate" type="file" name="certificate_photo" accept="image/*" class="hidden">
+                </div>
+                <div id="preview-container-certificate" class="mt-2 hidden">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <div class="flex items-center gap-2 mb-2">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-sm font-medium text-green-800">صورة جديدة محددة</span>
+                        </div>
+                        <img id="preview-certificate" class="max-h-28 rounded border-2 border-green-200" alt="معاينة صورة الشهادة">
+                        <div class="mt-2 flex gap-2">
+                            <button type="button" onclick="removeImage('certificate')" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg transition-colors">
+                                🗑️ حذف الصورة
+                            </button>
+                            <button type="button" onclick="viewImageFullscreen('preview-certificate')" class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-lg transition-colors">
+                                👁️ عرض كامل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- عرض الصورة الحالية إذا كانت موجودة -->
+                {% if edit_star and edit_star.certificate_photo %}
+                <div class="mt-2">
+                    <label class="block text-sm font-medium mb-1 text-gray-600">الصورة الحالية:</label>
+                    <div class="relative inline-block">
+                        <img src="/assets/images/stars/{{ edit_star.certificate_photo }}" alt="صورة الشهادة الحالية" class="max-h-28 rounded border">
+                        <button type="button" onclick="removeCurrentImage('certificate')" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">
+                            ×
+                        </button>
+                    </div>
+                    <input type="hidden" name="remove_certificate_photo" id="remove_certificate_photo" value="false">
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="md:col-span-3 flex gap-3 flex-wrap items-center">
+                <button type="button" id="preview-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold px-6 py-2 rounded">👁️ معاينة</button>
+                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2 rounded">💾 {% if edit_star %}تحديث{% else %}حفظ{% endif %}</button>
+                {% if session.role == 'مشرف' %}
+                <button class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded" type="submit" form="delete-all-form">🗑️ مسح الكل</button>
+                {% endif %}
+                {% if edit_star %}
+                <a href="/admin/star_students" class="text-gray-600 hover:text-gray-800 underline">إلغاء التعديل</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <!-- form منفصل لمسح الكل لتجنب تداخل النماذج -->
+        <form id="delete-all-form" method="POST" action="/admin/star_students/delete_all"></form>
+
+        <form class="bg-white rounded-xl shadow p-4 grid grid-cols-1 md:grid-cols-5 gap-3 mb-6" method="GET" action="/admin/star_students">
+            <a href="/admin/star_students" class="inline-flex items-center justify-center border rounded px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200">مسح الفلاتر</a>
+            <input type="text" id="searchInput" placeholder="ابحث بالاسم" class="border rounded px-3 py-2" value="{{ query_params.q if query_params else '' }}">
+            <select name="duration" class="border rounded px-3 py-2">
+                <option value="all" {% if query_params and query_params.duration == 'all' %}selected{% endif %}>كل الفترات</option>
+                <option value="week" {% if query_params and query_params.duration == 'week' %}selected{% endif %}>آخر أسبوع</option>
+                <option value="month" {% if query_params and query_params.duration == 'month' %}selected{% endif %}>آخر شهر</option>
+            </select>
+            <select name="type" class="border rounded px-3 py-2">
+                <option value="" {% if query_params and not query_params.type %}selected{% endif %}>كل الأنواع</option>
+                <option value="academic" {% if query_params and query_params.type == 'academic' %}selected{% endif %}>📚 أكاديمي</option>
+                <option value="sport" {% if query_params and query_params.type == 'sport' %}selected{% endif %}>🏃‍♂️ رياضي</option>
+                <option value="art" {% if query_params and query_params.type == 'art' %}selected{% endif %}>🎨 فني</option>
+                <option value="behavior" {% if query_params and query_params.type == 'behavior' %}selected{% endif %}>🤝 سلوك</option>
+                <option value="activities" {% if query_params and query_params.type == 'activities' %}selected{% endif %}>🧠 أنشطة</option>
+                <option value="innovation" {% if query_params and query_params.type == 'innovation' %}selected{% endif %}>💡 ابتكار</option>
+                <option value="student_of_month" {% if query_params and query_params.type == 'student_of_month' %}selected{% endif %}>🏆 طالب الشهر</option>
+            </select>
+            <select name="grade" class="border rounded px-3 py-2">
+                <option value="" {% if query_params and not query_params.grade %}selected{% endif %}>كل الصفوف</option>
+                {% for g in grades %}
+                <option value="{{ g }}" {% if query_params and query_params.grade == g %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <div class="mt-4 overflow-x-auto">
+            <table class="min-w-full bg-white rounded-xl shadow text-sm">
+                <thead>
+                    <tr class="bg-amber-50">
+                        <th class="py-2 px-3">#</th>
+                        <th class="py-2 px-3">الطالب</th>
+                        <th class="py-2 px-3">الصف</th>
+                        <th class="py-2 px-3">النوع</th>
+                        <th class="py-2 px-3">التاريخ</th>
+                        <th class="py-2 px-3">الحالة</th>
+                        <th class="py-2 px-3">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in stars %}
+                    <tr class="border-b">
+                        <td class="py-2 px-3">{{ loop.index }}</td>
+                        <td class="py-2 px-3 text-sm font-normal break-anywhere">{{ s.student_name }}</td>
+                        <td class="py-2 px-3">{{ s.grade_class }}</td>
+                        <td class="py-2 px-3">{{ s.achievement_type }}</td>
+                        <td class="py-2 px-3">{{ s.achievement_date }}</td>
+                        <td class="py-2 px-3">
+                            {% if s.status == 'approved' %}
+                                <span class="px-2 py-1 text-xs font-bold rounded-full bg-green-100 text-green-800">معتمد</span>
+                            {% elif s.status == 'pending' %}
+                                <span class="px-2 py-1 text-xs font-bold rounded-full bg-yellow-100 text-yellow-800">قيد المراجعة</span>
+                            {% elif s.status == 'rejected' %}
+                                <span class="px-2 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-800">مرفوض</span>
+                            {% else %}
+                                <span class="px-2 py-1 text-xs font-bold rounded-full bg-gray-100 text-gray-700">غير معروف</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-2 px-3">
+                            <div class="flex items-center gap-2">
+                                <form method="POST" action="/admin/star_students/toggle/{{ s.id }}" class="inline" title="تبديل العرض" onsubmit="return confirm('تبديل حالة عرض هذا الطالب؟');">
+                                    <button class="inline-flex items-center justify-center w-8 h-8 rounded-full touch-target {{ 'bg-green-50 text-green-600 hover:bg-green-100' if s.status == 'suspended' else 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100' }}" type="submit">
+                                        {% if s.status == 'suspended' %}
+                                        <!-- Play (إعادة تفعيل العرض) -->
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                        {% else %}
+                                        <!-- Pause (تعليق العرض) -->
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                            <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+                                        </svg>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                <form method="POST" action="/admin/star_students/delete/{{ s.id }}" class="inline" title="حذف" onsubmit="return confirm('حذف السجل؟');">
+                                    <button class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rose-50 text-red-600 hover:bg-rose-100 touch-target" type="submit">
+                                        <!-- أيقونة سلة حمراء ممتلئة -->
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                            <path d="M9 3h6l1 2h4v2H4V5h4l1-2z"/>
+                                            <path d="M6 7h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 7z"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                                <a href="/admin/star_students/edit/{{ s.id }}" title="تعديل" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 touch-target">
+                                    <!-- أيقونة تعديل داخل مربع -->
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                        <path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="currentColor" opacity=".15"/>
+                                        <path d="M15.232 5.232a2.5 2.5 0 0 1 3.536 3.536l-6.95 6.95a2 2 0 0 1-.878.51l-3.02.755a.5.5 0 0 1-.606-.606l.755-3.02a2 2 0 0 1 .51-.878l6.95-6.95z"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+
+
+        const gradeSel = document.getElementById('grade');
+        const sectionSel = document.getElementById('section');
+        const studentSel = document.getElementById('student_name');
+        function loadStudents() {
+            const g = gradeSel.value; const s = sectionSel.value;
+            if (!g) { studentSel.innerHTML = '<option value="">اختر الطالب</option>'; return; }
+            fetch(`/api/students_by_class?grade=${encodeURIComponent(g)}&section=${encodeURIComponent(s)}`)
+                .then(r => r.json())
+                .then(list => {
+                    studentSel.innerHTML = '<option value="">اختر الطالب</option>' + list.map(n => `<option>${n}</option>`).join('');
+                });
+        }
+        gradeSel.addEventListener('change', loadStudents);
+        sectionSel.addEventListener('change', loadStudents);
+
+        // سحب وإفلات + معاينة الصور
+        function setupDrop(zoneId, inputId, previewId){
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            
+            zone.addEventListener('click', ()=> input.click());
+            
+            zone.addEventListener('dragover', e=>{ 
+                e.preventDefault(); 
+                zone.classList.add('bg-amber-50', 'border-amber-400', 'scale-105');
+                zone.style.transform = 'scale(1.02)';
+            });
+            
+            zone.addEventListener('dragleave', ()=> { 
+                zone.classList.remove('bg-amber-50', 'border-amber-400', 'scale-105');
+                zone.style.transform = 'scale(1)';
+            });
+            
+            zone.addEventListener('drop', e=>{ 
+                e.preventDefault(); 
+                zone.classList.remove('bg-amber-50', 'border-amber-400', 'scale-105');
+                zone.style.transform = 'scale(1)';
+                
+                if(e.dataTransfer.files && e.dataTransfer.files[0]){
+                    const file = e.dataTransfer.files[0];
+                    if (file.type.startsWith('image/')) {
+                        input.files = e.dataTransfer.files;
+                        showPreview(input, preview);
+                        showNotification('تم رفع الصورة بنجاح!', 'success');
+                    } else {
+                        showNotification('يرجى رفع ملف صورة صالح', 'warning');
+                    }
+                }
+            });
+            
+            input.addEventListener('change', ()=> {
+                if (input.files && input.files[0]) {
+                    showPreview(input, preview);
+                    showNotification('تم تحديد الصورة بنجاح!', 'success');
+                }
+            });
+        }
+        function showPreview(input, preview){
+            const file = input.files && input.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = e=>{ 
+                preview.src = e.target.result; 
+                // إظهار حاوية المعاينة بدلاً من الصورة فقط
+                const containerId = preview.id === 'preview-student' ? 'preview-container-student' : 'preview-container-certificate';
+                document.getElementById(containerId).classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // دالة حذف الصورة المحددة حديثاً
+        function removeImage(type) {
+            const inputId = `input-${type}`;
+            const containerId = `preview-container-${type}`;
+            const input = document.getElementById(inputId);
+            const container = document.getElementById(containerId);
+            
+            if (confirm('هل أنت متأكد من حذف هذه الصورة؟')) {
+                // مسح الملف
+                input.value = '';
+                // إخفاء حاوية المعاينة
+                container.classList.add('hidden');
+            }
+        }
+        
+        // دالة حذف الصورة الحالية
+        function removeCurrentImage(type) {
+            const removeFieldId = `remove_${type}_photo`;
+            const removeField = document.getElementById(removeFieldId);
+            
+            const imageType = type === 'student' ? 'صورة الطالب' : 'صورة الشهادة';
+            if (confirm(`هل أنت متأكد من حذف ${imageType} الحالية؟\n\n⚠️ تحذير: هذا الإجراء لا يمكن التراجع عنه!`)) {
+                if (removeField) {
+                    removeField.value = 'true';
+                    // إخفاء الصورة الحالية
+                    const currentImageContainer = removeField.closest('.mt-2');
+                    if (currentImageContainer) {
+                        currentImageContainer.style.display = 'none';
+                    }
+                    
+                    // إظهار رسالة تأكيد
+                    showNotification(`${imageType} تم تحديدها للحذف`, 'warning');
+                }
+            }
+        }
+        
+        // دالة إظهار الإشعارات
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'warning' ? 'bg-yellow-100 border-yellow-400 text-yellow-800' : 
+                           type === 'success' ? 'bg-green-100 border-green-400 text-green-800' : 
+                           'bg-blue-100 border-blue-400 text-blue-800';
+            
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg border ${bgColor} shadow-lg transition-all duration-300 transform translate-x-full`;
+            notification.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="font-medium">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-lg font-bold hover:opacity-70">×</button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // إظهار الإشعار
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // إخفاء الإشعار تلقائياً بعد 5 ثواني
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 5000);
+        }
+        
+        // دالة عرض الصورة بحجم كامل
+        function viewImageFullscreen(imageId) {
+            const image = document.getElementById(imageId);
+            if (!image) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="relative max-w-4xl max-h-full">
+                    <img src="${image.src}" alt="عرض كامل" class="max-w-full max-h-full object-contain rounded-lg">
+                    <button onclick="this.closest('.fixed').remove()" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white text-2xl w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-sm">
+                        ×
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+        
+        setupDrop('drop-student','input-student','preview-student');
+        setupDrop('drop-certificate','input-certificate','preview-certificate');
+
+        // معاينة قبل الحفظ
+        document.getElementById('preview-btn')?.addEventListener('click', function(){
+            const form = document.getElementById('star-form');
+            const data = new FormData(form);
+            const student = data.get('student_name') || 'طالب';
+            const type = form.querySelector('[name="achievement_type"]').selectedOptions[0]?.textContent || '';
+            const date = data.get('achievement_date') || '';
+            const desc = data.get('achievement_description') || '';
+            const grade = data.get('grade') || '';
+            const section = data.get('section') || '';
+
+            // التحقق من وجود الصور
+            const studentPhoto = data.get('student_photo');
+            const certificatePhoto = data.get('certificate_photo');
+            const removeStudentPhoto = data.get('remove_student_photo') === 'true';
+            const removeCertificatePhoto = data.get('remove_certificate_photo') === 'true';
+
+            let imagesHtml = '';
+            if (studentPhoto && studentPhoto.size > 0) {
+                imagesHtml += '<div class="mb-2"><b>صورة الطالب:</b> <span class="text-green-600">✓ محددة</span></div>';
+            } else if (removeStudentPhoto) {
+                imagesHtml += '<div class="mb-2"><b>صورة الطالب:</b> <span class="text-red-600">✗ محذوفة</span></div>';
+            } else {
+                imagesHtml += '<div class="mb-2"><b>صورة الطالب:</b> <span class="text-gray-500">لا توجد</span></div>';
+            }
+
+            if (certificatePhoto && certificatePhoto.size > 0) {
+                imagesHtml += '<div class="mb-2"><b>صورة الشهادة:</b> <span class="text-green-600">✓ محددة</span></div>';
+            } else if (removeCertificatePhoto) {
+                imagesHtml += '<div class="mb-2"><b>صورة الشهادة:</b> <span class="text-red-600">✗ محذوفة</span></div>';
+            } else {
+                imagesHtml += '<div class="mb-2"><b>صورة الشهادة:</b> <span class="text-gray-500">لا توجد</span></div>';
+            }
+
+            const html = `
+                <div class='p-4'>
+                    <h3 class='font-bold text-lg mb-3 text-center text-gray-800'>معاينة بيانات الطالب المتميز</h3>
+                    <div class='space-y-2 text-sm'>
+                        <div class='flex justify-between'><b>الطالب:</b> <span class="text-blue-600">${student}</span></div>
+                        <div class='flex justify-between'><b>الصف:</b> <span class="text-blue-600">${grade} - شعبة ${section}</span></div>
+                        <div class='flex justify-between'><b>النوع:</b> <span class="text-blue-600">${type}</span></div>
+                        <div class='flex justify-between'><b>التاريخ:</b> <span class="text-blue-600">${date}</span></div>
+                        <div class='border-t pt-2 mt-3'>
+                            <b>الوصف:</b>
+                            <div class='text-gray-700 mt-1 p-2 bg-gray-50 rounded text-xs'>${desc}</div>
+                        </div>
+                        <div class='border-t pt-2 mt-3'>
+                            <b>الصور:</b>
+                            <div class='mt-1 space-y-1'>${imagesHtml}</div>
+                        </div>
+                    </div>
+                </div>`;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4';
+            wrap.innerHTML = `
+                <div class='bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto'>
+                    ${html}
+                    <div class='p-4 text-center border-t'>
+                        <button id='closePrev' class='bg-gray-700 hover:bg-gray-800 text-white px-6 py-2 rounded-lg transition-colors'>
+                            إغلاق
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(wrap);
+            wrap.querySelector('#closePrev').addEventListener('click', ()=> document.body.removeChild(wrap));
+            wrap.addEventListener('click', (e)=>{ if(e.target===wrap) document.body.removeChild(wrap); });
+        });
+
+        // فلترة البحث المباشرة
+        function filterTable() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const table = document.querySelector('table tbody');
+            const rows = table.querySelectorAll('tr');
+            
+            rows.forEach(row => {
+                const studentName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                const gradeClass = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                const achievementType = row.querySelector('td:nth-child(4)').textContent.toLowerCase();
+                
+                if (studentName.includes(searchTerm) || 
+                    gradeClass.includes(searchTerm) || 
+                    achievementType.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // إضافة مستمع الأحداث للبحث
+        document.getElementById('searchInput').addEventListener('input', filterTable);
+        
+        // عند وضع edit_star، نملأ قائمة الطلاب ونحدد الحالي
+        (function prefillStudent(){
+            const current = studentSel.getAttribute('data-current');
+            if(!current) return;
+            loadStudents();
+            setTimeout(()=>{
+                Array.from(studentSel.options).forEach(o=>{ if(o.textContent===current){ o.selected=true; }});
+                const typeSel = document.getElementById('achievement_type');
+                const currentText = typeSel.getAttribute('data-current-text');
+                if(currentText){
+                    Array.from(typeSel.options).forEach(o=>{
+                        if(o.textContent.trim().includes(currentText.trim())){ o.selected=true; }
+                    });
+                }
+            }, 300);
+        })();
+    </script>
+</body>
+</html>
+
+

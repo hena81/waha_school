@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل استدعاء ولي الأمر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Right: Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% endif %}
+                </div>
+                
+                <!-- Center: School Name -->
+                <div class="flex-1 flex justify-center">
+                    <h1 class="text-xl md:text-2xl font-bold text-yellow-400">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            تعديل استدعاء ولي الأمر
+                        {% endif %}
+                    </h1>
+                </div>
+                
+                <!-- Left: Navigation -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="/admin/summons" class="px-4 py-2 bg-yellow-500 text-gray-900 rounded-lg hover:bg-yellow-400 transition duration-300">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                    </a>
+                    <a href="/admin" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-400 transition duration-300">
+                        <i class="fas fa-home mr-2"></i>
+                    </a>
+                    <a href="/logout" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-400 transition duration-300">
+                        <i class="fas fa-sign-out-alt mr-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+        <!-- رسائل التنبيه -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-6 p-4 rounded-lg {% if category == 'warning' %}bg-yellow-100 border border-yellow-400 text-yellow-800{% elif category == 'success' %}bg-green-100 border border-green-400 text-green-800{% elif category == 'danger' %}bg-red-100 border border-red-400 text-red-800{% else %}bg-blue-100 border border-blue-400 text-blue-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- نموذج تعديل الاستدعاء -->
+        <div class="form-container rounded-2xl shadow-xl p-8 animate-fade-in-up">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+                <i class="fas fa-edit text-blue-600 mr-2"></i>
+                تعديل استدعاء ولي الأمر
+            </h2>
+            
+            <form method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- الصف -->
+                    <div>
+                        <label for="grade" class="block text-sm font-medium text-gray-700 mb-2">الصف</label>
+                        <select id="grade" name="grade" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر الصف</option>
+                            {% for grade in grades %}
+                                <option value="{{ grade }}" {% if summons.grade == grade %}selected{% endif %}>{{ grade }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- الشعبة -->
+                    <div>
+                        <label for="section" class="block text-sm font-medium text-gray-700 mb-2">الشعبة</label>
+                        <select id="section" name="section" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر الشعبة</option>
+                        </select>
+                    </div>
+                    
+                    <!-- اسم الطالب -->
+                    <div>
+                        <label for="student_name" class="block text-sm font-medium text-gray-700 mb-2">اسم الطالب</label>
+                        <select id="student_name" name="student_name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر الطالب</option>
+                        </select>
+                        <input type="hidden" id="student_civil_id" name="student_civil_id" value="{{ summons.student_civil_id }}">
+                    </div>
+                    
+                    <!-- تاريخ الاستدعاء -->
+                    <div>
+                        <label for="summons_date" class="block text-sm font-medium text-gray-700 mb-2">تاريخ الاستدعاء</label>
+                        <input type="date" id="summons_date" name="summons_date" value="{{ summons.summons_date.strftime('%Y-%m-%d') }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    
+                    <!-- المادة -->
+                    <div>
+                        <label for="subject" class="block text-sm font-medium text-gray-700 mb-2">المادة</label>
+                        <select id="subject" name="subject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر المادة</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject }}" {% if summons.subject == subject %}selected{% endif %}>{{ subject }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- المعلم -->
+                    <div>
+                        <label for="teacher_name" class="block text-sm font-medium text-gray-700 mb-2">المعلم</label>
+                        <select id="teacher_name" name="teacher_name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر المعلم</option>
+                        </select>
+                        <input type="hidden" id="teacher_civil_id" name="teacher_civil_id" value="{{ summons.teacher_civil_id }}">
+                    </div>
+                    
+                    <!-- حالة الاستدعاء -->
+                    <div>
+                        <label for="status" class="block text-sm font-medium text-gray-700 mb-2">حالة الاستدعاء</label>
+                        <select id="status" name="status" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="pending" {% if summons.status == 'pending' %}selected{% endif %}>معلق</option>
+                            <option value="ok" {% if summons.status == 'ok' %}selected{% endif %}>تم</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- سبب الاستدعاء -->
+                <div>
+                    <label for="reason" class="block text-sm font-medium text-gray-700 mb-2">سبب الاستدعاء</label>
+                    <textarea id="reason" name="reason" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="اكتب سبب استدعاء ولي الأمر..." required>{{ summons.reason }}</textarea>
+                </div>
+                
+                <!-- ملاحظات إضافية -->
+                <div>
+                    <label for="additional_notes" class="block text-sm font-medium text-gray-700 mb-2">ملاحظات إضافية</label>
+                    <textarea id="additional_notes" name="additional_notes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="ملاحظات إضافية (اختياري)">{{ summons.additional_notes or '' }}</textarea>
+                </div>
+                
+                <!-- أزرار -->
+                <div class="flex justify-center space-x-4 space-x-reverse">
+                    <button type="submit" class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-300 font-medium">
+                        <i class="fas fa-save mr-2"></i>حفظ التعديلات
+                    </button>
+                    <a href="/admin/summons" class="px-8 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition duration-300 font-medium">
+                        <i class="fas fa-times mr-2"></i>إلغاء
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // تحديث الشعبة عند تغيير الصف
+        document.getElementById('grade').addEventListener('change', function() {
+            const grade = this.value;
+            const sectionSelect = document.getElementById('section');
+            const studentSelect = document.getElementById('student_name');
+            
+            // مسح الخيارات السابقة
+            sectionSelect.innerHTML = '<option value="">اختر الشعبة</option>';
+            studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+            document.getElementById('student_civil_id').value = '';
+            
+            if (grade) {
+                fetch(`/admin/summons/get_sections_by_grade?grade=${grade}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(section => {
+                            const option = document.createElement('option');
+                            option.value = section;
+                            option.textContent = section;
+                            if (section === '{{ summons.section }}') {
+                                option.selected = true;
+                            }
+                            sectionSelect.appendChild(option);
+                        });
+                        
+                        // تحديث الطلاب بعد تحديث الشعبة
+                        updateStudents();
+                    });
+            }
+        });
+
+        // تحديث الطلاب عند تغيير الشعبة
+        document.getElementById('section').addEventListener('change', function() {
+            updateStudents();
+        });
+
+        function updateStudents() {
+            const grade = document.getElementById('grade').value;
+            const section = document.getElementById('section').value;
+            const studentSelect = document.getElementById('student_name');
+            
+            // مسح الخيارات السابقة
+            studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+            document.getElementById('student_civil_id').value = '';
+            
+            if (grade && section) {
+                fetch(`/admin/summons/get_students_by_grade_section?grade=${grade}&section=${section}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(student => {
+                            const option = document.createElement('option');
+                            option.value = student.name;
+                            option.setAttribute('data-civil-id', student.civil_id);
+                            if (student.civil_id === '{{ summons.student_civil_id }}') {
+                                option.selected = true;
+                                document.getElementById('student_civil_id').value = student.civil_id;
+                            }
+                            studentSelect.appendChild(option);
+                        });
+                    });
+            }
+        }
+
+        // تحديث الرقم المدني عند اختيار الطالب
+        document.getElementById('student_name').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                document.getElementById('student_civil_id').value = selectedOption.getAttribute('data-civil-id');
+            } else {
+                document.getElementById('student_civil_id').value = '';
+            }
+        });
+
+        // تحديث المعلمين عند تغيير المادة
+        document.getElementById('subject').addEventListener('change', function() {
+            const subject = this.value;
+            const teacherSelect = document.getElementById('teacher_name');
+            
+            // مسح الخيارات السابقة
+            teacherSelect.innerHTML = '<option value="">اختر المعلم</option>';
+            document.getElementById('teacher_civil_id').value = '';
+            
+            if (subject) {
+                fetch(`/admin/summons/get_teachers_by_subject?subject=${subject}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(teacher => {
+                            const option = document.createElement('option');
+                            option.value = teacher.name;
+                            option.setAttribute('data-civil-id', teacher.civil_id);
+                            if (teacher.civil_id === '{{ summons.teacher_civil_id }}') {
+                                option.selected = true;
+                                document.getElementById('teacher_civil_id').value = teacher.civil_id;
+                            }
+                            teacherSelect.appendChild(option);
+                        });
+                    });
+            }
+        });
+
+        // تحديث الرقم المدني عند اختيار المعلم
+        document.getElementById('teacher_name').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                document.getElementById('teacher_civil_id').value = selectedOption.getAttribute('data-civil-id');
+            } else {
+                document.getElementById('teacher_civil_id').value = '';
+            }
+        });
+
+        // تهيئة البيانات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحديث الشعبة بناءً على الصف المحدد
+            const gradeSelect = document.getElementById('grade');
+            if (gradeSelect.value) {
+                gradeSelect.dispatchEvent(new Event('change'));
+            }
+            
+            // تحديث المعلمين بناءً على المادة المحددة
+            const subjectSelect = document.getElementById('subject');
+            if (subjectSelect.value) {
+                subjectSelect.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+</body>
+</html>

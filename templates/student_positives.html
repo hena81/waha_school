@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإيجابيات - الطالب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار" class="h-14 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار" class="h-14 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار" class="h-14 w-auto">
+                    {% endif %}
+                    <span class="text-xl md:text-2xl font-extrabold text-yellow-400">{{ school_settings.school_name if school_settings and school_settings.school_name else 'المدرسة' }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="/student_home" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية"><i class="fas fa-home text-xl"></i></a>
+                    <a href="/student_logout" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="خروج"><i class="fas fa-sign-out-alt text-xl"></i></a>
+                </div>
+            </div>
+            <div class="mt-6">
+                <h1 class="text-2xl md:text-3xl font-bold">الإيجابيات</h1>
+            </div>
+        </div>
+    </section>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Student Card -->
+        <div class="bg-white rounded-xl shadow-md p-5 flex items-center gap-4">
+            <div class="flex items-center justify-center h-14 w-14 rounded-full bg-emerald-100 text-emerald-600">
+                <i class="fas fa-user-graduate text-2xl"></i>
+            </div>
+            <div class="flex-1">
+                <div class="text-lg font-bold text-gray-900">{{ student.name }}</div>
+                <div class="text-gray-600">الصف: {{ student.grade }} | الشعبة: {{ student.section }}</div>
+            </div>
+            <div class="text-center">
+                <div class="text-sm text-gray-500">إجمالي الإيجابيات</div>
+                <div class="text-2xl font-extrabold text-emerald-600">{{ total }}</div>
+            </div>
+        </div>
+
+        <!-- Positives List -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for rec in positives %}
+            <div class="bg-white rounded-lg shadow p-4">
+                <div class="flex items-center justify-between mb-1">
+                    <div class="font-bold text-gray-800">{{ rec.positivity_type }}</div>
+                    <div class="text-xs text-gray-500">{{ rec.created_at.strftime('%Y-%m-%d %H:%M') if rec.created_at else '' }}</div>
+                </div>
+                <div class="text-sm text-gray-700">الحصة: {{ rec.period }}</div>
+                <div class="text-sm text-gray-700">المادة: {{ rec.teacher_subject if rec.teacher_subject else '-' }}</div>
+                <div class="text-sm text-gray-700">المعلم: {{ rec.teacher_name }}</div>
+                {% if rec.details %}
+                <div class="mt-2 text-sm text-gray-600">{{ rec.details }}</div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="text-gray-600">لا توجد إيجابيات مسجلة.</div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>
+
+

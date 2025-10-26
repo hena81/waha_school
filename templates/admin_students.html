@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة بيانات الطلاب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* Typing effect */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .typing-text {
+            border-right: 3px solid #fbbf24;
+            white-space: nowrap;
+        }
+
+        /* CTA Button */
+        .cta-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .typing-text {
+                font-size: 1.5rem;
+                line-height: 2rem;
+            }
+        }
+
+        /* Card Hover Effects */
+        .stats-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-8px) scale(1.05) !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+        }
+
+		/* Touch-friendly targets */
+		@media (pointer: coarse) {
+			a, button, input, select { min-height: 44px; }
+		}
+
+		/* Reduced motion */
+		@media (prefers-reduced-motion: reduce) {
+			.cta-button, .stats-card, .typing-text { animation: none !important; transition: none !important; }
+			.typing-text { border-right: none !important; }
+		}
+
+		/* Table readability on small screens */
+		@media (max-width: 640px) {
+			#studentsTable th, #studentsTable td { padding: 0.5rem; font-size: 0.875rem; }
+		}
+
+		/* Prevent layout break on long content */
+		#studentsTable td, #studentsTable th { word-break: break-word; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header & Hero Section -->
+    <section class="relative bg-gradient-to-br from-gray-900 via-blue-900 to-indigo-900 text-white overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 bg-black/20"></div>
+        
+        <!-- Header Navigation -->
+        <div class="relative z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-32 md:h-36 lg:h-40">
+                    <!-- Right: Logo -->
+                    <div class="flex items-center flex-shrink-0">
+                        {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                {% else %}
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                {% else %}
+                    <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                {% endif %}
+                {% endif %}
+                    </div>
+                    <!-- Center: School Name (always visible) -->
+                    <div class="flex-1 flex justify-center">
+                                        <span class="text-base md:text-3xl font-extrabold text-yellow-400 tracking-wide font-['Cairo','Noto Kufi Arabic',sans-serif] select-none">
+                    {% if school_settings and school_settings.school_name %}
+                        {{ school_settings.school_name }}
+                    {% else %}
+                        سجل بيانات المدرسة من الاعدادات
+                    {% endif %}
+                </span>
+                    </div>
+                    <!-- Left: Navigation -->
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <!-- Desktop Nav -->
+                        <nav class="hidden md:flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="لوحة التحكم">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                        <!-- Mobile Nav -->
+                        <nav class="md:hidden flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="لوحة التحكم">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Hero Content -->
+        <div class="relative z-10 pb-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
+                <div class="text-center">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-6 typing-text mt-16">
+                        إدارة بيانات الطلاب
+                    </h1>
+                    <p class="text-xl md:text-2xl text-white/80 mb-8 max-w-3xl mx-auto mt-8">
+                        إضافة وإدارة بيانات الطلاب في النظام
+                    </p>
+                    <div class="flex justify-center">
+                        <button class="cta-button bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300">
+                            إضافة طالب جديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- أيقونة الرئيسية -->
+    <div class="fixed left-4 top-1/2 transform -translate-y-1/2 z-50">
+        <a href="/admin" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl">
+            <i class="fas fa-home text-xl"></i>
+        </a>
+    </div>
+    
+    <!-- بيانات الإعدادات المخفية للتقرير -->
+    <div style="display: none;">
+        <div data-school-name="{{ school_settings.school_name if school_settings and school_settings.school_name else 'اسم المدرسة' }}"></div>
+        <div data-school-logo="{{ school_settings.school_logo if school_settings and school_settings.school_logo else '' }}"></div>
+        <div data-school-region="{{ school_settings.school_region if school_settings and school_settings.school_region else 'منطقة الجهراء التعليمية' }}"></div>
+    </div>
+
+    <!-- Statistics Section -->
+    <section class="bg-white py-8 shadow-sm">
+        <div class="container mx-auto px-4">
+            <!-- Statistics Details -->
+            <details class="group">
+                <summary class="cursor-pointer list-none text-center mb-6">
+                    <div class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <span class="flex items-center justify-center">
+                            <i class="fas fa-chart-bar text-xl ml-3"></i>
+                            <span>إحصائيات الطلاب</span>
+                            <i class="fas fa-chevron-down text-sm mr-3 transform transition-transform duration-300 group-open:rotate-180"></i>
+                        </span>
+                    </div>
+                </summary>
+                
+                <!-- Statistics Content -->
+                <div class="mt-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">إحصائيات الطلاب</h2>
+                    
+                    <!-- إحصائيات عامة -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                        <!-- إجمالي الطلاب -->
+                        <div class="stats-card bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg p-4 text-center transform transition-all duration-300">
+                            <i class="fas fa-users text-2xl mb-2"></i>
+                            <h3 class="text-lg font-bold">{{ students|length }}</h3>
+                            <p class="text-sm opacity-90">إجمالي الطلاب</p>
+                        </div>
+                        
+                        <!-- إجمالي الصفوف -->
+                        <div class="stats-card bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg p-4 text-center transform transition-all duration-300">
+                            <i class="fas fa-layer-group text-2xl mb-2"></i>
+                            {% set unique_grades = students|map(attribute='grade')|unique|list %}
+                            <h3 class="text-lg font-bold">{{ unique_grades|length }}</h3>
+                            <p class="text-sm opacity-90">عدد الصفوف</p>
+                        </div>
+                        
+                        <!-- إجمالي الشعب -->
+                        <div class="stats-card bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg p-4 text-center transform transition-all duration-300">
+                            <i class="fas fa-object-group text-2xl mb-2"></i>
+                            {% set unique_sections = [] %}
+                            {% for student in students %}
+                                {% set grade_section = student.grade + '-' + student.section|string %}
+                                {% if grade_section not in unique_sections %}
+                                    {% if unique_sections.append(grade_section) %}{% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            <h3 class="text-lg font-bold">{{ unique_sections|length }}</h3>
+                            <p class="text-sm opacity-90">إجمالي الشعب</p>
+                        </div>
+                        
+                        <!-- متوسط الطلاب بالشعبة -->
+                        <div class="stats-card bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg p-4 text-center transform transition-all duration-300">
+                            <i class="fas fa-calculator text-2xl mb-2"></i>
+                            {% if unique_sections|length > 0 %}
+                                <h3 class="text-lg font-bold">{{ (students|length / unique_sections|length)|round|int }}</h3>
+                            {% else %}
+                                <h3 class="text-lg font-bold">0</h3>
+                            {% endif %}
+                            <p class="text-sm opacity-90">متوسط طلاب الشعبة</p>
+                        </div>
+                    </div>
+                    
+                    <!-- إحصائيات الصفوف -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">إحصائيات الصفوف</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                            {% set grade_order = ['10', '11 أدبي', '11 علمي', '12 أدبي', '12 علمي'] %}
+                            {% for grade in grade_order %}
+                                {% if grade in unique_grades %}
+                                {% set grade_students = students|selectattr('grade', 'equalto', grade)|list %}
+                                {% set grade_sections = grade_students|map(attribute='section')|unique|list %}
+                                <div class="stats-card bg-gradient-to-br from-indigo-100 to-indigo-200 text-gray-800 rounded-lg p-4 text-center border border-indigo-300 transition-all duration-300">
+                                    <i class="fas fa-graduation-cap text-2xl mb-2 text-indigo-600"></i>
+                                    <h4 class="text-lg font-bold text-indigo-800">الصف {{ grade }}</h4>
+                                    <div class="mt-2 space-y-1">
+                                        <p class="text-sm"><span class="font-semibold">الطلاب:</span> {{ grade_students|length }}</p>
+                                        <p class="text-sm"><span class="font-semibold">الشعب:</span> {{ grade_sections|length }}</p>
+                                        {% if grade_sections|length > 0 %}
+                                        <p class="text-xs opacity-70">متوسط: {{ (grade_students|length / grade_sections|length)|round|int }} طالب/شعبة</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        {% if edit_student %}
+        <!-- نموذج تعديل بيانات الطالب -->
+        <form method="POST" enctype="multipart/form-data" class="bg-yellow-50 border border-yellow-300 rounded-lg shadow-md p-6 mb-8 grid grid-cols-1 md:grid-cols-5 gap-4 w-full max-w-5xl mx-auto">
+            <input name="civil_id" type="text" value="{{ edit_student.civil_id }}" readonly class="border rounded px-3 py-2 bg-gray-100 text-gray-500 focus:outline-none col-span-1 w-full" title="لا يمكن تعديل رقم الطالب ">
+            <input name="name" type="text" required placeholder="اسم الطالب" value="{{ edit_student.name }}" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-200 col-span-1 w-full">
+            <select name="grade" required class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-200 col-span-1 w-full" id="editGradeSelect">
+                <option value="" disabled>الصف</option>
+                <option value="10" {% if edit_student.grade == '10' %}selected{% endif %}>10</option>
+                <option value="11 أدبي" {% if edit_student.grade == '11 أدبي' %}selected{% endif %}>11 أدبي</option>
+                <option value="11 علمي" {% if edit_student.grade == '11 علمي' %}selected{% endif %}>11 علمي</option>
+                <option value="12 أدبي" {% if edit_student.grade == '12 أدبي' %}selected{% endif %}>12 أدبي</option>
+                <option value="12 علمي" {% if edit_student.grade == '12 علمي' %}selected{% endif %}>12 علمي</option>
+            </select>
+            <select name="section" required class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-200 col-span-1 w-full" id="editSectionSelect">
+                <option value="" disabled>الشعبة</option>
+                <option value="1" {% if edit_student.section == '1' %}selected{% endif %}>1</option>
+                <option value="2" {% if edit_student.section == '2' %}selected{% endif %}>2</option>
+                <option value="3" {% if edit_student.section == '3' %}selected{% endif %}>3</option>
+                <option value="4" {% if edit_student.section == '4' %}selected{% endif %}>4</option>
+                <option value="5" {% if edit_student.section == '5' %}selected{% endif %}>5</option>
+                <option value="6" {% if edit_student.section == '6' %}selected{% endif %}>6</option>
+                <option value="7" {% if edit_student.section == '7' %}selected{% endif %}>7</option>
+                <option value="8" {% if edit_student.section == '8' %}selected{% endif %}>8</option>
+                <option value="9" {% if edit_student.section == '9' %}selected{% endif %}>9</option>
+                <option value="10" {% if edit_student.section == '10' %}selected{% endif %}>10</option>
+                <option value="11" {% if edit_student.section == '11' %}selected{% endif %}>11</option>
+                <option value="12" {% if edit_student.section == '12' %}selected{% endif %}>12</option>
+                <option value="13" {% if edit_student.section == '12' %}selected{% endif %}>13</option>
+                <option value="14" {% if edit_student.section == '14' %}selected{% endif %}>14</option>
+                <option value="15" {% if edit_student.section == '15' %}selected{% endif %}>15</option>
+            </select>
+            <input name="password" type="text" required placeholder="كلمة المرور" value="{{ edit_student.password }}" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-200 col-span-1 w-full">
+            <button type="submit" class="col-span-1 md:col-span-3 inline-flex items-center justify-center bg-yellow-600 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition w-full">
+                <i class="fas fa-save ml-2"></i>
+                حفظ التعديلات
+            </button>
+            <a href="/admin/students" class="col-span-1 md:col-span-2 inline-flex items-center justify-center bg-gray-300 text-gray-800 font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition w-full text-center">
+                <i class="fas fa-times ml-2"></i>
+                إلغاء
+            </a>
+        </form>
+        {% else %}
+        <!-- نموذج إضافة طالب -->
+        <form method="POST" enctype="multipart/form-data" class="bg-white rounded-lg shadow-md p-6 mb-8 grid grid-cols-1 md:grid-cols-5 gap-4 w-full max-w-5xl mx-auto">
+            <input id="studentCivilIdInput" name="civil_id" type="text" required placeholder="رقم الطالب" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 col-span-1 w-full">
+            <input name="name" type="text" required placeholder="اسم الطالب" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 col-span-1 w-full">
+            <select name="grade" required class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 col-span-1 w-full" id="gradeSelect">
+                <option value="" disabled selected>الصف</option>
+                <option value="10">10</option>
+                <option value="11 أدبي">11 أدبي</option>
+                <option value="11 علمي">11 علمي</option>
+                <option value="12 أدبي">12 أدبي</option>
+                <option value="12 علمي">12 علمي</option>
+            </select>
+            <select name="section" required class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 col-span-1 w-full" id="sectionSelect">
+                <option value="" disabled selected>الشعبة</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+            </select>
+            <input name="password" type="text" required placeholder="كلمة المرور" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 col-span-1 w-full">
+            <button type="submit" class="col-span-1 md:col-span-5 inline-flex items-center justify-center bg-blue-600 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition w-full">
+                <i class="fas fa-user-plus ml-2"></i>
+                إضافة طالب
+            </button>
+        </form>
+        {% endif %}
+        <!-- رسائل فلاش -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="mb-4">
+              {% for category, message in messages %}
+                <li class="text-{{ 'red' if category == 'danger' else 'green' }}-600">{{ message|safe }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+        <!-- أدوات الفلترة -->
+        <div class="flex flex-col gap-3 mb-6">
+            <div class="flex flex-wrap gap-2 justify-center items-center">
+                <form method="POST" action="/admin/students/upload" enctype="multipart/form-data" class="flex items-center" id="excelUploadForm">
+                    <input type="file" name="excel_file" accept=".xlsx" required class="hidden" id="excelFileInput">
+                    <label for="excelFileInput" class="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base gap-2 cursor-pointer min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition">
+                        <i class="fas fa-upload"></i>
+                        رفع ملف إكسل
+                    </label>
+                    <button type="submit" class="hidden">رفع</button>
+                </form>
+                <a href="/admin/students/template" class="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base gap-2 min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition" download>
+                    <i class="fas fa-download"></i>
+                    تحميل قالب إكسل
+                </a>
+                <button onclick="printStudentsReport()" class="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition">
+                    <i class="fas fa-print ml-2"></i>
+                    طباعة التقرير
+                </button>
+                <button onclick="exportStudentsData()" class="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base gap-2 min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition mr-2">
+                    <i class="fas fa-file-excel ml-2"></i>
+                    تصدير إلى Excel
+                </button>
+                {% if session.role == 'مشرف' %}
+                <form method="POST" action="/admin/students/delete_all" onsubmit="return confirm('هل أنت متأكد من حذف جميع بيانات الطلاب؟');" class="">
+                    <button type="submit" class="inline-flex items-center justify-center bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg px-4 py-2 md:px-6 md:py-3 text-sm md:text-base min-w-[100px] md:min-w-[140px] min-h-[36px] md:min-h-[44px] transition">
+                        <i class="fas fa-trash ml-2"></i>
+                        مسح كل البيانات
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center items-center">
+                <input id="filterName" type="text" placeholder="ابحث بالاسم..." class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 w-full md:w-64">
+                <select id="filterGrade" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 w-full md:w-48">
+                    <option value="">كل الصفوف</option>
+                    <option value="10">10</option>
+                    <option value="11 أدبي">11 أدبي</option>
+                    <option value="11 علمي">11 علمي</option>
+                    <option value="12 أدبي">12 أدبي</option>
+                    <option value="12 علمي">12 علمي</option>
+                </select>
+                <select id="filterSection" class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 w-full md:w-40">
+                    <option value="">كل الشعب</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                </select>
+                <button onclick="showAllStudents()" class="bg-indigo-600 text-white rounded px-6 py-2 text-base font-bold hover:bg-indigo-700 transition">
+                    <i class="fas fa-list ml-2"></i>
+                    عرض جميع البيانات
+                </button>
+            </div>
+        </div>
+        <!-- رسالة عدم وجود بيانات -->
+        <div id="noDataMessage" class="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 w-full max-w-5xl mx-auto">
+            <i class="fas fa-search text-4xl text-gray-400 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2">لا توجد بيانات للعرض</h3>
+            <p class="text-gray-500">استخدم أدوات البحث والفلترة أعلاه لعرض البيانات</p>
+        </div>
+
+        <!-- جدول الطلاب -->
+        <div id="tableContainer" class="overflow-x-auto w-full max-w-5xl mx-auto hidden">
+            <table id="studentsTable" class="min-w-full bg-white rounded-lg shadow-md text-xs md:text-base">
+                <thead>
+                    <tr>
+                        <th class="py-2 px-2 md:px-4">#</th>
+                        <th class="py-2 px-2 md:px-4">رقم الطالب</th>
+                        <th class="py-2 px-2 md:px-4">اسم الطالب</th>
+                        <th class="py-2 px-2 md:px-4">الصف</th>
+                        <th class="py-2 px-2 md:px-4">الشعبة</th>
+                        <th class="py-2 px-2 md:px-4">كلمة المرور</th>
+                        <th class="py-2 px-2 md:px-4" aria-label="تعديل"></th>
+                        <th class="py-2 px-2 md:px-4" aria-label="حذف"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr class="border-b hover:bg-blue-50">
+                        <td class="py-2 px-2 md:px-4">{{ loop.index }}</td>
+                        <td class="py-2 px-2 md:px-4">{{ student.civil_id }}</td>
+                        <td class="py-2 px-2 md:px-4">{{ student.name }}</td>
+                        <td class="py-2 px-2 md:px-4">{{ student.grade }}</td>
+                        <td class="py-2 px-2 md:px-4">{{ student.section }}</td>
+                        <td class="py-2 px-2 md:px-4">{{ student.password }}</td>
+                        <td class="py-2 px-2 md:px-4">
+                            <a href="/admin/students/edit/{{ student.civil_id }}" class="text-blue-600 hover:text-blue-800" title="تعديل" aria-label="تعديل">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                                                   <td class="py-2 px-2 md:px-4">
+                               {% if session.role == 'مشرف' or session.role == 'مشرف محتوى' %}
+                               <form method="POST" action="/admin/students/delete/{{ student.civil_id }}" onsubmit="return confirm('هل أنت متأكد من حذف هذا الطالب؟');">
+                                   <button type="submit" class="text-red-600 hover:text-red-800" title="حذف" aria-label="حذف">
+                                       <i class="fas fa-trash"></i>
+                                   </button>
+                               </form>
+                               {% endif %}
+                           </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+    // تعبئة كلمة المرور تلقائياً بآخر 4 أرقام من الرقم المدني
+    (function(){
+        function bindAutoPassword() {
+            const civilInputs = document.querySelectorAll('form input[name="civil_id"]');
+            civilInputs.forEach(ci => {
+                const form = ci.closest('form');
+                if (!form) return;
+                const pass = form.querySelector('input[name="password"]');
+                if (!pass) return;
+                const updater = () => {
+                    const v = (ci.value || '').replace(/\D/g,'');
+                    if (v.length >= 4 && (!pass.value || document.activeElement !== pass)) {
+                        pass.value = v.slice(-4);
+                    }
+                };
+                ['input','change','blur','keyup'].forEach(evt => ci.addEventListener(evt, updater));
+            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bindAutoPassword);
+        } else {
+            bindAutoPassword();
+        }
+    })();
+
+    // فلترة الطلاب
+    function normalizeArabic(str) {
+        return str.replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, '').replace(/[أإآا]/g, 'ا').replace(/[ة]/g, 'ه').replace(/[ى]/g, 'ي').toLowerCase();
+    }
+    document.getElementById('filterName').addEventListener('input', filterStudents);
+    document.getElementById('filterGrade').addEventListener('change', filterStudents);
+    document.getElementById('filterSection').addEventListener('change', filterStudents);
+    
+    // دالة عرض جميع البيانات
+    function showAllStudents() {
+        var table = document.getElementById('studentsTable');
+        var tableContainer = document.getElementById('tableContainer');
+        var noDataMessage = document.getElementById('noDataMessage');
+        var trs = table.getElementsByTagName('tr');
+        
+        // إظهار جميع الصفوف
+        for (var i = 1; i < trs.length; i++) {
+            trs[i].style.display = '';
+        }
+        
+        // إظهار الجدول وإخفاء رسالة عدم وجود بيانات
+        tableContainer.classList.remove('hidden');
+        noDataMessage.classList.add('hidden');
+        
+        // مسح الفلاتر
+        document.getElementById('filterName').value = '';
+        document.getElementById('filterGrade').value = '';
+        document.getElementById('filterSection').value = '';
+    }
+    function filterStudents() {
+        var nameFilter = normalizeArabic(document.getElementById('filterName').value.trim());
+        var gradeFilter = document.getElementById('filterGrade').value;
+        var sectionFilter = document.getElementById('filterSection').value;
+        var table = document.getElementById('studentsTable');
+        var tableContainer = document.getElementById('tableContainer');
+        var noDataMessage = document.getElementById('noDataMessage');
+        var trs = table.getElementsByTagName('tr');
+        var visibleRows = 0;
+        
+        for (var i = 1; i < trs.length; i++) {
+            var tds = trs[i].getElementsByTagName('td');
+            if (tds.length < 5) continue;
+            var name = tds[2].textContent || tds[2].innerText;
+            var grade = tds[3].textContent || tds[3].innerText;
+            var section = tds[4].textContent || tds[4].innerText;
+            var show = true;
+            if (nameFilter) {
+                var normalizedName = normalizeArabic(name);
+                show = normalizedName.includes(nameFilter);
+            }
+            if (gradeFilter && grade !== gradeFilter) show = false;
+            if (sectionFilter && section !== sectionFilter) show = false;
+            trs[i].style.display = show ? '' : 'none';
+            if (show) visibleRows++;
+        }
+        
+        // إظهار أو إخفاء الجدول حسب وجود نتائج
+        if (visibleRows > 0) {
+            tableContainer.classList.remove('hidden');
+            noDataMessage.classList.add('hidden');
+        } else {
+            tableContainer.classList.add('hidden');
+            noDataMessage.classList.remove('hidden');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Typing effect
+        const typingText = document.querySelector('.typing-text');
+        if (typingText) {
+            const text = typingText.textContent;
+            typingText.textContent = '';
+            
+            let i = 0;
+            const typeWriter = () => {
+                if (i < text.length) {
+                    typingText.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 100);
+                }
+            };
+            typeWriter();
+        }
+
+        // Button hover effects
+        const ctaButton = document.querySelector('.cta-button');
+        if (ctaButton) {
+            ctaButton.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px) scale(1.05)';
+            });
+            
+            ctaButton.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        }
+
+        // إخفاء الجدول عند تحميل الصفحة
+        const tableContainer = document.getElementById('tableContainer');
+        const noDataMessage = document.getElementById('noDataMessage');
+        if (tableContainer && noDataMessage) {
+            tableContainer.classList.add('hidden');
+            noDataMessage.classList.remove('hidden');
+        }
+
+        // تعيين قيمة افتراضية لرقم الطالب = أكبر رقم في الجدول + 1
+        try {
+            const civilInput = document.getElementById('studentCivilIdInput');
+            const table = document.getElementById('studentsTable');
+            if (civilInput && table) {
+                const rows = table.querySelectorAll('tbody tr');
+                let maxId = 0;
+                rows.forEach(row => {
+                    if (row.style.display === 'none') return; // تجاهل الصفوف المخفية بالفلترة
+                    const cells = row.querySelectorAll('td');
+                    if (!cells || cells.length < 2) return;
+                    const digitsOnly = (cells[1].textContent || '').replace(/[^0-9]/g, '');
+                    if (!digitsOnly) return;
+                    const num = Number(digitsOnly);
+                    if (!Number.isNaN(num) && num > maxId) maxId = num;
+                });
+                if (maxId > 0) {
+                    civilInput.value = String(maxId + 1);
+                }
+            }
+        } catch (e) {
+            // تجاهل أي أخطاء صامتًا
+        }
+    });
+
+    document.getElementById('excelFileInput').addEventListener('change', function() {
+        this.form.querySelector('button[type="submit"]').click();
+    });
+
+    // دالة طباعة تقرير الطلاب
+    function printStudentsReport() {
+        // جمع بيانات الطلاب من الجدول
+        const students = [];
+        const table = document.getElementById('studentsTable');
+        
+        if (!table) {
+            alert('لم يتم العثور على جدول الطلاب');
+            return;
+        }
+        
+        const rows = table.querySelectorAll('tbody tr');
+        
+        if (rows.length === 0) {
+            alert('لا توجد بيانات طلاب للطباعة');
+            return;
+        }
+        
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length >= 6 && row.style.display !== 'none') {
+                students.push({
+                    civil_id: cells[1].textContent.trim(),
+                    name: cells[2].textContent.trim(),
+                    grade: cells[3].textContent.trim(),
+                    section: cells[4].textContent.trim(),
+                    password: cells[5].textContent.trim()
+                });
+            }
+        });
+        
+        if (students.length === 0) {
+            alert('لا توجد بيانات طلاب صالحة للطباعة');
+            return;
+        }
+
+        // تجميع الطلاب حسب الصف والشعبة
+        const groupedStudents = {};
+        students.forEach(student => {
+            const key = `${student.grade}-${student.section}`;
+            if (!groupedStudents[key]) {
+                groupedStudents[key] = {
+                    grade: student.grade,
+                    section: student.section,
+                    students: []
+                };
+            }
+            groupedStudents[key].students.push(student);
+        });
+
+        // ترتيب المجموعات
+        const sortedGroups = Object.values(groupedStudents).sort((a, b) => {
+            const gradeOrder = ['10', '11 أدبي', '11 علمي', '12 أدبي', '12 علمي'];
+            const aGradeIndex = gradeOrder.indexOf(a.grade);
+            const bGradeIndex = gradeOrder.indexOf(b.grade);
+            
+            if (aGradeIndex !== bGradeIndex) {
+                return aGradeIndex - bGradeIndex;
+            }
+            return parseInt(a.section) - parseInt(b.section);
+        });
+
+        // إنشاء HTML للتقرير
+        let reportHTML = `
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير بيانات الطلاب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+            background: white;
+        }
+        
+        .page {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+            padding: 3mm 20mm;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            overflow: hidden;
+            break-after: page;
+        }
+        
+        .page:last-child {
+            break-after: avoid;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+            padding-bottom: 3px;
+            border-bottom: 2px solid #2563eb;
+        }
+        
+        .header-left, .header-right {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .header-center {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .header-left {
+            text-align: left;
+        }
+        
+        .header-right {
+            text-align: right;
+        }
+        
+        .ministry-info {
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .school-logo {
+            max-height: 60px;
+            max-width: 90px;
+        }
+        
+        .academic-info {
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .class-info {
+            text-align: center;
+            margin: 2px 0;
+            font-size: 15px;
+            font-weight: bold;
+            background: #f3f4f6;
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #2563eb;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2px;
+            font-size: 12px;
+        }
+        
+        .students-table th,
+        .students-table td {
+            border: 1px solid #333;
+            padding: 6px 4px;
+            text-align: center;
+        }
+        
+        .students-table th {
+            background-color: #2563eb;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .students-table tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        
+        .students-table tr:hover {
+            background-color: #e5e7eb;
+        }
+        
+        @media print {
+            @page {
+                margin: 0;
+                size: A4 portrait;
+            }
+            
+            html, body {
+                margin: 0;
+                padding: 0;
+                font-size: 12px;
+                height: auto;
+            }
+            
+            .page {
+                width: 210mm;
+                height: auto;
+                min-height: calc(297mm - 20mm);
+                margin: 0;
+                padding: 10mm 15mm 10mm 15mm;
+                box-shadow: none;
+                box-sizing: border-box;
+                overflow: visible;
+                page-break-after: always;
+                page-break-inside: avoid;
+                display: block;
+                position: relative;
+            }
+            
+            .page:last-child {
+                break-after: avoid;
+            }
+            
+            .header {
+                margin-bottom: 2px;
+                padding-bottom: 2px;
+            }
+            
+            .ministry-info,
+            .academic-info {
+                font-size: 12px;
+                line-height: 1.3;
+            }
+            
+            .class-info {
+                font-size: 12px;
+                margin: 1px 0;
+                padding: 3px;
+                line-height: 1.1;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+            
+            .students-table {
+                font-size: 11px;
+                page-break-after: auto;
+                page-break-inside: auto;
+            }
+            
+            .students-table th,
+            .students-table td {
+                padding: 4px 3px;
+                page-break-inside: avoid;
+            }
+            
+            .school-logo {
+                max-height: 50px;
+                max-width: 80px;
+            }
+            
+            /* منع الصفحات الفارغة */
+            .header, .class-info, .students-table {
+                break-inside: avoid;
+            }
+            
+            .students-table tr {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>`;
+
+        // الحصول على معلومات المدرسة
+        const schoolNameElement = document.querySelector('.text-yellow-400');
+        const schoolLogoElement = document.querySelector('img[alt="شعار المدرسة"]');
+        
+        // جلب بيانات الإعدادات من الصفحة
+        let schoolSettings = null;
+        try {
+            const schoolNameDataElement = document.querySelector('[data-school-name]');
+            const schoolLogoDataElement = document.querySelector('[data-school-logo]');
+            const schoolRegionDataElement = document.querySelector('[data-school-region]');
+            
+            if (schoolNameDataElement || schoolLogoDataElement || schoolRegionDataElement) {
+                schoolSettings = {
+                    school_name: schoolNameDataElement ? schoolNameDataElement.dataset.schoolName : 'اسم المدرسة',
+                    school_logo: schoolLogoDataElement ? schoolLogoDataElement.dataset.schoolLogo : null,
+                    school_region: schoolRegionDataElement ? schoolRegionDataElement.dataset.schoolRegion : 'منطقة الجهراء التعليمية'
+                };
+            }
+        } catch (e) {
+            console.log('لا يمكن جلب بيانات الإعدادات:', e);
+        }
+        
+        const schoolName = schoolSettings ? schoolSettings.school_name : (schoolNameElement ? schoolNameElement.textContent.trim() : 'اسم المدرسة');
+        const schoolLogoSrc = schoolSettings && schoolSettings.school_logo ? `/assets/images/${schoolSettings.school_logo}` : (schoolLogoElement ? schoolLogoElement.src : '/assets/images/logo.png');
+        const schoolRegion = schoolSettings ? schoolSettings.school_region : 'منطقة الجهراء التعليمية';
+        
+        // إضافة صفحة لكل شعبة
+        sortedGroups.forEach(group => {
+            reportHTML += `<div class="page"><div class="header"><div class="header-right"><div class="ministry-info"><div>وزارة التربية</div><div>${schoolRegion}</div><div>${schoolName}</div></div></div><div class="header-center"><img src="${schoolLogoSrc}" alt="شعار المدرسة" class="school-logo"></div><div class="header-left"><div class="academic-info"><div>العام الدراسي: ${new Date().getFullYear()}-${new Date().getFullYear() + 1}</div><div>الفصل الدراسي: الأول</div></div></div></div><div class="class-info">الصف: ${group.grade} - الشعبة: ${group.section} - عدد الطلاب: ${group.students.length}</div><table class="students-table"><thead><tr><th style="width: 8%;">م</th><th style="width: 22%;">رقم الطالب</th><th style="width: 35%;">الاسم</th><th style="width: 15%;">كلمة المرور</th><th style="width: 20%;">ملاحظات</th></tr></thead><tbody>`;
+            
+            group.students.forEach((student, index) => {
+                reportHTML += `<tr><td>${index + 1}</td><td>${student.civil_id}</td><td style="text-align: right; padding-right: 10px;">${student.name}</td><td>${student.password}</td><td></td></tr>`;
+            });
+            
+            reportHTML += `</tbody></table></div>`;
+        });
+
+        reportHTML += `</body></html>`;
+
+        console.log('عدد المجموعات:', sortedGroups.length);
+        console.log('طول HTML:', reportHTML.length);
+        
+        // فتح التقرير في نافذة جديدة
+        const printWindow = window.open('', '_blank', 'width=800,height=600');
+        
+        if (!printWindow) {
+            alert('تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة وإعادة المحاولة.');
+            return;
+        }
+        
+        try {
+            // طريقة بديلة لكتابة المحتوى
+            printWindow.document.open();
+            printWindow.document.write(reportHTML);
+            printWindow.document.close();
+            
+            // انتظار تحميل المحتوى ثم فتح حوار الطباعة
+            printWindow.addEventListener('load', function() {
+                setTimeout(() => {
+                    if (printWindow && !printWindow.closed) {
+                        printWindow.focus();
+                        printWindow.print();
+                    }
+                }, 1000);
+            });
+            
+            // احتياط إضافي
+            setTimeout(() => {
+                if (printWindow && !printWindow.closed && printWindow.document.readyState === 'complete') {
+                    printWindow.focus();
+                    printWindow.print();
+                }
+            }, 2000);
+            
+        } catch (error) {
+            console.error('خطأ في إنشاء التقرير:', error);
+            alert('حدث خطأ في إنشاء التقرير: ' + error.message);
+            if (printWindow) {
+                printWindow.close();
+            }
+        }
+    }
+
+    function exportStudentsData() {
+        // جمع بيانات الطلاب المرئية من الجدول
+        const table = document.getElementById('studentsTable');
+        const rows = table.querySelectorAll('tbody tr:not(.hidden)');
+        
+        if (rows.length === 0) {
+            alert('لا توجد بيانات للتصدير!');
+            return;
+        }
+
+        const students = [];
+        rows.forEach((row, index) => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length >= 6) {
+                students.push({
+                    'رقم الطالب': cells[1].textContent.trim(),
+                    'اسم الطالب': cells[2].textContent.trim(),
+                    'الصف': cells[3].textContent.trim(),
+                    'الشعبة': cells[4].textContent.trim(),
+                    'كلمة المرور': cells[5].textContent.trim()
+                });
+            }
+        });
+
+        // إنشاء ورقة عمل Excel مع ترتيب أعمدة محدد
+        const headers = ['رقم الطالب', 'اسم الطالب', 'الصف', 'الشعبة', 'كلمة المرور'];
+        const worksheet = XLSX.utils.json_to_sheet(students, { header: headers });
+
+        // تعيين عرض الأعمدة
+        worksheet['!cols'] = [
+            { width: 15 },  // الرقم المدني
+            { width: 25 },  // اسم الطالب
+            { width: 15 },  // الصف
+            { width: 10 },  // الشعبة
+            { width: 15 }   // كلمة المرور
+        ];
+
+        // تعيين تنسيق الرقم المدني كنص
+        students.forEach((student, index) => {
+            const cellRef = XLSX.utils.encode_cell({ r: index + 1, c: 0 }); // عمود الرقم المدني (A)
+            if (worksheet[cellRef]) {
+                worksheet[cellRef].t = 's';
+                worksheet[cellRef].z = '@';
+            }
+        });
+
+        // إنشاء ملف عمل جديد
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'بيانات الطلاب');
+
+        // إنشاء ملف Excel
+        const excelBuffer = XLSX.write(workbook, {
+            bookType: 'xlsx',
+            type: 'array',
+            bookSST: false
+        });
+
+        // تحميل الملف
+        const blob = new Blob([excelBuffer], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+
+        const today = new Date();
+        const dateStr = today.getFullYear() + '-' +
+                       String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                       String(today.getDate()).padStart(2, '0');
+
+        link.setAttribute('download', `بيانات_الطلاب_${dateStr}.xlsx`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        alert(`تم تصدير ${students.length} طالب إلى ملف Excel بنجاح!`);
+    }
+
+    // تحسين الأداء مع القوائم المنسدلة لـ 1500 سجل
+    document.addEventListener('DOMContentLoaded', function() {
+        // تحسين أداء القوائم المنسدلة
+        const gradeSelects = document.querySelectorAll('#gradeSelect, #editGradeSelect, #filterGrade');
+        const sectionSelects = document.querySelectorAll('#sectionSelect, #editSectionSelect, #filterSection');
+
+        // إضافة خاصية size للقوائم المنسدلة عند التركيز لتحسين الأداء
+        gradeSelects.forEach(select => {
+            select.addEventListener('focus', function() {
+                if (this.options.length > 5) {
+                    this.size = 5;
+                }
+            });
+            
+            select.addEventListener('blur', function() {
+                this.size = 1;
+            });
+        });
+
+        sectionSelects.forEach(select => {
+            select.addEventListener('focus', function() {
+                if (this.options.length > 8) {
+                    this.size = 8;
+                }
+            });
+            
+            select.addEventListener('blur', function() {
+                this.size = 1;
+            });
+        });
+
+        // تحسين البحث في القوائم المنسدلة
+        gradeSelects.forEach(select => {
+            select.addEventListener('keydown', function(e) {
+                if (e.key.length === 1) {
+                    const key = e.key.toLowerCase();
+                    const options = Array.from(this.options);
+                    const currentIndex = this.selectedIndex;
+                    
+                    // البحث عن الخيار التالي الذي يبدأ بالحرف المضغوط
+                    for (let i = currentIndex + 1; i < options.length; i++) {
+                        if (options[i].text.toLowerCase().startsWith(key)) {
+                            this.selectedIndex = i;
+                            break;
+                        }
+                    }
+                    
+                    // إذا لم يتم العثور على شيء، ابحث من البداية
+                    if (this.selectedIndex === currentIndex) {
+                        for (let i = 0; i < currentIndex; i++) {
+                            if (options[i].text.toLowerCase().startsWith(key)) {
+                                this.selectedIndex = i;
+                                break;
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        // تحسين الأداء مع الفلترة
+        let filterTimeout;
+        const filterInputs = document.querySelectorAll('#filterName, #filterGrade, #filterSection');
+        
+        filterInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                clearTimeout(filterTimeout);
+                filterTimeout = setTimeout(() => {
+                    filterStudents();
+                }, 300); // تأخير 300 مللي ثانية لتحسين الأداء
+            });
+        });
+
+        // دالة فلترة محسنة
+        function filterStudents() {
+            const nameFilter = document.getElementById('filterName').value.trim().toLowerCase();
+            const gradeFilter = document.getElementById('filterGrade').value;
+            const sectionFilter = document.getElementById('filterSection').value;
+            
+            const rows = document.querySelectorAll('#studentsTable tbody tr');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                const name = row.cells[2].textContent.toLowerCase();
+                const grade = row.cells[3].textContent;
+                const section = row.cells[4].textContent;
+                
+                const nameMatch = !nameFilter || name.includes(nameFilter);
+                const gradeMatch = !gradeFilter || grade === gradeFilter;
+                const sectionMatch = !sectionFilter || section === sectionFilter;
+                
+                if (nameMatch && gradeMatch && sectionMatch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // تحديث عداد النتائج
+            updateResultsCount(visibleCount);
+        }
+
+        function updateResultsCount(count) {
+            // إضافة أو تحديث عداد النتائج
+            let counter = document.getElementById('resultsCounter');
+            if (!counter) {
+                counter = document.createElement('div');
+                counter.id = 'resultsCounter';
+                counter.className = 'text-center text-sm text-gray-600 mt-2';
+                document.querySelector('.flex.flex-col.gap-3.mb-6').appendChild(counter);
+            }
+            counter.textContent = `تم العثور على ${count} طالب`;
+        }
+
+        // تحسين أداء الجدول مع 1500 سجل
+        const table = document.getElementById('studentsTable');
+        if (table) {
+            // استخدام Intersection Observer لتحميل الصفوف عند الحاجة
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('loaded');
+                    }
+                });
+            }, {
+                rootMargin: '50px'
+            });
+
+            // مراقبة الصفوف
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                observer.observe(row);
+            });
+        }
+    });
+    </script>
+</body>
+</html> 
+<script src="/assets/js/ui-enhancements.js"></script>

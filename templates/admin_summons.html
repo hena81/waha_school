@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة استدعاءات أولياء الأمور</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .summons-card {
+            transition: all 0.3s ease;
+        }
+        
+        .summons-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        /* Ensure dropdown text is visible (student/teacher selects) */
+        select, select option, option, select optgroup {
+            color: #111827 !important; /* gray-900 */
+            background-color: #ffffff !important;
+        }
+        select:focus { color: #111827 !important; }
+        option:checked, option:hover { color: #111827 !important; background-color: #e5e7eb !important; }
+        /* Safari/WebKit popup text */
+        @supports (-webkit-appearance: none) {
+            select { -webkit-text-fill-color: #111827; }
+        }
+        /* Firefox */
+        @-moz-document url-prefix() {
+            select, option { color: #111827 !important; }
+        }
+        /* Fix for Windows/Edge selected value rendering */
+        select::-ms-value { color: #111827; }
+        
+        .summons-card.hidden {
+            display: none;
+        }
+        
+        .filter-highlight {
+            background-color: #fef3c7;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Right: Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% endif %}
+                </div>
+                
+                <!-- Center: School Name -->
+                <div class="flex-1 flex justify-center">
+                    <h1 class="text-xl md:text-2xl font-bold text-yellow-400">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            إدارة استدعاءات أولياء الأمور
+                        {% endif %}
+                    </h1>
+                </div>
+                
+                <!-- Left: Navigation -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <a href="/admin" class="px-4 py-2 bg-yellow-500 text-gray-900 rounded-lg hover:bg-yellow-400 transition duration-300">
+                        <i class="fas fa-home mr-2"></i>
+                    </a>
+                    <a href="/logout" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-400 transition duration-300">
+                        <i class="fas fa-sign-out-alt mr-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+        <!-- رسائل التنبيه -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-6 p-4 rounded-lg {% if category == 'warning' %}bg-yellow-100 border border-yellow-400 text-yellow-800{% elif category == 'success' %}bg-green-100 border border-green-400 text-green-800{% elif category == 'danger' %}bg-red-100 border border-red-400 text-red-800{% else %}bg-blue-100 border border-blue-400 text-blue-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- نموذج إضافة استدعاء -->
+        <div class="form-container rounded-2xl shadow-xl p-8 mb-8 animate-fade-in-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i class="fas fa-plus-circle text-blue-600 mr-2"></i>
+                    إضافة استدعاء جديد
+                </h2>
+            </div>
+            
+            <form method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- الصف -->
+                    <div>
+                        <label for="grade" class="block text-sm font-medium text-gray-700 mb-2">الصف</label>
+                        <select id="grade" name="grade" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر الصف</option>
+                            {% for grade in grades %}
+                                <option value="{{ grade }}">{{ grade }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- الشعبة -->
+                    <div>
+                        <label for="section" class="block text-sm font-medium text-gray-700 mb-2">الشعبة</label>
+                        <select id="section" name="section" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر الشعبة</option>
+                        </select>
+                    </div>
+                    
+                    <!-- اسم الطالب -->
+                    <div>
+                        <label for="student_name" class="block text-sm font-medium text-gray-700 mb-2">اسم الطالب</label>
+                        <select id="student_name" name="student_name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black bg-white" style="color:#000!important;background:#fff!important;" required>
+                            <option value="" class="text-black">اختر الطالب</option>
+                        </select>
+                        <input type="hidden" id="student_civil_id" name="student_civil_id">
+                    </div>
+                    
+                    <!-- تاريخ الاستدعاء -->
+                    <div>
+                        <label for="summons_date" class="block text-sm font-medium text-gray-700 mb-2">تاريخ الاستدعاء</label>
+                        <input type="date" id="summons_date" name="summons_date" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    
+                    <!-- المادة -->
+                    <div>
+                        <label for="subject" class="block text-sm font-medium text-gray-700 mb-2">المادة</label>
+                        <select id="subject" name="subject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">اختر المادة</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject }}">{{ subject }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- المعلم -->
+                    <div>
+                        <label for="teacher_name" class="block text-sm font-medium text-gray-700 mb-2">المعلم</label>
+                        <select id="teacher_name" name="teacher_name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black bg-white" style="color:#000!important;background:#fff!important;" required>
+                            <option value="" class="text-black">اختر المعلم</option>
+                        </select>
+                        <input type="hidden" id="teacher_civil_id" name="teacher_civil_id">
+                    </div>
+                </div>
+                
+                <!-- سبب الاستدعاء -->
+                <div>
+                    <label for="reason" class="block text-sm font-medium text-gray-700 mb-2">سبب الاستدعاء</label>
+                    <textarea id="reason" name="reason" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="اكتب سبب استدعاء ولي الأمر..." required></textarea>
+                </div>
+                
+                <!-- ملاحظات إضافية -->
+                <div>
+                    <label for="additional_notes" class="block text-sm font-medium text-gray-700 mb-2">ملاحظات إضافية</label>
+                    <textarea id="additional_notes" name="additional_notes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="ملاحظات إضافية (اختياري)"></textarea>
+                </div>
+                
+                <!-- أزرار -->
+                <div class="flex justify-center space-x-4 space-x-reverse">
+                    <button type="submit" class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-300 font-medium">
+                        <i class="fas fa-save mr-2"></i>حفظ الاستدعاء
+                    </button>
+                    <button type="reset" class="px-8 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition duration-300 font-medium">
+                        <i class="fas fa-undo mr-2"></i>إعادة تعيين
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- قائمة الاستدعاءات -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 animate-fade-in-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i class="fas fa-list text-green-600 mr-2"></i>
+                    قائمة الاستدعاءات (<span id="summons-count">{{ summons_list|length }}</span>)
+                </h2>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="bg-gray-50 px-6 py-4 rounded-lg mb-6">
+                <div class="flex flex-col md:flex-row gap-4 items-center">
+                    <div class="flex-1">
+                        <label for="student-filter" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-search ml-1"></i>
+                            فلتر باسم الطالب
+                        </label>
+                        <input 
+                            type="text" 
+                            id="student-filter" 
+                            placeholder="ابحث عن اسم الطالب..." 
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                    </div>
+                    <div class="flex gap-2">
+                        <button 
+                            id="clear-filter" 
+                            class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200 flex items-center"
+                        >
+                            <i class="fas fa-times ml-1"></i>
+                            مسح الفلتر
+                        </button>
+                        <button 
+                            id="show-all" 
+                            class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors duration-200 flex items-center"
+                        >
+                            <i class="fas fa-eye ml-1"></i>
+                            عرض الكل
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            {% if summons_list %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for summons in summons_list %}
+                        <div class="summons-card bg-gradient-to-br from-white to-gray-50 rounded-xl shadow-lg p-6 border border-gray-200">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-bold text-gray-900 mb-2">{{ summons.student_name }}</h3>
+                                    <p class="text-sm text-gray-600 mb-1">
+                                        <i class="fas fa-graduation-cap text-blue-500 mr-1"></i>
+                                        الصف: {{ summons.grade }} - {{ summons.section }}
+                                    </p>
+                                    <p class="text-sm text-gray-600 mb-1">
+                                        <i class="fas fa-calendar text-green-500 mr-1"></i>
+                                        تاريخ الاستدعاء: {{ summons.summons_date.strftime('%Y-%m-%d') }}
+                                    </p>
+                                    <p class="text-sm text-gray-600 mb-1">
+                                        <i class="fas fa-book text-purple-500 mr-1"></i>
+                                        المادة: {{ summons.subject }}
+                                    </p>
+                                    <p class="text-sm text-gray-700 mb-1">
+                                        <i class="fas fa-chalkboard-teacher text-orange-500 mr-1"></i>
+                                        المعلم: {{ summons.teacher_name }}
+                                    </p>
+                                </div>
+                                
+                                <!-- أزرار الإجراءات -->
+                                <div class="flex space-x-2 space-x-reverse">
+                                    {% if session.role == 'مشرف' or session.role == 'أخصائي' or summons.created_by_civil_id == session.civil_id %}
+                                        <a href="/admin/summons/edit/{{ summons.id }}" class="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition duration-300" title="تعديل">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if session.role == 'مشرف' or summons.created_by_civil_id == session.civil_id %}
+                                        <button onclick="confirmDelete({{ summons.id }})" class="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition duration-300" title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="border-t border-gray-200 pt-4">
+                                <p class="text-sm text-gray-700 mb-2">
+                                    <strong>سبب الاستدعاء:</strong>
+                                </p>
+                                <p class="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                                    {{ summons.reason }}
+                                </p>
+                                
+                                
+                                
+                                <div class="flex justify-between items-center mt-4 text-xs text-gray-500">
+                                    <span>
+                                        <i class="fas fa-user mr-1"></i>
+                                        منشئ الاستدعاء: {{ summons.created_by_name }}
+                                    </span>
+                                    <span>
+                                        <i class="fas fa-clock mr-1"></i>
+                                        {{ summons.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <i class="fas fa-inbox text-gray-400 text-6xl mb-4"></i>
+                    <p class="text-gray-500 text-lg">لا توجد استدعاءات مسجلة</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- نموذج تأكيد الحذف -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">تأكيد الحذف</h3>
+            <p class="text-gray-600 mb-6">هل أنت متأكد من حذف هذا الاستدعاء؟</p>
+            <div class="flex justify-end space-x-4 space-x-reverse">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition duration-300">
+                    إلغاء
+                </button>
+                <button onclick="deleteSummons()" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition duration-300">
+                    حذف
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let deleteId = null;
+
+        // تعيين تاريخ افتراضي (غد + استبعاد الجمعة والسبت)
+        function setDefaultDate() {
+            const today = new Date();
+            let tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            // استبعاد الجمعة (5) والسبت (6)
+            while (tomorrow.getDay() === 5 || tomorrow.getDay() === 6) {
+                tomorrow.setDate(tomorrow.getDate() + 1);
+            }
+            
+            const dateString = tomorrow.toISOString().split('T')[0];
+            document.getElementById('summons_date').value = dateString;
+        }
+
+        // تحديث الشعبة عند تغيير الصف
+        document.getElementById('grade').addEventListener('change', function() {
+            const grade = this.value;
+            const sectionSelect = document.getElementById('section');
+            const studentSelect = document.getElementById('student_name');
+            
+            // مسح الخيارات السابقة
+            sectionSelect.innerHTML = '<option value="">اختر الشعبة</option>';
+            studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+            document.getElementById('student_civil_id').value = '';
+            
+            if (grade) {
+                fetch(`/admin/summons/get_sections_by_grade?grade=${grade}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(section => {
+                            const option = document.createElement('option');
+                            option.value = section;
+                            option.textContent = section;
+                            sectionSelect.appendChild(option);
+                        });
+                    });
+            }
+        });
+
+        // تحديث الطلاب عند تغيير الشعبة
+        document.getElementById('section').addEventListener('change', function() {
+            const grade = document.getElementById('grade').value;
+            const section = this.value;
+            const studentSelect = document.getElementById('student_name');
+            
+            // مسح الخيارات السابقة
+            studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+            document.getElementById('student_civil_id').value = '';
+            
+            if (grade && section) {
+                fetch(`/admin/summons/get_students_by_grade_section?grade=${grade}&section=${section}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(student => {
+                            const option = document.createElement('option');
+                            option.value = student.name;
+                            option.textContent = student.name;
+                            option.setAttribute('data-civil-id', student.civil_id);
+                            option.className = 'text-black';
+                            option.style.color = '#111827';
+                            studentSelect.appendChild(option);
+                        });
+                        // ensure selected text renders dark
+                        studentSelect.style.setProperty('color', '#111827', 'important');
+                    });
+            }
+        });
+
+        // تحديث الرقم المدني عند اختيار الطالب
+        document.getElementById('student_name').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                document.getElementById('student_civil_id').value = selectedOption.getAttribute('data-civil-id');
+            } else {
+                document.getElementById('student_civil_id').value = '';
+            }
+        });
+
+        // تحديث المعلمين عند تغيير المادة
+        document.getElementById('subject').addEventListener('change', function() {
+            const subject = this.value;
+            const teacherSelect = document.getElementById('teacher_name');
+            
+            // مسح الخيارات السابقة
+            teacherSelect.innerHTML = '<option value="">اختر المعلم</option>';
+            document.getElementById('teacher_civil_id').value = '';
+            
+            if (subject) {
+                fetch(`/admin/summons/get_teachers_by_subject?subject=${subject}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(teacher => {
+                            const option = document.createElement('option');
+                            option.value = teacher.name;
+                            option.textContent = teacher.name;
+                            option.setAttribute('data-civil-id', teacher.civil_id);
+                            option.className = 'text-black';
+                            option.style.color = '#111827';
+                            teacherSelect.appendChild(option);
+                        });
+                        // ensure selected text renders dark
+                        teacherSelect.style.setProperty('color', '#111827', 'important');
+                    });
+            }
+        });
+
+        // تحديث الرقم المدني عند اختيار المعلم
+        document.getElementById('teacher_name').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                document.getElementById('teacher_civil_id').value = selectedOption.getAttribute('data-civil-id');
+            } else {
+                document.getElementById('teacher_civil_id').value = '';
+            }
+        });
+
+        // تأكيد الحذف
+        function confirmDelete(id) {
+            deleteId = id;
+            document.getElementById('deleteModal').classList.remove('hidden');
+            document.getElementById('deleteModal').classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            document.getElementById('deleteModal').classList.remove('flex');
+            deleteId = null;
+        }
+
+        function deleteSummons() {
+            if (deleteId) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/admin/summons/delete/${deleteId}`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // تهيئة التاريخ الافتراضي عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            setDefaultDate();
+            // تهيئة الفلتر
+            initializeFilter();
+        });
+
+        // تهيئة نظام الفلترة
+        function initializeFilter() {
+            const filterInput = document.getElementById('student-filter');
+            const clearButton = document.getElementById('clear-filter');
+            const showAllButton = document.getElementById('show-all');
+            
+            if (filterInput) {
+                filterInput.addEventListener('input', filterSummons);
+            }
+            
+            if (clearButton) {
+                clearButton.addEventListener('click', clearFilter);
+            }
+            
+            if (showAllButton) {
+                showAllButton.addEventListener('click', showAllSummons);
+            }
+        }
+
+        // فلترة الاستدعاءات حسب اسم الطالب
+        function filterSummons() {
+            const filterValue = document.getElementById('student-filter').value.toLowerCase().trim();
+            const summonsCards = document.querySelectorAll('.summons-card');
+            let visibleCount = 0;
+            
+            summonsCards.forEach(card => {
+                const studentName = card.querySelector('h3').textContent.toLowerCase();
+                const studentNameElement = card.querySelector('h3');
+                
+                if (filterValue === '' || studentName.includes(filterValue)) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                    
+                    // إزالة التمييز السابق
+                    removeHighlight(studentNameElement);
+                    
+                    // إضافة تمييز للنص المطابق
+                    if (filterValue !== '') {
+                        highlightText(studentNameElement, filterValue);
+                    }
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            // تحديث العداد
+            updateSummonsCount(visibleCount);
+        }
+
+        // تمييز النص المطابق
+        function highlightText(element, searchText) {
+            const text = element.textContent;
+            const regex = new RegExp(`(${searchText})`, 'gi');
+            const highlightedText = text.replace(regex, '<span class="filter-highlight">$1</span>');
+            element.innerHTML = highlightedText;
+        }
+
+        // إزالة التمييز
+        function removeHighlight(element) {
+            const text = element.textContent;
+            element.innerHTML = text;
+        }
+
+        // مسح الفلتر
+        function clearFilter() {
+            const filterInput = document.getElementById('student-filter');
+            filterInput.value = '';
+            showAllSummons();
+        }
+
+        // عرض جميع الاستدعاءات
+        function showAllSummons() {
+            const summonsCards = document.querySelectorAll('.summons-card');
+            summonsCards.forEach(card => {
+                card.classList.remove('hidden');
+                const studentNameElement = card.querySelector('h3');
+                removeHighlight(studentNameElement);
+            });
+            
+            updateSummonsCount(summonsCards.length);
+        }
+
+        // تحديث عداد الاستدعاءات
+        function updateSummonsCount(count) {
+            const countElement = document.getElementById('summons-count');
+            if (countElement) {
+                countElement.textContent = count;
+            }
+        }
+    </script>
+</body>
+</html>

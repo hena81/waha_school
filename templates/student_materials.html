@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="المواد التعليمية">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#1e40af">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+    <title>المواد التعليمية - الطالب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Base Variables for Responsive Design */
+        :root {
+            --header-height-mobile: 4rem;
+            --header-height-tablet: 5rem;
+            --header-height-desktop: 6rem;
+            --container-padding-mobile: 1rem;
+            --container-padding-tablet: 1.5rem;
+            --container-padding-desktop: 2rem;
+            --border-radius: 0.75rem;
+            --transition-speed: 0.3s;
+        }
+
+        /* Responsive Typography */
+        html {
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            html {
+                font-size: 14px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            html {
+                font-size: 18px;
+            }
+        }
+
+        /* Base Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        /* Custom Animations and Effects */
+        @keyframes fade-in-up {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fade-in-up 1s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animation-delay-100 { animation-delay: 0.1s; }
+        .animation-delay-200 { animation-delay: 0.2s; }
+        .animation-delay-300 { animation-delay: 0.3s; }
+        .animation-delay-400 { animation-delay: 0.4s; }
+        .animation-delay-500 { animation-delay: 0.5s; }
+        .animation-delay-600 { animation-delay: 0.6s; }
+        .animation-delay-700 { animation-delay: 0.7s; }
+        .animation-delay-800 { animation-delay: 0.8s; }
+        
+        /* Typing Effect - Responsive */
+        @keyframes typing {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: white; }
+        }
+        
+        .typing-text {
+            display: inline-block;
+            overflow: visible;
+            white-space: nowrap;
+            border-right: 3px solid white;
+            animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+            line-height: 1.2;
+            padding: 0.1em 0;
+        }
+
+        /* Enhanced Button Styles */
+        .cta-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        /* Enhanced Hover Effects */
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+        }
+        
+        /* Glass Morphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Responsive Header */
+        .responsive-header {
+            height: var(--header-height-mobile);
+            padding: 0 var(--container-padding-mobile);
+        }
+
+        @media (min-width: 768px) {
+            .responsive-header {
+                height: var(--header-height-tablet);
+                padding: 0 var(--container-padding-tablet);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-header {
+                height: var(--header-height-desktop);
+                padding: 0 var(--container-padding-desktop);
+            }
+        }
+
+        /* Responsive Logo */
+        .responsive-logo {
+            height: 3rem;
+            width: auto;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-logo {
+                height: 3.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-logo {
+                height: 4rem;
+            }
+        }
+
+        /* Responsive Title */
+        .responsive-title {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            line-height: 1.2;
+        }
+
+        .responsive-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            line-height: 1.4;
+        }
+
+        /* Responsive Container */
+        .responsive-container {
+            padding: 0 var(--container-padding-mobile);
+            max-width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-container {
+                padding: 0 var(--container-padding-tablet);
+                max-width: 90%;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-container {
+                padding: 0 var(--container-padding-desktop);
+                max-width: 80%;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .responsive-container {
+                max-width: 1200px;
+            }
+        }
+
+        /* Responsive Grid */
+        .responsive-grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 640px) {
+            .responsive-grid {
+                gap: 1.5rem;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .responsive-grid {
+                gap: 2rem;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-grid {
+                gap: 2.5rem;
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Responsive Cards */
+        .responsive-card {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            transition: all var(--transition-speed) ease;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-card {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-card {
+                padding: 2rem;
+            }
+        }
+
+        /* Responsive Buttons */
+        .responsive-button {
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 0.5rem;
+            min-height: 2.75rem;
+            transition: all var(--transition-speed) ease;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-button {
+                padding: 1rem 1.5rem;
+                font-size: 1rem;
+                min-height: 3rem;
+            }
+        }
+
+        /* Touch-friendly targets */
+        @media (pointer: coarse) {
+            .responsive-button {
+                min-height: 2.75rem;
+                padding: 0.75rem 1rem;
+            }
+            
+            a, button { 
+                min-height: 2.75rem; 
+                padding: 0.75rem 1rem; 
+            }
+        }
+
+        /* Responsive Spacing */
+        .responsive-spacing {
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-spacing {
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-spacing {
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* Responsive Text */
+        .responsive-text-sm {
+            font-size: 0.875rem;
+        }
+
+        .responsive-text-base {
+            font-size: 1rem;
+        }
+
+        .responsive-text-lg {
+            font-size: 1.125rem;
+        }
+
+        .responsive-text-xl {
+            font-size: 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-text-sm {
+                font-size: 1rem;
+            }
+            .responsive-text-base {
+                font-size: 1.125rem;
+            }
+            .responsive-text-lg {
+                font-size: 1.25rem;
+            }
+            .responsive-text-xl {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Responsive Hero Section */
+        .responsive-hero {
+            padding-bottom: 6rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-hero {
+                padding-bottom: 8rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-hero {
+                padding-bottom: 10rem;
+            }
+        }
+
+        /* Responsive Navigation */
+        .responsive-nav {
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-nav {
+                gap: 1rem;
+            }
+        }
+
+        /* Responsive Material Cards */
+        .responsive-material-card {
+            padding: 1rem;
+            gap: 0.75rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-material-card {
+                padding: 1.5rem;
+                gap: 1rem;
+            }
+        }
+
+        /* Responsive Filter Buttons */
+        .responsive-filter-container {
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .responsive-filter-button {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            border-radius: 0.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-filter-container {
+                gap: 0.75rem;
+            }
+            .responsive-filter-button {
+                padding: 0.75rem 1rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Mobile-first Filter Layout */
+        @media (max-width: 640px) {
+            .responsive-filter-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .responsive-filter-button {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        /* Responsive Material Card Layout */
+        @media (max-width: 640px) {
+            .responsive-material-card {
+                padding: 0.75rem;
+            }
+            
+            .responsive-flex {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .responsive-gap {
+                gap: 0.75rem;
+            }
+        }
+
+        /* Responsive Button Stacking */
+        @media (max-width: 480px) {
+            .responsive-button {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 0.5rem;
+            }
+            
+            .responsive-button:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 640px) {
+            .responsive-hidden-sm {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .responsive-hidden-md {
+                display: none !important;
+            }
+            
+            .typing-text {
+                animation: none;
+                border-right: none;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-hidden-lg {
+                display: none !important;
+            }
+        }
+
+        /* Fix for Arabic Text Clipping */
+        .overflow-visible {
+            overflow: visible !important;
+        }
+        
+        /* Enhanced Arabic Typography */
+        h1, h2, h3, h4, h5, h6 {
+            line-height: 1.4 !important;
+            padding: 0.1em 0 !important;
+        }
+        
+        /* Ensure Arabic text displays properly */
+        .arabic-text {
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "liga" 1, "kern" 1;
+        }
+
+        /* Responsive Arabic Text */
+        @media (max-width: 480px) {
+            .arabic-text {
+                font-size: 0.875rem;
+                line-height: 1.5;
+            }
+            
+            h1, h2, h3, h4, h5, h6 {
+                line-height: 1.3 !important;
+            }
+        }
+
+        /* Responsive Font Loading */
+        @font-face {
+            font-family: 'Cairo';
+            font-display: swap;
+            font-weight: 400;
+            src: url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            font-display: swap;
+            font-weight: 600;
+            src: url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        }
+
+        @font-face {
+            font-family: 'Cairo';
+            font-display: swap;
+            font-weight: 700;
+            src: url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        }
+
+        /* Fallback Fonts */
+        .font-fallback {
+            font-family: 'Cairo', 'Noto Kufi Arabic', 'Arial', sans-serif;
+        }
+        
+        /* Mobile Menu Animation */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile Menu Positioning */
+        #mobile-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Ensure header container is relative for mobile menu positioning */
+        #header-container {
+            position: relative;
+        }
+
+        /* Responsive Image Handling */
+        .responsive-image {
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* Responsive Flexbox */
+        .responsive-flex {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-flex {
+                flex-direction: row;
+                gap: 1.5rem;
+            }
+        }
+
+        /* Responsive Gap */
+        .responsive-gap {
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .responsive-gap {
+                gap: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-gap {
+                gap: 2rem;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-in-up,
+            .typing-text,
+            .cta-button,
+            .hover-glow {
+                animation: none !important;
+                transition: none !important;
+            }
+            .typing-text { border-right: none !important; }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .bg-gray-100 {
+                background-color: #ffffff !important;
+                border: 2px solid #000000 !important;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            .bg-white {
+                background-color: #1f2937 !important;
+                color: #f9fafb !important;
+            }
+            .text-gray-800 {
+                color: #f9fafb !important;
+            }
+            .text-gray-600 {
+                color: #d1d5db !important;
+            }
+        }
+
+        /* Extra Small Devices (phones, 320px and down) */
+        @media (max-width: 320px) {
+            .responsive-container {
+                padding: 0 0.5rem;
+            }
+            
+            .responsive-card {
+                padding: 0.75rem;
+            }
+            
+            .responsive-button {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.75rem;
+                min-height: 2.5rem;
+            }
+            
+            .responsive-title {
+                font-size: 1.25rem;
+            }
+            
+            .responsive-subtitle {
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Small Devices (phones, 321px to 480px) */
+        @media (min-width: 321px) and (max-width: 480px) {
+            .responsive-container {
+                padding: 0 0.75rem;
+            }
+            
+            .responsive-card {
+                padding: 1rem;
+            }
+            
+            .responsive-button {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.8125rem;
+                min-height: 2.625rem;
+            }
+        }
+
+        /* Medium Devices (tablets, 481px to 768px) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .responsive-container {
+                padding: 0 1rem;
+            }
+            
+            .responsive-card {
+                padding: 1.25rem;
+            }
+            
+            .responsive-button {
+                padding: 0.75rem 1.125rem;
+                font-size: 0.9375rem;
+                min-height: 2.875rem;
+            }
+        }
+
+        /* Landscape Orientation for Mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .responsive-hero {
+                padding-bottom: 4rem;
+            }
+            
+            .responsive-header {
+                height: 3rem;
+            }
+            
+            .responsive-logo {
+                height: 2.5rem;
+            }
+        }
+
+        /* High DPI Displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .responsive-image {
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .responsive-button,
+            .responsive-nav {
+                display: none !important;
+            }
+            
+            .responsive-card {
+                border: 1px solid #000;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+            
+            .responsive-title {
+                color: #000 !important;
+                font-size: 1.5rem !important;
+            }
+            
+            .responsive-subtitle {
+                color: #000 !important;
+                font-size: 1.125rem !important;
+            }
+        }
+
+        /* Accessibility Improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus Styles for Keyboard Navigation */
+        .responsive-button:focus,
+        .responsive-filter-button:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        /* Hover Effects for Non-Touch Devices */
+        @media (hover: hover) {
+            .responsive-button:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+            
+            .responsive-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        /* Touch Device Optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .responsive-button:active {
+                transform: scale(0.98);
+            }
+            
+            .responsive-card:active {
+                transform: scale(0.99);
+            }
+        }
+
+        /* Container Query Support (Future) */
+        @supports (container-type: inline-size) {
+            .responsive-container {
+                container-type: inline-size;
+            }
+            
+            @container (min-width: 400px) {
+                .responsive-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            
+            @container (min-width: 600px) {
+                .responsive-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+        }
+
+        /* Performance Optimizations for Mobile */
+        @media (max-width: 768px) {
+            * {
+                -webkit-tap-highlight-color: transparent;
+            }
+            
+            .responsive-button {
+                -webkit-touch-callout: none;
+                -webkit-user-select: none;
+                -khtml-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+            
+            .responsive-card {
+                will-change: transform;
+                backface-visibility: hidden;
+            }
+        }
+
+        /* Smooth Scrolling for All Devices */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        /* Optimize Images for Different Screen Densities */
+        .responsive-image {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        /* Responsive Spacing Utilities */
+        .responsive-p-1 { padding: 0.25rem; }
+        .responsive-p-2 { padding: 0.5rem; }
+        .responsive-p-3 { padding: 0.75rem; }
+        .responsive-p-4 { padding: 1rem; }
+        .responsive-p-6 { padding: 1.5rem; }
+        .responsive-p-8 { padding: 2rem; }
+
+        .responsive-m-1 { margin: 0.25rem; }
+        .responsive-m-2 { margin: 0.5rem; }
+        .responsive-m-3 { margin: 0.75rem; }
+        .responsive-m-4 { margin: 1rem; }
+        .responsive-m-6 { margin: 1.5rem; }
+        .responsive-m-8 { margin: 2rem; }
+
+        @media (min-width: 768px) {
+            .responsive-p-1 { padding: 0.5rem; }
+            .responsive-p-2 { padding: 0.75rem; }
+            .responsive-p-3 { padding: 1rem; }
+            .responsive-p-4 { padding: 1.5rem; }
+            .responsive-p-6 { padding: 2rem; }
+            .responsive-p-8 { padding: 3rem; }
+
+            .responsive-m-1 { margin: 0.5rem; }
+            .responsive-m-2 { margin: 0.75rem; }
+            .responsive-m-3 { margin: 1rem; }
+            .responsive-m-4 { margin: 1.5rem; }
+            .responsive-m-6 { margin: 2rem; }
+            .responsive-m-8 { margin: 3rem; }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-p-1 { padding: 0.75rem; }
+            .responsive-p-2 { padding: 1rem; }
+            .responsive-p-3 { padding: 1.5rem; }
+            .responsive-p-4 { padding: 2rem; }
+            .responsive-p-6 { padding: 3rem; }
+            .responsive-p-8 { padding: 4rem; }
+
+            .responsive-m-1 { margin: 0.75rem; }
+            .responsive-m-2 { margin: 1rem; }
+            .responsive-m-3 { margin: 1.5rem; }
+            .responsive-m-4 { margin: 2rem; }
+            .responsive-m-6 { margin: 3rem; }
+            .responsive-m-8 { margin: 4rem; }
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen" x-data="materialsApp()">
+    <!-- Combined Header and Hero Section -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 overflow-hidden">
+        <!-- Static Gradient Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900"></div>
+        
+        <!-- Overlay for Text Clarity -->
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
+        
+        <!-- Header Navigation -->
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="header-container">
+            <div class="flex items-center justify-between responsive-header">
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="responsive-logo drop-shadow-lg object-contain" loading="eager" decoding="async">
+                {% else %}
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="responsive-logo drop-shadow-lg object-contain" loading="eager" decoding="async">
+                {% else %}
+                    <img src="/assets/images/logo.png" alt="شعار المدرسة" class="responsive-logo drop-shadow-lg object-contain" loading="eager" decoding="async">
+                {% endif %}
+                {% endif %}
+                </div>
+                <div class="flex-1 flex justify-center">
+                    <span class="responsive-title font-extrabold text-yellow-400 tracking-wide font-fallback select-none text-center">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            سجل بيانات المدرسة من الاعدادات
+                        {% endif %}
+                    </span>
+                </div>
+                <!-- Navigation Links -->
+                <div class="flex items-center responsive-nav">
+                    <a href="/student_home" class="responsive-button px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية">
+                        <i class="fas fa-home text-xl"></i>
+                    </a>
+                    <a href="/student_logout" class="responsive-button px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hero Content -->
+        <div class="relative z-10 responsive-container mx-auto px-6 flex flex-col justify-center items-center text-center responsive-hero">
+            <!-- Main Title with Typing Effect -->
+            <h1 class="responsive-title font-extrabold mb-8 text-white drop-shadow-2xl leading-relaxed animate-fade-in-up animation-delay-200 overflow-visible mt-16">
+                <span class="typing-text">المواد التعليمية</span>
+            </h1>
+            
+            <!-- Subtitle -->
+            <p class="responsive-subtitle mb-8 max-w-4xl text-white/90 drop-shadow-lg leading-relaxed animate-fade-in-up animation-delay-400">
+                اختر المادة لعرض المحتوى التعليمي - المرحلة: {{ student.grade if student else '10' }}
+            </p>
+        </div>
+    </section>
+
+    <div class="responsive-container mx-auto py-8">
+
+        <!-- عرض المرحلة الدراسية -->
+        <div class="bg-white rounded-lg shadow-lg responsive-card mb-8">
+            <h2 class="responsive-text-xl font-semibold text-gray-800 mb-4">مرحلتك الدراسية</h2>
+            <div class="responsive-grid">
+                <div class="px-4 py-3 rounded-lg font-medium bg-purple-600 text-white text-center">
+                    <div x-text="studentStage"></div>
+                    <div class="responsive-text-sm opacity-75 mt-1" x-text="getStageMaterialsCount() + ' مادة متاحة'"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- اختيار الفصل الدراسي -->
+        <div class="bg-white rounded-lg shadow-lg responsive-card mb-8">
+            <h2 class="responsive-text-xl font-semibold text-gray-800 mb-4">اختر الفصل الدراسي</h2>
+            <div class="responsive-grid">
+                <button 
+                    @click="selectSemester('الأول')"
+                    :class="selectedSemester === 'الأول' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-green-100'"
+                    class="responsive-button font-medium transition-all duration-200 transform hover:scale-105">
+                    <div>الفصل الأول</div>
+                    <div class="responsive-text-sm opacity-75 mt-1" x-text="getSemesterMaterialsCount('الأول') + ' مادة'"></div>
+                </button>
+                <button 
+                    @click="selectSemester('الثاني')"
+                    :class="selectedSemester === 'الثاني' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-green-100'"
+                    class="responsive-button font-medium transition-all duration-200 transform hover:scale-105">
+                    <div>الفصل الثاني</div>
+                    <div class="responsive-text-sm opacity-75 mt-1" x-text="getSemesterMaterialsCount('الثاني') + ' مادة'"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- عرض المواد التعليمية مباشرة عند اختيار الفصل -->
+        <div x-show="selectedSemester && semesterMaterials.length > 0" x-transition:enter="fade-in" class="space-y-6">
+            <div class="bg-white rounded-lg shadow-lg responsive-card">
+                <h2 class="responsive-text-xl font-semibold text-gray-800 mb-4">
+                    المواد التعليمية - <span x-text="studentStage"></span> - <span x-text="selectedSemester"></span>
+                </h2>
+                
+                <!-- فلتر المواد حسب المادة -->
+                <div class="mb-6">
+                    <h3 class="responsive-text-lg font-medium text-gray-700 mb-3">تصفية حسب المادة:</h3>
+                    <div class="flex flex-wrap responsive-filter-container">
+                        <button 
+                            @click="selectSubject(null)"
+                            :class="selectedSubject === null ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-blue-100'"
+                            class="responsive-filter-button font-medium transition-all duration-200">
+                            جميع المواد
+                        </button>
+                        <template x-for="subject in subjectsForStage" :key="subject">
+                            <button 
+                                @click="selectSubject(subject)"
+                                :class="selectedSubject === subject ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-blue-100'"
+                                class="responsive-filter-button font-medium transition-all duration-200">
+                                <span x-text="subject"></span>
+                                <span class="responsive-text-sm opacity-75 mr-1" x-text="'(' + getSubjectMaterialsCount(subject) + ')'"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+                
+                <div class="responsive-gap">
+                    <template x-for="material in filteredMaterials" :key="material.id">
+                        <div class="border border-gray-200 rounded-lg responsive-material-card hover:shadow-md transition-shadow duration-200">
+                            <div class="responsive-flex">
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center responsive-gap mb-2">
+                                        <h3 class="responsive-text-lg font-semibold text-gray-800" x-text="material.title"></h3>
+                                        <span 
+                                            :class="material.material_type === 'PDF' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'"
+                                            class="responsive-text-sm px-2 py-1 rounded-full font-medium"
+                                            x-text="material.material_type">
+                                        </span>
+                                        <span class="bg-green-100 text-green-800 responsive-text-sm px-2 py-1 rounded-full font-medium" x-text="material.subject"></span>
+                                    </div>
+                                    <p class="responsive-text-base text-gray-600 mb-3" x-text="material.description"></p>
+                                    <div class="responsive-text-sm text-gray-500">
+                                        <span x-text="formatDate(material.upload_date)"></span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col sm:flex-row responsive-gap">
+                                    <template x-if="material.material_type === 'PDF'">
+                                        <a 
+                                            :href="'/assets/materials/' + material.file_path"
+                                            target="_blank"
+                                            class="responsive-button inline-flex items-center justify-center bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200">
+                                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                            </svg>
+                                            تحميل
+                                        </a>
+                                    </template>
+                                    <template x-if="material.material_type === 'فيديو'">
+                                        <a 
+                                            :href="getVideoUrl(material.video_url)"
+                                            target="_blank"
+                                            class="responsive-button inline-flex items-center justify-center bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            مشاهدة
+                                        </a>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- رسائل عدم وجود مواد -->
+        <div x-show="selectedSemester && semesterMaterials.length === 0" x-transition:enter="fade-in" class="text-center py-12">
+            <div class="bg-white rounded-lg shadow-lg responsive-card">
+                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <h3 class="responsive-text-lg font-semibold text-gray-800 mb-2">لا توجد مواد تعليمية</h3>
+                <p class="responsive-text-base text-gray-600">لم يتم رفع أي مواد تعليمية للمرحلة <span x-text="studentStage"></span> والفصل <span x-text="selectedSemester"></span> بعد</p>
+            </div>
+        </div>
+
+        <div x-show="selectedSubject && selectedSemester && filteredMaterials.length === 0" x-transition:enter="fade-in" class="text-center py-12">
+            <div class="bg-white rounded-lg shadow-lg responsive-card">
+                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <h3 class="responsive-text-lg font-semibold text-gray-800 mb-2">لا توجد مواد تعليمية</h3>
+                <p class="responsive-text-base text-gray-600">لم يتم رفع أي مواد تعليمية للمادة <span x-text="selectedSubject"></span> في المرحلة <span x-text="studentStage"></span> والفصل <span x-text="selectedSemester"></span> بعد</p>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        function materialsApp() {
+            return {
+                stages: ['10', '11 أدبي', '11 علمي', '12 أدبي', '12 علمي'],
+                studentStage: '{{ student.grade if student else "10" }}',
+                selectedStage: null,
+                selectedSemester: null,
+                selectedSubject: null,
+                materials: [],
+                
+                get subjectsForStage() {
+                    if (!this.selectedSemester) return [];
+                    return this.materials
+                        .filter(m => m.stage === this.studentStage && (m.semester === this.selectedSemester || !m.semester))
+                        .map(m => m.subject)
+                        .filter((subject, index, arr) => arr.indexOf(subject) === index);
+                },
+                
+                get semesterMaterials() {
+                    if (!this.selectedSemester) return [];
+                    return this.materials.filter(m => m.stage === this.studentStage && (m.semester === this.selectedSemester || !m.semester));
+                },
+                
+                get filteredMaterials() {
+                    if (!this.selectedSemester) return [];
+                    if (!this.selectedSubject) {
+                        // إذا لم يتم اختيار مادة محددة، اعرض جميع المواد للفصل المحدد
+                        return this.semesterMaterials;
+                    }
+                    // إذا تم اختيار مادة محددة، اعرض المواد لتلك المادة فقط
+                    return this.semesterMaterials.filter(m => m.subject === this.selectedSubject);
+                },
+                
+                selectSemester(semester) {
+                    if (this.selectedSemester === semester) {
+                        this.selectedSemester = null; // If the same semester is clicked, unselect it
+                    } else {
+                        this.selectedSemester = semester;
+                    }
+                    this.selectedSubject = null; // Reset subject when semester changes
+                },
+                
+                selectSubject(subject) {
+                    if (this.selectedSubject === subject) {
+                        this.selectedSubject = null; // If the same subject is clicked, unselect it
+                    } else {
+                        this.selectedSubject = subject;
+                    }
+                },
+                
+                getStageMaterialsCount() {
+                    return this.materials.filter(m => m.stage === this.studentStage).length;
+                },
+                
+                getSemesterMaterialsCount(semester) {
+                    return this.materials.filter(m => m.stage === this.studentStage && (m.semester === semester || !m.semester)).length;
+                },
+                
+                getSubjectMaterialsCount(subject) {
+                    if (!this.selectedSemester) return 0;
+                    return this.materials.filter(m => 
+                        m.stage === this.studentStage && 
+                        (m.semester === this.selectedSemester || !m.semester) && 
+                        m.subject === subject
+                    ).length;
+                },
+                
+
+                
+                formatDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('ar-EG', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                },
+                
+
+                
+                getVideoUrl(url) {
+                    // استخراج معرف الفيديو من روابط YouTube المختلفة
+                    let videoId = null;
+                    
+                    // youtube.com/embed/VIDEO_ID
+                    if (url.includes('youtube.com/embed/')) {
+                        videoId = url.split('embed/')[1];
+                    }
+                    // youtube.com/watch?v=VIDEO_ID
+                    else if (url.includes('youtube.com/watch?v=')) {
+                        videoId = url.split('v=')[1];
+                    }
+                    // youtu.be/VIDEO_ID
+                    else if (url.includes('youtu.be/')) {
+                        videoId = url.split('youtu.be/')[1];
+                    }
+                    
+                    // إزالة أي معاملات إضافية
+                    if (videoId && videoId.includes('&')) {
+                        videoId = videoId.split('&')[0];
+                    }
+                    
+                    // إرجاع رابط YouTube العادي
+                    if (videoId) {
+                        return `https://www.youtube.com/watch?v=${videoId}`;
+                    }
+                    
+                    // إذا لم نتمكن من تحويل الرابط، ارجع الرابط الأصلي
+                    return url;
+                },
+                
+                async loadMaterials() {
+                    try {
+                        const response = await fetch('/api/student_materials');
+                        if (response.ok) {
+                            this.materials = await response.json();
+                            // تصحيح المواد التي لا تحتوي على فصل دراسي
+                            this.materials.forEach(material => {
+                                if (!material.semester) {
+                                    material.semester = 'الأول'; // افتراضي
+                                }
+                            });
+                            console.log('Materials loaded:', this.materials);
+                        }
+                    } catch (error) {
+                        console.error('Error loading materials:', error);
+                    }
+                },
+                
+                init() {
+                    this.loadMaterials();
+                }
+            }
+        }
+    </script>
+    
+    <script>
+
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            // Typing Effect Enhancement
+            const typingText = document.querySelector('.typing-text');
+            if (typingText && window.innerWidth > 768) {
+                const text = typingText.textContent;
+                typingText.textContent = '';
+                let i = 0;
+                
+                function typeWriter() {
+                    if (i < text.length) {
+                        typingText.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 100);
+                    }
+                }
+                
+                // Start typing after a delay
+                setTimeout(typeWriter, 500);
+            }
+        });
+    </script>
+</body>
+</html> 
+<script src="/assets/js/ui-enhancements.js"></script>

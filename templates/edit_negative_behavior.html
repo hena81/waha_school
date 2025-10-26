@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل السلوك السلبي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-['Cairo'] bg-gray-50 min-h-screen">
+    <div class="max-w-3xl mx-auto p-4">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">تعديل السلوك السلبي</h1>
+            <div class="flex items-center gap-2">
+                <a href="/admin/negative-behavior?period={{ record.period }}" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-white shadow">رجوع</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="mb-4 p-3 rounded border text-sm {% if category == 'success' %}bg-green-50 border-green-300 text-green-800{% elif category == 'error' or category=='danger' %}bg-red-50 border-red-300 text-red-800{% else %}bg-yellow-50 border-yellow-300 text-yellow-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="bg-white rounded-lg shadow p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الصف</label>
+                <select id="grade" name="grade" class="w-full border rounded px-3 py-2">
+                    {% for g in grades %}
+                    <option value="{{ g }}" {% if record.grade == g %}selected{% endif %}>{{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الشعبة</label>
+                <select id="section" name="section" class="w-full border rounded px-3 py-2">
+                    {% for s in sections %}
+                    <option value="{{ s }}" {% if record.section == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الحصة</label>
+                <select id="period" name="period" class="w-full border rounded px-3 py-2">
+                    {% for p in periods %}
+                    <option value="{{ p }}" {% if record.period == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">اسم الطالب</label>
+                <select id="student_civil_id" name="student_civil_id" class="w-full border rounded px-3 py-2"></select>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">السلبية</label>
+                <select id="negativity_type" name="negativity_type" class="w-full border rounded px-3 py-2">
+                    <option>عدم الاهتمام بالواجبات المدرسية</option>
+                    <option>التعرض اللفظي أو البدني للمعلم</option>
+                    <option>التعرض اللفظي أو البدني لزميل في الصف</option>
+                    <option>الشغب أو التحدث وإضاعة وقت الحصة</option>
+                    <option>إتلاف أحد مرافق أو ممتلكات المدرسة</option>
+                    <option>المشاجرة مع زملائه</option>
+                    <option>الطالب لم يحضر ادواته</option>
+                    <option>الخروج من الحصة دون استئذان</option>
+                    <option>النوم داخل الفصل</option>
+                    <option>إحضار أو استخدام الهاتف المحمول أثناء الحصة</option>
+                    <option>عدم الالتزام بالزي الرياضي</option>
+                    <option>تعطيل سير الامتحان وإثارة الفوضى</option>
+                    <option>محاولة الغش في الامتحان</option>
+                    <option>التدخين في المدرسة</option>
+                    <option>الهروب من طابور الصباح</option>
+                    <option>عدم الالتزام بالمظهر العام والزي المدرسي</option>
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">تفاصيل إضافية</label>
+                <textarea id="details" name="details" rows="3" class="w-full border rounded px-3 py-2">{{ record.details }}</textarea>
+            </div>
+            <div class="md:col-span-2 flex items-center justify-end gap-2">
+                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded">تعديل</button>
+            </div>
+        </form>
+
+    </div>
+
+    <script>
+    const gradeSel = document.getElementById('grade');
+    const sectionSel = document.getElementById('section');
+    const studentSel = document.getElementById('student_civil_id');
+
+    function populateStudents() {
+        studentSel.innerHTML = '';
+        const g = gradeSel.value, s = sectionSel.value;
+        if (!g || !s) return;
+        fetch(`/admin/summons/get_students_by_grade_section?grade=${encodeURIComponent(g)}&section=${encodeURIComponent(s)}`)
+          .then(r=>r.json()).then(list=>{
+            list.sort((a,b)=> a.name.localeCompare(b.name,'ar'));
+            list.forEach(st=>{
+              const opt = document.createElement('option');
+              opt.value = st.civil_id; opt.textContent = st.name; studentSel.appendChild(opt);
+            });
+            const current = '{{ record.student_civil_id }}';
+            if (current) {
+              studentSel.value = current;
+            }
+          });
+    }
+
+    gradeSel.addEventListener('change', populateStudents);
+    sectionSel.addEventListener('change', populateStudents);
+    populateStudents();
+    document.getElementById('negativity_type').value = '{{ record.negativity_type }}';
+    </script>
+</body>
+</html>
+
+

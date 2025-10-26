@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نجوم المدرسة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Scroll reveal animation */
+        .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+        .reveal-visible { opacity: 1; transform: translateY(0); }
+        /* Card hover/click animations */
+        .star-card { transition: transform .35s ease, box-shadow .35s ease; will-change: transform, box-shadow; }
+        .star-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); }
+        .star-card:active { transform: translateY(0) scale(0.98); }
+
+        /* Line Clamp Utility (fallback if Tailwind plugin not present) */
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Media wrapper for consistent media ratio */
+        .media-wrapper { aspect-ratio: 1 / 1; height: auto !important; }
+        @media (min-width: 768px) { .media-wrapper { aspect-ratio: 4 / 3; } }
+
+        /* Star images responsive fit */
+        .star-image { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Improve touch targets */
+        @media (pointer: coarse) {
+            a, button, select, input { min-height: 44px; }
+        }
+
+        /* Respect reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal, .star-card { transition: none !important; }
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gray-50">
+    <section class="relative bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 text-white overflow-hidden">
+        <!-- Static Gradient Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900"></div>
+        <!-- Overlay for Text Clarity -->
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
+
+        <!-- Header Navigation -->
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-32 md:h-36 lg:h-40">
+                <!-- Right: Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto drop-shadow-lg ">
+                {% else %}
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto drop-shadow-lg ">
+                {% else %}
+                    <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto drop-shadow-lg ">
+                {% endif %}
+                {% endif %}
+                </div>
+                <!-- Center: School Name (always visible) -->
+                <div class="flex-1 flex justify-center">
+                    <span class="text-base md:text-lg font-extrabold text-yellow-400 tracking-wide font-['Cairo','Noto Kufi Arabic',sans-serif] select-none">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            سجل بيانات المدرسة من الاعدادات
+                        {% endif %}
+                    </span>
+                </div>
+                <!-- Left: Navigation & Hamburger -->
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <!-- Desktop Nav -->
+                    <nav class="hidden md:flex items-center space-x-1 space-x-reverse mr-4">
+                        <a href="/" class="px-2 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">🏠 الرئيسية</a>
+                        <a href="/news_all" class="px-2 py-2 rounded-md text-base font-medium text:white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">📰 الأخبار</a>
+                        <a href="/activities" class="px-2 py-2 rounded-md text-base font-medium text:white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">🖼️ معرض الأنشطة</a>
+                        <a href="/calendar" class="px-2 py-2 rounded-md text-base font-medium text:white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">📅 التقويم المدرسي</a>
+                        <a href="/stars" class="px-2 py-2 rounded-md text-base font-medium text:white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">⭐ نجوم المدرسة</a>
+                        <a href="/student_login" class="px-2 py-2 rounded-lg text-base font-medium text-yellow-400 hover:text:white hover:bg-yellow-400/10 transition-all duration-300">🎓 دخول طالب</a>
+                        <a href="/login" class="px-2 py-2 rounded-lg text-base font-medium text-yellow-400 hover:text:white hover:bg-yellow-400/10 transition-all duration-300">🔑 دخول معلم</a>
+                    </nav>
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-button" onclick="toggleMobileMenu()" class="md:hidden flex items-center justify-center w-11 h-11 rounded-lg bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-yellow-300 transition-all duration-300 cursor-pointer" aria-label="فتح القائمة" aria-controls="mobile-menu" aria-expanded="false" type="button">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900/95 backdrop-blur-sm border-t border-white/10 z-40 relative">
+            <nav class="flex flex-col py-2 px-4 space-y-1">
+                <a href="/" class="block px-2 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">🏠 الرئيسية</a>
+                <a href="/news_all" class="block px-2 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">📰 الأخبار</a>
+                <a href="/activities" class="block px-2 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">🖼️ معرض الأنشطة</a>
+                <a href="/calendar" class="block px-2 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">📅 التقويم المدرسي</a>
+                <a href="/stars" class="block px-2 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg:white/5 transition-all duration-300">⭐ نجوم المدرسة</a>
+                <a href="/student_login" class="block px-2 py-2 rounded-lg text-base font-medium text-yellow-400 hover:text:white hover:bg-yellow-400/10 transition-all duration-300">🎓 دخول طالب</a>
+                <a href="/login" class="block px-2 py-2 rounded-lg text-base font-medium text-yellow-400 hover:text:white hover:bg-yellow-400/10 transition-all duration-300">🔑 دخول معلم</a>
+            </nav>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 container mx-auto px-6 py-24 md:py-28 lg:py-32 text-center">
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6">نجوم المدرسة ✨</h1>
+            <p class="text-white/90 mb-8 md:mb-10 lg:mb-12 text-lg md:text-xl">نحتفي بإنجازات طلابنا المتميزين</p>
+            <div class="flex items-center justify-center space-x-3 space-x-reverse">
+                <span class="bg-white/10 px-4 py-1 rounded-full">هذا الشهر: {{ stars|length }}</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="container mx-auto px-4 py-8">
+        <form class="bg-white rounded-xl shadow p-4 grid grid-cols-1 md:grid-cols-5 gap-3 mb-6" method="GET" action="/stars">
+            <select name="grade" class="border rounded px-3 py-2" onchange="this.form.submit()">
+                <option value="">كل الصفوف</option>
+                {% for g in grades %}
+                <option value="{{ g }}" {% if query_params['grade'] == g %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+            <select name="type" class="border rounded px-3 py-2" onchange="this.form.submit()">
+                <option value="">كل الأنواع</option>
+                <option value="academic" {% if query_params['type'] == 'academic' %}selected{% endif %}>📚 أكاديمي</option>
+                <option value="sport" {% if query_params['type'] == 'sport' %}selected{% endif %}>🏃‍♂️ رياضي</option>
+                <option value="art" {% if query_params['type'] == 'art' %}selected{% endif %}>🎨 فني</option>
+                <option value="behavior" {% if query_params['type'] == 'behavior' %}selected{% endif %}>🤝 سلوك</option>
+                <option value="activities" {% if query_params['type'] == 'activities' %}selected{% endif %}>🧠 أنشطة</option>
+                <option value="innovation" {% if query_params['type'] == 'innovation' %}selected{% endif %}>💡 ابتكار</option>
+                <option value="student_of_month" {% if query_params['type'] == 'student_of_month' %}selected{% endif %}>🏆 طالب الشهر</option>
+            </select>
+            <select name="duration" class="border rounded px-3 py-2" onchange="this.form.submit()">
+                <option value="all" {% if query_params['duration'] == 'all' %}selected{% endif %}>كل الفترات</option>
+                <option value="week" {% if query_params['duration'] == 'week' %}selected{% endif %}>آخر أسبوع</option>
+                <option value="month" {% if query_params['duration'] == 'month' %}selected{% endif %}>آخر شهر</option>
+            </select>
+            <input id="q-input" type="text" name="q" value="{{ query_params['q'] }}" placeholder="ابحث بالاسم" class="border rounded px-3 py-2">
+            <a href="/stars" class="inline-flex items-center justify-center border rounded px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200">مسح الفلاتر</a>
+        </form>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for s in stars %}
+            <div id="star-{{ s.id }}" class="group bg-white rounded-2xl shadow transition overflow-visible star-card reveal">
+                <div class="relative bg-white flex items-center justify-center media-wrapper">
+                    {% if s.student_photo %}
+                    <img src="/assets/images/stars/{{ s.student_photo }}" alt="{{ s.student_name }}" class="w-full h-full star-image p-1" loading="lazy" decoding="async" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw">
+                    {% else %}
+                    <!-- صورة شخصية وهمية (Avatar SVG) -->
+                    <svg viewBox="0 0 24 24" class="w-28 h-28 text-gray-400" xmlns="http://www.w3.org/2000/svg" aria-label="صورة افتراضية">
+                        <circle cx="12" cy="8" r="4.5" fill="currentColor"/>
+                        <path d="M4 20c0-4 4-7 8-7s8 3 8 7" fill="currentColor"/>
+                    </svg>
+                    {% endif %}
+                    <div class="absolute top-3 right-3 bg-white/90 text-gray-800 text-xs font-bold px-3 py-1 rounded-full">{{ s.achievement_date }}</div>
+                    <div class="absolute inset-0 pointer-events-none border-t rounded-t-2xl"></div>
+                </div>
+                <div class="p-4 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-gray-800">{{ s.student_name }}</h3>
+                        <span class="text-sm bg-amber-100 text-amber-700 px-2 py-0.5 rounded">{{ s.achievement_type }}</span>
+                    </div>
+                    <div class="text-sm text-gray-600">{{ s.grade_class }}</div>
+                    <div class="flex items-center justify-between pt-2">
+                        <form method="POST" action="/stars/like/{{ s.id }}" onsubmit="return likeStar(event, {{ s.id }})">
+                            <button class="text-rose-600 hover:text-rose-700 font-bold" aria-label="إعجاب"><span id="likes-{{ s.id }}">{{ s.likes }}</span> ❤</button>
+                        </form>
+                        <div class="flex items-center gap-2">
+                            <a href="/stars/certificate/{{ s.id }}" target="_blank" class="text-green-600 hover:text-green-800 font-bold">🏆 شهادة</a>
+                            <div class="relative">
+                                <button onclick="toggleShareDropdownStar('{{ s.id }}')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-2 rounded-full share-button" aria-label="مشاركة">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="6" cy="12" r="2.5" fill="currentColor"></circle>
+                                        <circle cx="18" cy="6" r="2.5" fill="currentColor"></circle>
+                                        <circle cx="18" cy="18" r="2.5" fill="currentColor"></circle>
+                                        <path d="M8.2 11l6.0-3.2M8.2 13l6.0 3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+                                    </svg>
+                                </button>
+                                <div id="shareDropdownStar{{ s.id }}" class="hidden absolute right-0 bottom-full mb-2 bg-white rounded-lg shadow-lg border border-gray-200 z-20 min-w-40 text-sm text-right">
+                                    <div class="py-2">
+                                        <button onclick="shareOnWhatsAppStar('نجم المدرسة: {{ s.student_name }} - {{ s.achievement_type }}', '{{ s.achievement_description|striptags|truncate(100) }}', window.location.origin + '/stars', '{{ s.student_photo or s.certificate_photo or 'news/default.png' }}')" class="w-full px-3 py-2 hover:bg-green-50 flex items-center">
+                                            <span class="ml-2">واتساب</span>
+                                        </button>
+                                        <button onclick="shareOnFacebookStar('نجم المدرسة: {{ s.student_name }}', window.location.origin + '/stars', '{{ s.student_photo or s.certificate_photo or 'news/default.png' }}')" class="w-full px-3 py-2 hover:bg-blue-50 flex items-center">
+                                            <span class="ml-2">فيسبوك</span>
+                                        </button>
+                                        <button onclick="shareOnTwitterStar('نجم المدرسة: {{ s.student_name }} - {{ s.achievement_type }}', window.location.origin + '/stars', '{{ s.student_photo or s.certificate_photo or 'news/default.png' }}')" class="w-full px-3 py-2 hover:bg-blue-50 flex items-center">
+                                            <span class="ml-2">X</span>
+                                        </button>
+                                        <button onclick="shareOnTelegramStar('نجم المدرسة: {{ s.student_name }}', window.location.origin + '/stars', '{{ s.student_photo or s.certificate_photo or 'news/default.png' }}')" class="w-full px-3 py-2 hover:bg-blue-50 flex items-center">
+                                            <span class="ml-2">تليجرام</span>
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modal-{{ s.id }}" class="fixed inset-0 z-50 hidden">
+                <div class="absolute inset-0 bg-black/50 flex items-center justify-center p-4" onclick="closeModal({{ s.id }})">
+                    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden" onclick="event.stopPropagation()">
+                        <div class="relative h-64 bg-gray-100 flex items-center justify-center">
+                            {% if s.certificate_photo %}
+                            <img src="/assets/images/stars/{{ s.certificate_photo }}" alt="الشهادة" class="w-full h-full object-contain" loading="lazy" decoding="async">
+                            {% endif %}
+                            <button class="absolute top-3 left-3 bg-white rounded px-3 py-1" onclick="closeModal({{ s.id }})">إغلاق</button>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="text-xl font-bold mb-2">{{ s.student_name }}</h3>
+                            <div class="text-gray-600 mb-2">{{ s.grade_class }} • {{ s.achievement_date }}</div>
+                            <div class="text-gray-800 leading-7">{{ s.achievement_description }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if total > per_page %}
+        <div class="flex items-center justify-center gap-2 mt-8">
+            {% set pages = (total // per_page) + (1 if total % per_page else 0) %}
+            {% for p in range(1, pages+1) %}
+            <a href="/stars?grade={{ query_params['grade'] }}&type={{ query_params['type'] }}&duration={{ query_params['duration'] }}&q={{ query_params['q'] }}&page={{ p }}" class="px-3 py-1 rounded border {{ 'bg-blue-600 text-white' if p == page else 'bg-white text-gray-800' }}">{{ p }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Mobile menu toggle function
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) {
+                mobileMenu.classList.toggle('hidden');
+                const isOpen = !mobileMenu.classList.contains('hidden');
+                const menuButton = document.getElementById('mobile-menu-button');
+                if (menuButton) {
+                    menuButton.setAttribute('aria-expanded', String(isOpen));
+                }
+            }
+        }
+        // Scroll reveal on cards
+        const onReveal = () => {
+            const cards = document.querySelectorAll('.reveal');
+            const trigger = window.innerHeight * 0.9;
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                if(rect.top < trigger) card.classList.add('reveal-visible');
+            });
+        };
+        document.addEventListener('DOMContentLoaded', onReveal);
+        window.addEventListener('scroll', onReveal);
+        function openModal(id){ document.getElementById('modal-'+id).classList.remove('hidden'); }
+        function closeModal(id){ document.getElementById('modal-'+id).classList.add('hidden'); }
+        async function likeStar(e,id){
+            e.preventDefault();
+            const res = await fetch(`/stars/like/${id}`, {method:'POST'});
+            const data = await res.json();
+            if(data && typeof data.likes !== 'undefined'){
+                const el = document.getElementById('likes-'+id);
+                if(el){ el.textContent = data.likes; }
+            }
+            return false;
+        }
+        // مشاركة النجوم
+        function closeAllShareDropdownsStar(){
+            document.querySelectorAll('[id^="shareDropdownStar"]').forEach(dd=>dd.classList.add('hidden'));
+        }
+        function toggleShareDropdownStar(id){
+            const el = document.getElementById('shareDropdownStar'+id);
+            if(!el) return;
+            const isHidden = el.classList.contains('hidden');
+            closeAllShareDropdownsStar();
+            if(isHidden) el.classList.remove('hidden');
+        }
+        document.addEventListener('click', function(e){
+            const isButton = e.target.closest('.share-button');
+            const isMenu = e.target.closest('[id^="shareDropdownStar"]');
+            if(!isButton && !isMenu){ closeAllShareDropdownsStar(); }
+        });
+        function shareOnWhatsAppStar(title, description, url, image){
+            const imageUrl = image ? `${window.location.origin}/assets/images/stars/${image}` : '';
+            const text = `${title}\n\n${description}\n\n${imageUrl ? imageUrl+'\n\n' : ''}${url}`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(whatsappUrl, '_blank');
+            closeAllShareDropdownsStar();
+        }
+        function shareOnFacebookStar(title, url, image){
+            const params = new URLSearchParams({u: url, quote: title});
+            if(image){ params.append('picture', `${window.location.origin}/assets/images/stars/${image}`); }
+            const facebookUrl = `https://www.facebook.com/sharer/sharer.php?${params.toString()}`;
+            window.open(facebookUrl, '_blank', 'width=600,height=400');
+            closeAllShareDropdownsStar();
+        }
+        function shareOnTwitterStar(title, url, image){
+            const params = new URLSearchParams({text: title, url});
+            if(image){ params.append('via', ''); } // placeholder
+            const twitterUrl = `https://twitter.com/intent/tweet?${params.toString()}`;
+            window.open(twitterUrl, '_blank', 'width=600,height=400');
+            closeAllShareDropdownsStar();
+        }
+        function shareOnTelegramStar(title, url, image){
+            const imageUrl = image ? `${window.location.origin}/assets/images/stars/${image}` : '';
+            const text = `${title}\n\n${imageUrl ? imageUrl+'\n\n' : ''}${url}`;
+            const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+            window.open(telegramUrl, '_blank');
+            closeAllShareDropdownsStar();
+        }
+        function copyLinkStar(url, image){
+            const imageUrl = image ? `${window.location.origin}/assets/images/stars/${image}` : '';
+            const payload = imageUrl ? `${imageUrl}\n${url}` : url;
+            navigator.clipboard.writeText(payload).catch(()=>{
+                const ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            });
+            closeAllShareDropdownsStar();
+        }
+        // إرسال البحث تلقائياً بعد مهلة قصيرة
+        (function(){
+            const q = document.getElementById('q-input');
+            if(!q) return;
+            let t = null;
+            q.addEventListener('input', function(){
+                if(t) clearTimeout(t);
+                t = setTimeout(()=>{
+                    q.form && q.form.submit();
+                }, 400);
+            });
+        })();
+    </script>
+</body>
+</html>
+
+

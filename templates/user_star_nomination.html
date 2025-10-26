@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ترشيح طالب ليكون من نجوم المدرسة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom Animations and Effects */
+        @keyframes fade-in-up {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fade-in-up 1s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animation-delay-100 { animation-delay: 0.1s; }
+        .animation-delay-200 { animation-delay: 0.2s; }
+        .animation-delay-300 { animation-delay: 0.3s; }
+        .animation-delay-400 { animation-delay: 0.4s; }
+        .animation-delay-500 { animation-delay: 0.5s; }
+        .animation-delay-600 { animation-delay: 0.6s; }
+        .animation-delay-700 { animation-delay: 0.7s; }
+        .animation-delay-800 { animation-delay: 0.8s; }
+        
+        /* Typing Effect */
+        @keyframes typing {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: white; }
+        }
+        
+        .typing-text {
+            display: inline-block;
+            overflow: visible;
+            white-space: nowrap;
+            border-right: 3px solid white;
+            animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+            line-height: 1.2;
+            padding: 0.1em 0;
+        }
+
+        /* Enhanced Button Styles */
+        .cta-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        /* Star Rating Styles */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+        
+        .star-rating input {
+            display: none;
+        }
+        
+        .star-rating label {
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: block;
+            background: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' fill='%23ddd' viewBox='0 0 24 24'%3e%3cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3e%3c/svg%3e") no-repeat center center;
+            background-size: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            background: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' fill='%23ffd700' viewBox='0 0 24 24'%3e%3cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3e%3c/svg%3e") no-repeat center center;
+            background-size: 100%;
+        }
+
+        /* Enhanced Hover Effects */
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+        }
+        
+        /* Glass Morphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .typing-text {
+                animation: none;
+                border-right: none;
+            }
+        }
+        
+        /* Fix for Arabic Text Clipping */
+        .overflow-visible {
+            overflow: visible !important;
+        }
+        
+        /* Enhanced Arabic Typography */
+        h1, h2, h3, h4, h5, h6 {
+            line-height: 1.4 !important;
+            padding: 0.1em 0 !important;
+        }
+        
+        /* Ensure Arabic text displays properly */
+        .arabic-text {
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "liga" 1, "kern" 1;
+        }
+        
+        /* Mobile Menu Animation */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile Menu Positioning */
+        #mobile-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Ensure header container is relative for mobile menu positioning */
+        #header-container {
+            position: relative;
+        }
+
+        /* Poll group toggle styles */
+        .poll-group-header {
+            transition: all 0.3s ease;
+        }
+
+        .poll-group-header:hover {
+            transform: translateY(-1px);
+        }
+
+        .poll-group-content {
+            transition: all 0.3s ease;
+        }
+
+        /* Responsive star rating */
+        @media (max-width: 640px) {
+            .star-rating label {
+                width: 25px;
+                height: 25px;
+            }
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Combined Header and Hero Section -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 overflow-hidden">
+        <!-- Static Gradient Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900"></div>
+        
+        <!-- Overlay for Text Clarity -->
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
+        
+        <!-- Header Navigation -->
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="header-container">
+            <div class="flex items-center justify-between h-32 md:h-36 lg:h-40">
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto drop-shadow-lg">
+                    {% else %}
+                    <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto drop-shadow-lg">
+                    {% endif %}
+                </div>
+                <div class="flex-1 flex justify-center">
+                    <span class="text-base md:text-3xl font-extrabold text-yellow-400 tracking-wide font-['Cairo','Noto Kufi Arabic',sans-serif] select-none">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            سجل بيانات المدرسة من الاعدادات
+                        {% endif %}
+                    </span>
+                </div>
+                <!-- Navigation Links -->
+                <div class="flex items-center space-x-1 space-x-reverse mr-4">
+                    <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية">
+                        <i class="fas fa-home text-xl"></i>
+                    </a>
+                    <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+
+        </div>
+        
+        <!-- Hero Content -->
+        <div class="relative z-10 container mx-auto px-6 flex flex-col justify-center items-center text-center pb-32">
+            <!-- Main Title with Typing Effect -->
+            <h1 class="text-xl md:text-2xl lg:text-3xl font-extrabold mb-8 text-white drop-shadow-2xl leading-relaxed animate-fade-in-up animation-delay-200 overflow-visible mt-16">
+                <span class="typing-text">ترشيح طالب ليكون من نجوم المدرسة</span>
+            </h1>
+            
+            <!-- Subtitle -->
+            <p class="text-lg md:text-xl lg:text-2xl mb-8 max-w-4xl text-white/90 drop-shadow-lg leading-relaxed animate-fade-in-up animation-delay-400">
+                يرجى ترشيح طالب من المتميزين لكل مرحلة
+            </p>
+        </div>
+    </section>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- بطاقة بيانات المعلم -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-user-tie text-blue-600 ml-2"></i>
+                    بيانات المعلم
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-sm text-blue-600 font-medium">اسم المعلم</p>
+                        <p class="text-lg font-bold text-blue-800">{{ session.name }}</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-sm text-green-600 font-medium">المادة</p>
+                        <p class="text-lg font-bold text-green-800">{{ teacher_subject or 'غير محدد' }}</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <p class="text-sm text-yellow-600 font-medium">تاريخ الترشيح</p>
+                        <p class="text-lg font-bold text-yellow-800" id="current-date"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم الترشيحات -->
+            {% if active_polls_grouped %}
+                {% for title, polls in active_polls_grouped.items() %}
+                <div class="mb-8 bg-white rounded-xl shadow-lg overflow-hidden">
+                    <!-- عنوان المجموعة -->
+                    <div class="poll-group-header bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 cursor-pointer hover:from-purple-700 hover:to-blue-700 transition-all duration-300" onclick="togglePollGroup('poll-{{ loop.index }}')">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg md:text-2xl font-bold flex items-center">
+                                <i id="arrow-poll-{{ loop.index }}" class="fas fa-chevron-left text-white/70 ml-2 transition-transform duration-300"></i>
+                                <i class="fas fa-star text-yellow-400 ml-2"></i>
+                                {{ title }}
+                            </h3>
+                            <div class="flex items-center gap-4">
+                                <span class="bg-white/20 backdrop-blur-sm px-3 py-1 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-bold">
+                                    {{ polls|length }} دورة
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- دورات المجموعة -->
+                    <div id="content-poll-{{ loop.index }}" class="hidden p-6">
+                        {% for poll in polls %}
+                        {% set status = poll.get_status() %}
+                        {% if status == 'نشطة' %}
+                        <div class="mb-8 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6 border-2 border-green-200">
+                            <!-- معلومات الدورة -->
+                            <div class="mb-6 bg-white rounded-lg p-4 shadow-sm">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="text-center md:text-right">
+                                        <p class="text-sm text-gray-600">الصف الدراسي</p>
+                                        <p class="text-lg font-bold text-gray-800">{{ poll.grade }}</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-sm text-gray-600">تاريخ البداية</p>
+                                        <p class="text-lg font-bold text-blue-600">{{ poll.start_date.strftime('%d/%m/%Y') }}</p>
+                                    </div>
+                                    <div class="text-center md:text-left">
+                                        <p class="text-sm text-gray-600">تاريخ النهاية</p>
+                                        <p class="text-lg font-bold text-red-600">{{ poll.end_date.strftime('%d/%m/%Y') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- نموذج الترشيح -->
+                            <form method="POST" action="#" class="nomination-form" data-poll-id="{{ poll.id }}">
+                                <input type="hidden" name="poll_id" value="{{ poll.id }}">
+                                <input type="hidden" name="poll_title" value="{{ poll.title }}">
+                                <input type="hidden" name="grade" value="{{ poll.grade }}">
+                                
+                                {% if poll.grade == 'أفضل فصل' %}
+                                <!-- اختيار الفصل والشعبة لأفضل فصل -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base">الصف</label>
+                                        <select name="class_grade" required class="class-grade-select w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors">
+                                            <option value="">اختر الصف</option>
+                                            {% for grade in unique_grades %}
+                                            <option value="{{ grade }}">{{ grade }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base">الشعبة</label>
+                                        <select name="class_section" required class="class-section-select w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors" disabled>
+                                            <option value="">اختر الشعبة</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <!-- اختيار الطالب للصفوف العادية -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base">الشعبة</label>
+                                        <select name="section" required class="section-select w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors" data-grade="{{ poll.grade }}">
+                                            <option value="">اختر الشعبة</option>
+                                            {% for section in sections %}
+                                                {% if section.grade == poll.grade %}
+                                                <option value="{{ section.section }}">{{ section.section }}</option>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base">اسم الطالب</label>
+                                        <select name="student_id" required class="student-select w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors" disabled>
+                                            <option value="">اختر الطالب</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <!-- معايير التقييم -->
+                                <div class="criteria-section hidden">
+                                    <h4 class="text-xl font-bold text-gray-800 mb-6">
+                                        <i class="fas fa-star text-yellow-500 ml-2"></i>
+                                        معايير التقييم
+                                    </h4>
+                                    
+                                    {% if poll.grade == 'أفضل فصل' %}
+                                    <!-- معايير التقييم لأفضل فصل -->
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                                        <!-- الانضباط والالتزام -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">الانضباط والالتزام</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="discipline-5-{{ poll.id }}" name="discipline_commitment" value="5">
+                                                <label for="discipline-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="discipline-4-{{ poll.id }}" name="discipline_commitment" value="4">
+                                                <label for="discipline-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="discipline-3-{{ poll.id }}" name="discipline_commitment" value="3">
+                                                <label for="discipline-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="discipline-2-{{ poll.id }}" name="discipline_commitment" value="2">
+                                                <label for="discipline-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="discipline-1-{{ poll.id }}" name="discipline_commitment" value="1">
+                                                <label for="discipline-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- النظافة والاهتمام بالفصل -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">النظافة والاهتمام بالفصل</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="cleanliness-5-{{ poll.id }}" name="cleanliness_care" value="5">
+                                                <label for="cleanliness-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="cleanliness-4-{{ poll.id }}" name="cleanliness_care" value="4">
+                                                <label for="cleanliness-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="cleanliness-3-{{ poll.id }}" name="cleanliness_care" value="3">
+                                                <label for="cleanliness-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="cleanliness-2-{{ poll.id }}" name="cleanliness_care" value="2">
+                                                <label for="cleanliness-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="cleanliness-1-{{ poll.id }}" name="cleanliness_care" value="1">
+                                                <label for="cleanliness-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- المشاركة في الأنشطة -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">المشاركة في الأنشطة</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="activities-5-{{ poll.id }}" name="activity_participation" value="5">
+                                                <label for="activities-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-4-{{ poll.id }}" name="activity_participation" value="4">
+                                                <label for="activities-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-3-{{ poll.id }}" name="activity_participation" value="3">
+                                                <label for="activities-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-2-{{ poll.id }}" name="activity_participation" value="2">
+                                                <label for="activities-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-1-{{ poll.id }}" name="activity_participation" value="1">
+                                                <label for="activities-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- التعاون وروح الفريق -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">التعاون وروح الفريق</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="cooperation-5-{{ poll.id }}" name="cooperation_teamwork" value="5">
+                                                <label for="cooperation-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-4-{{ poll.id }}" name="cooperation_teamwork" value="4">
+                                                <label for="cooperation-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-3-{{ poll.id }}" name="cooperation_teamwork" value="3">
+                                                <label for="cooperation-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-2-{{ poll.id }}" name="cooperation_teamwork" value="2">
+                                                <label for="cooperation-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-1-{{ poll.id }}" name="cooperation_teamwork" value="1">
+                                                <label for="cooperation-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- التحصيل الدراسي والإنجاز الأكاديمي -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm lg:col-span-2">
+                                            <label class="block text-gray-700 font-bold mb-3">التحصيل الدراسي والإنجاز الأكاديمي</label>
+                                            <div class="star-rating justify-center">
+                                                <input type="radio" id="academic-5-{{ poll.id }}" name="academic_achievement" value="5">
+                                                <label for="academic-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-4-{{ poll.id }}" name="academic_achievement" value="4">
+                                                <label for="academic-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-3-{{ poll.id }}" name="academic_achievement" value="3">
+                                                <label for="academic-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-2-{{ poll.id }}" name="academic_achievement" value="2">
+                                                <label for="academic-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-1-{{ poll.id }}" name="academic_achievement" value="1">
+                                                <label for="academic-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <!-- معايير التقييم للصفوف العادية -->
+                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                                        <!-- التميز الأكاديمي -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">التميز الأكاديمي</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="academic-5-{{ poll.id }}" name="academic_excellence" value="5">
+                                                <label for="academic-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-4-{{ poll.id }}" name="academic_excellence" value="4">
+                                                <label for="academic-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-3-{{ poll.id }}" name="academic_excellence" value="3">
+                                                <label for="academic-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-2-{{ poll.id }}" name="academic_excellence" value="2">
+                                                <label for="academic-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="academic-1-{{ poll.id }}" name="academic_excellence" value="1">
+                                                <label for="academic-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- السلوك والانضباط -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">السلوك والانضباط</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="behavior-5-{{ poll.id }}" name="behavior_discipline" value="5">
+                                                <label for="behavior-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="behavior-4-{{ poll.id }}" name="behavior_discipline" value="4">
+                                                <label for="behavior-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="behavior-3-{{ poll.id }}" name="behavior_discipline" value="3">
+                                                <label for="behavior-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="behavior-2-{{ poll.id }}" name="behavior_discipline" value="2">
+                                                <label for="behavior-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="behavior-1-{{ poll.id }}" name="behavior_discipline" value="1">
+                                                <label for="behavior-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- المشاركة في الأنشطة -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">المشاركة في الأنشطة</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="activities-5-{{ poll.id }}" name="activity_participation" value="5">
+                                                <label for="activities-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-4-{{ poll.id }}" name="activity_participation" value="4">
+                                                <label for="activities-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-3-{{ poll.id }}" name="activity_participation" value="3">
+                                                <label for="activities-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-2-{{ poll.id }}" name="activity_participation" value="2">
+                                                <label for="activities-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="activities-1-{{ poll.id }}" name="activity_participation" value="1">
+                                                <label for="activities-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- التعاون مع الزملاء -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <label class="block text-gray-700 font-bold mb-3">التعاون مع الزملاء</label>
+                                            <div class="star-rating">
+                                                <input type="radio" id="cooperation-5-{{ poll.id }}" name="peer_cooperation" value="5">
+                                                <label for="cooperation-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-4-{{ poll.id }}" name="peer_cooperation" value="4">
+                                                <label for="cooperation-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-3-{{ poll.id }}" name="peer_cooperation" value="3">
+                                                <label for="cooperation-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-2-{{ poll.id }}" name="peer_cooperation" value="2">
+                                                <label for="cooperation-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="cooperation-1-{{ poll.id }}" name="peer_cooperation" value="1">
+                                                <label for="cooperation-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+
+                                        <!-- الحضور -->
+                                        <div class="bg-white p-4 rounded-lg shadow-sm lg:col-span-2">
+                                            <label class="block text-gray-700 font-bold mb-3">الحضور</label>
+                                            <div class="star-rating justify-center">
+                                                <input type="radio" id="attendance-5-{{ poll.id }}" name="attendance" value="5">
+                                                <label for="attendance-5-{{ poll.id }}"></label>
+                                                <input type="radio" id="attendance-4-{{ poll.id }}" name="attendance" value="4">
+                                                <label for="attendance-4-{{ poll.id }}"></label>
+                                                <input type="radio" id="attendance-3-{{ poll.id }}" name="attendance" value="3">
+                                                <label for="attendance-3-{{ poll.id }}"></label>
+                                                <input type="radio" id="attendance-2-{{ poll.id }}" name="attendance" value="2">
+                                                <label for="attendance-2-{{ poll.id }}"></label>
+                                                <input type="radio" id="attendance-1-{{ poll.id }}" name="attendance" value="1">
+                                                <label for="attendance-1-{{ poll.id }}"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- قسم الملاحظات -->
+                                    <div class="mb-6">
+                                        <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base">ملاحظات المعلم (اختياري)</label>
+                                        <textarea name="teacher_notes" rows="4" placeholder="أضف ملاحظاتك هنا (اختياري)" class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-blue-500 transition-colors resize-none"></textarea>
+                                    </div>
+
+                                    <!-- زر الإرسال -->
+                                    <div class="text-center">
+                                        <button type="submit" class="cta-button bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-3 md:px-8 md:py-4 rounded-lg font-bold text-sm md:text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                            <i class="fas fa-paper-plane ml-2"></i>
+                                            إرسال الترشيح
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-16">
+                    <i class="fas fa-poll text-6xl text-gray-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-gray-600 mb-4">لا توجد دورات تصويت نشطة</h3>
+                    <p class="text-gray-500 mb-6">لا توجد دورات تصويت مفتوحة حالياً للترشيح</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+
+
+        // Toggle poll group visibility
+        function togglePollGroup(groupId) {
+            const content = document.getElementById('content-' + groupId);
+            const arrow = document.getElementById('arrow-' + groupId);
+            
+            if (content.classList.contains('hidden')) {
+                // Show content
+                content.classList.remove('hidden');
+                content.style.maxHeight = 'none';
+                arrow.style.transform = 'rotate(90deg)';
+                
+                // Add smooth animation
+                content.style.opacity = '0';
+                content.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    content.style.transition = 'all 0.3s ease';
+                    content.style.opacity = '1';
+                    content.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                // Hide content with animation
+                content.style.transition = 'all 0.3s ease';
+                content.style.opacity = '0';
+                content.style.transform = 'translateY(-10px)';
+                arrow.style.transform = 'rotate(0deg)';
+                
+                setTimeout(() => {
+                    content.classList.add('hidden');
+                    content.style.transition = '';
+                }, 300);
+            }
+        }
+
+        // Handle section change to load students
+        function loadStudents(sectionSelect) {
+            const grade = sectionSelect.dataset.grade;
+            const section = sectionSelect.value;
+            const studentSelect = sectionSelect.closest('form').querySelector('.student-select');
+            
+            return new Promise((resolve, reject) => {
+                if (section) {
+                    // Enable student select
+                    studentSelect.disabled = false;
+                    studentSelect.innerHTML = '<option value="">جاري التحميل...</option>';
+                    
+                    // Fetch students via AJAX
+                    fetch('/user/star-nomination/get-students', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            grade: grade,
+                            section: section
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+                        data.students.forEach(student => {
+                            const option = document.createElement('option');
+                            option.value = student.id;
+                            option.textContent = student.name;
+                            option.dataset.civilId = student.civil_id;
+                            studentSelect.appendChild(option);
+                        });
+                        resolve();
+                    })
+                    .catch(error => {
+                        console.error('Error loading students:', error);
+                        studentSelect.innerHTML = '<option value="">خطأ في تحميل البيانات</option>';
+                        reject(error);
+                    });
+                } else {
+                    studentSelect.disabled = true;
+                    studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+                    resolve();
+                }
+            });
+        }
+
+        // Handle class grade change to load sections for أفضل فصل
+        function loadClassSections(classGradeSelect) {
+            const classGrade = classGradeSelect.value;
+            const classSectionSelect = classGradeSelect.closest('form').querySelector('.class-section-select');
+            
+            return new Promise((resolve, reject) => {
+                if (classGrade) {
+                    // Enable class section select
+                    classSectionSelect.disabled = false;
+                    classSectionSelect.innerHTML = '<option value="">جاري التحميل...</option>';
+                    
+                    // Fetch sections for the selected class grade via AJAX
+                    fetch('/user/star-nomination/get-class-sections', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            grade: classGrade
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        classSectionSelect.innerHTML = '<option value="">اختر الشعبة</option>';
+                        data.sections.forEach(section => {
+                            const option = document.createElement('option');
+                            option.value = section.section;
+                            option.textContent = section.section;
+                            classSectionSelect.appendChild(option);
+                        });
+                        resolve();
+                    })
+                    .catch(error => {
+                        console.error('Error loading class sections:', error);
+                        classSectionSelect.innerHTML = '<option value="">خطأ في تحميل البيانات</option>';
+                        reject(error);
+                    });
+                } else {
+                    classSectionSelect.disabled = true;
+                    classSectionSelect.innerHTML = '<option value="">اختر الشعبة</option>';
+                    resolve();
+                }
+            });
+        }
+
+        // Handle student selection to show criteria
+        function showCriteria(studentSelect) {
+            const criteriaSection = studentSelect.closest('form').querySelector('.criteria-section');
+            
+            if (studentSelect.value) {
+                criteriaSection.classList.remove('hidden');
+                criteriaSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                criteriaSection.classList.add('hidden');
+            }
+        }
+
+        // Handle class section selection to show criteria for أفضل فصل
+        function showClassCriteria(classSectionSelect) {
+            const criteriaSection = classSectionSelect.closest('form').querySelector('.criteria-section');
+            
+            if (classSectionSelect.value) {
+                criteriaSection.classList.remove('hidden');
+                criteriaSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                criteriaSection.classList.add('hidden');
+            }
+        }
+
+        // Load existing nomination for poll
+        function loadExistingNomination(pollId, grade, form) {
+            fetch('/user/star-nomination/get-existing', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    poll_id: pollId,
+                    grade: grade
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    const nomination = data.nomination;
+                    
+                    if (grade === 'أفضل فصل') {
+                        // تعبئة بيانات الترشيح الموجود لأفضل فصل
+                        const classGradeSelect = form.querySelector('select[name="class_grade"]');
+                        const classSectionSelect = form.querySelector('select[name="class_section"]');
+                        
+                        // تعيين الصف
+                        classGradeSelect.value = nomination.class_grade;
+                        
+                        // تحميل الشعب وتعيين الشعبة المختارة
+                        loadClassSections(classGradeSelect).then(() => {
+                            classSectionSelect.value = nomination.class_section;
+                            showClassCriteria(classSectionSelect);
+                            
+                            // تعيين التقييمات لأفضل فصل
+                            if (nomination.discipline_commitment) {
+                                form.querySelector(`input[name="discipline_commitment"][value="${nomination.discipline_commitment}"]`).checked = true;
+                            }
+                            if (nomination.cleanliness_care) {
+                                form.querySelector(`input[name="cleanliness_care"][value="${nomination.cleanliness_care}"]`).checked = true;
+                            }
+                            if (nomination.activity_participation) {
+                                form.querySelector(`input[name="activity_participation"][value="${nomination.activity_participation}"]`).checked = true;
+                            }
+                            if (nomination.cooperation_teamwork) {
+                                form.querySelector(`input[name="cooperation_teamwork"][value="${nomination.cooperation_teamwork}"]`).checked = true;
+                            }
+                            if (nomination.academic_achievement) {
+                                form.querySelector(`input[name="academic_achievement"][value="${nomination.academic_achievement}"]`).checked = true;
+                            }
+                            
+                            // تعيين الملاحظات
+                            form.querySelector('textarea[name="teacher_notes"]').value = nomination.teacher_notes;
+                            
+                            // تغيير نص الزر إلى "تحديث الترشيح"
+                            const submitButton = form.querySelector('button[type="submit"]');
+                            submitButton.innerHTML = '<i class="fas fa-edit ml-2"></i>تحديث الترشيح';
+                            submitButton.classList.remove('from-green-600', 'to-blue-600');
+                            submitButton.classList.add('from-orange-600', 'to-red-600');
+                        });
+                    } else {
+                        // تعبئة بيانات الترشيح الموجود للصفوف العادية
+                        const sectionSelect = form.querySelector('select[name="section"]');
+                        const studentSelect = form.querySelector('select[name="student_id"]');
+                        
+                        // تعيين الشعبة
+                        sectionSelect.value = nomination.section;
+                        
+                        // تحميل الطلاب وتعيين الطالب المختار
+                        loadStudents(sectionSelect).then(() => {
+                            studentSelect.value = nomination.student_id;
+                            showCriteria(studentSelect);
+                            
+                            // تعيين التقييمات
+                            form.querySelector(`input[name="academic_excellence"][value="${nomination.academic_excellence}"]`).checked = true;
+                            form.querySelector(`input[name="behavior_discipline"][value="${nomination.behavior_discipline}"]`).checked = true;
+                            form.querySelector(`input[name="activity_participation"][value="${nomination.activity_participation}"]`).checked = true;
+                            form.querySelector(`input[name="peer_cooperation"][value="${nomination.peer_cooperation}"]`).checked = true;
+                            form.querySelector(`input[name="attendance"][value="${nomination.attendance}"]`).checked = true;
+                            
+                            // تعيين الملاحظات
+                            form.querySelector('textarea[name="teacher_notes"]').value = nomination.teacher_notes;
+                            
+                            // تغيير نص الزر إلى "تحديث الترشيح"
+                            const submitButton = form.querySelector('button[type="submit"]');
+                            submitButton.innerHTML = '<i class="fas fa-edit ml-2"></i>تحديث الترشيح';
+                            submitButton.classList.remove('from-green-600', 'to-blue-600');
+                            submitButton.classList.add('from-orange-600', 'to-red-600');
+                        });
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error loading existing nomination:', error);
+            });
+        }
+
+        // Submit nomination via AJAX
+        function submitNomination(form, event) {
+            event.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = {};
+            
+            // تحويل FormData إلى Object
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            // إظهار رسالة تحميل
+            const submitButton = form.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i>جاري الإرسال...';
+            submitButton.disabled = true;
+            
+            fetch('/user/star-nomination/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    // إظهار رسالة نجاح
+                    showMessage(result.message, 'success');
+                    
+                    // تحديث نص الزر إذا كان تحديثاً
+                    if (result.is_update) {
+                        submitButton.innerHTML = '<i class="fas fa-edit ml-2"></i>تحديث الترشيح';
+                        submitButton.classList.remove('from-green-600', 'to-blue-600');
+                        submitButton.classList.add('from-orange-600', 'to-red-600');
+                    }
+                } else {
+                    // إظهار رسالة خطأ
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error submitting nomination:', error);
+                showMessage('حدث خطأ أثناء إرسال الترشيح. حاول مرة أخرى', 'error');
+            })
+            .finally(() => {
+                // إعادة تفعيل الزر
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            });
+        }
+
+        // Show message notification
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 ${
+                type === 'success' ? 'bg-green-100 border border-green-400 text-green-800' : 
+                'bg-red-100 border border-red-400 text-red-800'
+            }`;
+            messageDiv.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} ml-2"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="mr-4 text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // إزالة الرسالة تلقائياً بعد 5 ثوان
+            setTimeout(() => {
+                if (messageDiv.parentElement) {
+                    messageDiv.remove();
+                }
+            }, 5000);
+        }
+
+
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set current date
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('ar-EG');
+
+            // Add event listeners for section selects
+            document.querySelectorAll('.section-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    loadStudents(this);
+                });
+            });
+
+            // Add event listeners for student selects
+            document.querySelectorAll('.student-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    showCriteria(this);
+                });
+            });
+
+            // Add event listeners for class grade selects (أفضل فصل)
+            document.querySelectorAll('.class-grade-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    loadClassSections(this);
+                });
+            });
+
+            // Add event listeners for class section selects (أفضل فصل)
+            document.querySelectorAll('.class-section-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    showClassCriteria(this);
+                });
+            });
+
+            // Add event listeners for forms (AJAX submission)
+            document.querySelectorAll('.nomination-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const grade = form.querySelector('input[name="grade"]').value;
+                    
+                    if (grade === 'أفضل فصل') {
+                        // Validate criteria selection for أفضل فصل
+                        const requiredCriteria = ['discipline_commitment', 'cleanliness_care', 'activity_participation', 'cooperation_teamwork', 'academic_achievement'];
+                        
+                        let allCriteriaSelected = true;
+                        requiredCriteria.forEach(criteria => {
+                            const selected = form.querySelector(`input[name="${criteria}"]:checked`);
+                            if (!selected) {
+                                allCriteriaSelected = false;
+                            }
+                        });
+
+                        if (!allCriteriaSelected) {
+                            showMessage('يرجى تقييم جميع المعايير قبل الإرسال', 'error');
+                            return false;
+                        }
+                    } else {
+                        // Validate criteria selection for regular polls
+                        const requiredCriteria = ['academic_excellence', 'behavior_discipline', 'activity_participation', 'peer_cooperation', 'attendance'];
+                        
+                        let allCriteriaSelected = true;
+                        requiredCriteria.forEach(criteria => {
+                            const selected = form.querySelector(`input[name="${criteria}"]:checked`);
+                            if (!selected) {
+                                allCriteriaSelected = false;
+                            }
+                        });
+
+                        if (!allCriteriaSelected) {
+                            showMessage('يرجى تقييم جميع المعايير قبل الإرسال', 'error');
+                            return false;
+                        }
+                    }
+                    
+                    // Submit via AJAX
+                    submitNomination(form, e);
+                });
+                
+                // Load existing nominations when form becomes visible
+                const pollId = form.querySelector('input[name="poll_id"]').value;
+                const grade = form.querySelector('input[name="grade"]').value;
+                
+                // Load existing nomination on page load
+                loadExistingNomination(pollId, grade, form);
+            });
+
+            // Typing Effect Enhancement
+            const typingText = document.querySelector('.typing-text');
+            if (typingText && window.innerWidth > 768) {
+                const text = typingText.textContent;
+                typingText.textContent = '';
+                let i = 0;
+                
+                function typeWriter() {
+                    if (i < text.length) {
+                        typingText.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 100);
+                    }
+                }
+                
+                // Start typing after a delay
+                setTimeout(typeWriter, 500);
+            }
+        });
+    </script>
+</body>
+</html>

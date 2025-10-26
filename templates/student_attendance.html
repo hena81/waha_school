@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل الغياب - {{ student.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .fade-in-up-delay-1 { animation-delay: 0.1s; }
+        .fade-in-up-delay-2 { animation-delay: 0.2s; }
+        .fade-in-up-delay-3 { animation-delay: 0.3s; }
+        .fade-in-up-delay-4 { animation-delay: 0.4s; }
+        
+        /* Card Hover Effects */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Status Badges */
+        .status-absent {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .status-late {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        /* Statistics Cards */
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border: 1px solid #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Table Styles */
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        
+        
+        
+        /* Empty State */
+        .empty-state {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 2px dashed #0ea5e9;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .table-responsive {
+                overflow-x: auto;
+            }
+            
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+        }
+        
+        /* Arabic Typography */
+        .arabic-text {
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "liga" 1, "kern" 1;
+        }
+        
+        /* Header Gradient */
+        .header-gradient {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a, #1e293b);
+        }
+        
+        /* Clickable Date Row */
+        .date-row {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .date-row:hover {
+            background-color: #f1f5f9 !important;
+            transform: translateX(-2px);
+        }
+        
+        /* Collapsible Details */
+        .details-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .details-content.expanded {
+            max-height: 1000px;
+        }
+        
+        /* Detail Card */
+        .detail-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border: 1px solid #cbd5e1;
+        }
+        
+        /* Status Badge in Details */
+        .detail-status-absent {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        
+        .detail-status-late {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1px solid #fed7aa;
+            color: #d97706;
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen arabic-text">
+    <!-- Header -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    {% if school_settings and school_settings.logo_url %}
+                        <img src="{{ school_settings.logo_url }}" alt="شعار" class="h-14 w-auto">
+                    {% elif school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار" class="h-14 w-auto">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار" class="h-14 w-auto">
+                    {% endif %}
+                    <span class="text-xl md:text-2xl font-extrabold text-yellow-400">{{ school_settings.school_name if school_settings and school_settings.school_name else 'المدرسة' }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="/student_home" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية"><i class="fas fa-home text-xl"></i></a>
+                    <a href="/student_logout" class="px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="خروج"><i class="fas fa-sign-out-alt text-xl"></i></a>
+                </div>
+            </div>
+            <div class="mt-6">
+                <h1 class="text-2xl md:text-3xl font-bold">سجل الغياب</h1>
+            </div>
+        </div>
+    </section>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Student Info Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 fade-in-up">
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <div class="bg-blue-100 p-4 rounded-full">
+                    <i class="fas fa-user-graduate text-blue-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">{{ student.name }}</h2>
+                    <div class="flex items-center space-x-4 space-x-reverse mt-2 text-gray-600">
+                        <span class="flex items-center space-x-2 space-x-reverse">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الصف: {{ student.grade }}</span>
+                        </span>
+                        <span class="flex items-center space-x-2 space-x-reverse">
+                            <i class="fas fa-users"></i>
+                            <span>الشعبة: {{ student.section }}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="stat-card rounded-xl p-6 text-center fade-in-up fade-in-up-delay-1">
+                <div class="text-3xl font-bold text-red-600 mb-2">{{ stats.total_absences }}</div>
+                <div class="text-gray-600 font-semibold">أيام الغياب</div>
+                <div class="text-sm text-gray-500 mt-1">حسب التاريخ</div>
+            </div>
+            <div class="stat-card rounded-xl p-6 text-center fade-in-up fade-in-up-delay-2">
+                <div class="text-3xl font-bold text-orange-600 mb-2">{{ stats.total_late }}</div>
+                <div class="text-gray-600 font-semibold">أيام التأخير</div>
+                <div class="text-sm text-gray-500 mt-1">حسب التاريخ</div>
+            </div>
+            <div class="stat-card rounded-xl p-6 text-center fade-in-up fade-in-up-delay-3">
+                <div class="text-3xl font-bold text-blue-600 mb-2">{{ stats.total_records }}</div>
+                <div class="text-gray-600 font-semibold">إجمالي السجلات</div>
+                <div class="text-sm text-gray-500 mt-1">كل الحصص</div>
+            </div>
+        </div>
+
+
+        <!-- Attendance Table -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden fade-in-up fade-in-up-delay-4">
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
+                <h3 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-calendar-times ml-3"></i>
+                    سجل الغياب والتأخير
+                </h3>
+                <p class="text-blue-100 mt-2">إجمالي الأيام: {{ daily_absences|length }}</p>
+            </div>
+            
+            <div class="p-6">
+                {% if daily_absences %}
+                    <div class="space-y-4">
+                        {% for day in daily_absences %}
+                        <div class="border border-gray-200 rounded-xl overflow-hidden">
+                            <!-- Date Row (Clickable) -->
+                            <div class="date-row bg-white hover:bg-gray-50 p-4 flex items-center justify-between" 
+                                 onclick="toggleDetails('day-{{ loop.index }}')">
+                                <div class="flex items-center space-x-4 space-x-reverse">
+                                    <div class="text-2xl font-bold text-gray-800">
+                                        {{ day.date.strftime('%d') }}
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-800">
+                                            {{ day.date.strftime('%Y/%m/%d') }}
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            {{ day.date.strftime('%A') }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4 space-x-reverse">
+                                    {% if day.has_absences %}
+                                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                        <i class="fas fa-times-circle ml-1"></i>
+                                        {{ day.total_absences }} غياب
+                                    </span>
+                                    {% endif %}
+                                    {% if day.has_late %}
+                                    <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                        <i class="fas fa-clock ml-1"></i>
+                                        {{ day.total_late }} تأخير
+                                    </span>
+                                    {% endif %}
+                                    <i class="fas fa-chevron-down text-gray-400 transition-transform duration-300" 
+                                       id="icon-day-{{ loop.index }}"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- Details Content (Collapsible) -->
+                            <div class="details-content" id="day-{{ loop.index }}">
+                                <div class="detail-card p-4">
+                                    {% if day.absences %}
+                                    <div class="mb-4">
+                                        <h4 class="font-bold text-red-700 mb-3 flex items-center">
+                                            <i class="fas fa-times-circle ml-2"></i>
+                                            تفاصيل الغياب ({{ day.total_absences }})
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            {% for absence in day.absences %}
+                                            <div class="detail-status-absent p-3 rounded-lg">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="font-semibold">{{ absence.period }}</span>
+                                                    <span class="text-sm">{{ absence.teacher_name }}</span>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if day.late %}
+                                    <div>
+                                        <h4 class="font-bold text-orange-700 mb-3 flex items-center">
+                                            <i class="fas fa-clock ml-2"></i>
+                                            تفاصيل التأخير ({{ day.total_late }})
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                            {% for late in day.late %}
+                                            <div class="detail-status-late p-3 rounded-lg">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="font-semibold">{{ late.period }}</span>
+                                                    <span class="text-sm">{{ late.teacher_name }}</span>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <div class="empty-state rounded-xl p-12 text-center">
+                        <div class="text-6xl mb-4">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-green-700">ممتاز!</h3>
+                        <p class="text-lg text-green-600 mb-4">لا توجد سجلات غياب</p>
+                        <p class="text-green-500">استمر في الحضور المثالي!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add fade-in animation to elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.fade-in-up');
+            elements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+        
+        // Toggle details function
+        function toggleDetails(dayId) {
+            const detailsContent = document.getElementById(dayId);
+            const icon = document.getElementById('icon-' + dayId);
+            
+            if (detailsContent.classList.contains('expanded')) {
+                detailsContent.classList.remove('expanded');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                detailsContent.classList.add('expanded');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+    </script>
+</body>
+</html>

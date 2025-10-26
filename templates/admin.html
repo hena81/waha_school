@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المشرف</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .admin-button {
+            transition: all 0.3s ease;
+        }
+        
+        .admin-button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .admin-title {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .admin-grid {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        /* Typing effect */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .typing-text {
+            border-right: 3px solid #fbbf24;
+            white-space: nowrap;
+        }
+
+        /* CTA Button */
+        .cta-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .typing-text {
+                font-size: 1.5rem;
+                line-height: 2rem;
+            }
+        }
+
+        /* توحيد ارتفاع كروت الأخبار (للاستخدام المستقبلي) */
+        .news-card {
+            height: 500px !important;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card .bg-white\/90 {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card .bg-white\/90 .relative.overflow-hidden.h-48 {
+            flex-shrink: 0;
+            height: 192px !important;
+        }
+
+        .news-card .bg-white\/90 .p-6 {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card .bg-white\/90 .p-6 h3 {
+            flex-shrink: 0;
+        }
+
+        .news-card .bg-white\/90 .p-6 p {
+            flex: 1;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .news-card .bg-white\/90 .p-6 .text-center {
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        /* تحسينات للتصميم المتجاوب */
+        @media (max-width: 768px) {
+            .news-card {
+                height: 450px !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .news-card {
+                height: 400px !important;
+            }
+        }
+
+        /* تحسينات للقائمة المنسدلة */
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        details[open] summary {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        
+        details[open] .mt-2 {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header & Hero Section -->
+    <section class="relative bg-gradient-to-br from-gray-900 via-blue-900 to-indigo-900 text-white overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 bg-black/20"></div>
+        
+        <!-- Header Navigation -->
+        <div class="relative z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-32 md:h-36 lg:h-40">
+                    <!-- Right: Logo -->
+                    <div class="flex items-center flex-shrink-0">
+                        {% if school_settings and school_settings.logo_url %}
+                            <img src="{{ school_settings.logo_url }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto">
+                        {% elif school_settings and school_settings.school_logo %}
+                            <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto">
+                        {% else %}
+                            <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto">
+                        {% endif %}
+                    </div>
+                    <!-- Center: School Name (always visible) -->
+                    <div class="flex-1 flex justify-center">
+                                        <span class="text-base md:text-3xl font-extrabold text-yellow-400 tracking-wide font-['Cairo','Noto Kufi Arabic',sans-serif] select-none">
+                    {% if school_settings and school_settings.school_name %}
+                        {{ school_settings.school_name }}
+                    {% else %}
+                        سجل بيانات المدرسة من الاعدادات
+                    {% endif %}
+                </span>
+                    </div>
+                    <!-- Left: Navigation -->
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <!-- Desktop Nav -->
+                        <nav class="hidden md:flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/change_password" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تغيير كلمة المرور">
+                                <i class="fas fa-key text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="خروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                        <!-- Mobile Nav -->
+                        <nav class="md:hidden flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="الرئيسية">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/change_password" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تغيير كلمة المرور">
+                                <i class="fas fa-key text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="خروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Hero Content -->
+        <div class="relative z-10 pb-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
+                <div class="text-center">
+                    <h1 class="text-3xl md:text-5xl font-bold mb-6 typing-text mt-16">
+                        {{ session.name if session.name else 'لوحة تحكم المشرف' }}
+                    </h1>
+                    <p class="text-xl md:text-2xl text-white/80 mb-8 max-w-3xl mx-auto mt-8">
+                        إدارة شاملة لجميع جوانب المدرسة
+                    </p>
+                    <div class="flex justify-center">
+                        <button class="cta-button bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300">
+                            ابدأ الإدارة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Content -->
+    <main class="container mx-auto px-6 py-12 flex flex-col items-center">
+        <!-- رسالة تنبيه إذا كانت هناك مشكلة في قاعدة البيانات -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-4 rounded-lg {% if category == 'warning' %}bg-yellow-100 border border-yellow-400 text-yellow-800{% elif category == 'success' %}bg-green-100 border border-green-400 text-green-800{% elif category == 'danger' %}bg-red-100 border border-red-400 text-red-800{% else %}bg-blue-100 border border-blue-400 text-blue-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% if session.name and session.subject %}
+            <div class="mb-8 flex flex-col items-center">
+                <span class="text-lg font-semibold text-blue-700">{{ session.name }}</span>
+                <span class="text-md text-gray-600 mt-1">{{ session.subject if session.subject != '-' else 'بدون مادة محددة' }}</span>
+            </div>
+        {% endif %}
+        <!-- بيانات -->
+        {% if session.role != 'عادي' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+        <div class="w-full mb-8">
+            <details class="group">
+                <summary class="cursor-pointer list-none bg-gray-100 hover:bg-gray-200 rounded-lg p-4 flex items-center justify-between transition-all duration-300">
+                    <div class="flex items-center">
+                        <i class="fas fa-database text-blue-600 ml-3"></i>
+                        <span class="text-gray-800 font-semibold text-lg">بيانات</span>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-500 transform transition-transform duration-300 group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-2 space-y-2 bg-white rounded-lg shadow-lg p-3">
+                    <a href="/admin/users" class="block w-full bg-gray-50 hover:bg-blue-50 rounded-lg p-3 flex items-center transition-all duration-300">
+                        <i class="fas fa-users text-blue-600 ml-3"></i>
+                        <span class="text-gray-800 font-medium">المعلمين</span>
+                    </a>
+                    <a href="/admin/students" class="block w-full bg-gray-50 hover:bg-cyan-50 rounded-lg p-3 flex items-center transition-all duration-300">
+                        <i class="fas fa-graduation-cap text-cyan-600 ml-3"></i>
+                        <span class="text-gray-800 font-medium">بيانات الطلاب</span>
+                    </a>
+                </div>
+            </details>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 justify-items-center admin-grid pb-20">
+            {% if session.role != 'عادي' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            {% if session.role != 'مشرف قسم' %}
+            <a href="/admin/news" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-orange-100 admin-button">
+                <svg class="w-10 h-10 text-orange-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2zM7 10h10M7 14h6"/></svg>
+                <span class="text-orange-700 font-bold text-lg">إضافة خبر</span>
+            </a>
+            {% else %}
+            <a href="/admin/news" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-orange-100 admin-button">
+                <svg class="w-10 h-10 text-orange-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2zM7 10h10M7 14h6"/></svg>
+                <span class="text-orange-700 font-bold text-lg">إضافة خبر</span>
+            </a>
+            {% endif %}
+            {% endif %}
+           
+            <!-- Seats Button -->
+            
+            <!-- Students Button -->
+            
+            <!-- زر المواد التعليمية -->
+            {% if session.role != 'عادي' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/subjects" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-lime-100 admin-button">
+                <svg class="w-10 h-10 text-lime-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0H3m9 0a9 9 0 100-18 9 9 0 000 18z"/></svg>
+                <span class="text-lime-700 font-bold text-lg text-center leading-tight">مواد<br>الصفوف</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر رفع المواد التعليمية -->
+            {% if session.role != 'عادي' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/upload_materials" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-purple-100 admin-button">
+                <svg class="w-10 h-10 text-purple-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                <span class="text-purple-700 font-bold text-lg text-center leading-tight">رفع مواد<br>تعليمية</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر إدارة الاستفسارات -->
+            {% if session.role != 'عادي' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/inquiries" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-red-100 admin-button relative" onclick="checkDatabaseBeforeNavigate(event)">
+                <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-red-700 font-bold text-lg text-center leading-tight">رد الاستفسارات<br>والشكاوى</span>
+                
+                {% if pending_inquiries_count > 0 %}
+                <!-- تنبيه الاستفسارات المعلقة -->
+                <div class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center animate-pulse">
+                    {{ pending_inquiries_count if pending_inquiries_count < 100 else '99+' }}
+                </div>
+                {% endif %}
+            </a>
+            {% endif %}
+            {% if session.role != 'عادي' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/seats" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-purple-100 admin-button">
+                <svg class="w-10 h-10 text-purple-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a4 4 0 014-4h2a4 4 0 014 4v2M9 17H7a4 4 0 01-4-4V7a4 4 0 014-4h10a4 4 0 014 4v6a4 4 0 01-4 4h-2M9 17v2a4 4 0 004 4h2a4 4 0 004-4v-2"/></svg>
+                <span class="text-purple-700 font-bold text-lg">أرقام الجلوس</span>
+            </a>
+            {% endif %}
+            <!-- News Button -->
+            
+            <!-- Observers Button (hidden for role: مشرف محتوى) -->
+            {% if session.role != 'عادي' and session.role != 'مشرف محتوى' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/observers" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-yellow-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-yellow-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c0 5-4.03 9-9 9s-9-4-9-9 4.03-9 9-9 9 4 9 9z"/></svg>
+                <span class="text-yellow-700 font-bold text-lg text-center leading-tight">إضافة<br>الملاحظين</span>
+            </a>
+            {% endif %}
+            
+           
+            
+            <!-- زر معرض الأنشطة المدرسية -->
+            
+            {% if session.role != 'عادي' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/activities" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-teal-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-teal-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="text-teal-700 font-bold text-lg text-center leading-tight">معرض الأنشطة<br>المدرسية</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر التقويم المدرسي -->
+            {% if session.role != 'عادي' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/calendar" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-pink-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-pink-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="text-pink-700 font-bold text-lg text-center leading-tight">التقويم<br>المدرسي</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر تسجيل الغياب -->
+            {% if session.role != 'أخصائي' %}
+            <a href="/admin/attendance" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-emerald-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-emerald-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-emerald-700 font-bold text-lg text-center leading-tight">تسجيل<br>الغياب</span>
+            </a>
+            {% endif %}
+            <!-- زر غياب المدرسة (مرئي لجميع الصلاحيات ما عدا الأخصائي) -->
+            {% if session.role != 'أخصائي' %}
+            <a href="/school-absence" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-rose-100 admin-button" title="غياب المدرسة">
+                <i class="fas fa-user-times text-rose-600 mb-2 text-3xl" aria-hidden="true"></i>
+                <span class="text-rose-700 font-bold text-lg text-center leading-tight">غياب<br>المدرسة</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر عدد أيام الغياب (للمشرف ومشرف الجناح فقط) -->
+            {% if session.role == 'مشرف' or session.role == 'مشرف جناح' %}
+            <a href="/admin/absence-days" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-orange-100 admin-button" title="عدد أيام الغياب">
+                <i class="fas fa-calendar-times text-orange-600 mb-2 text-3xl" aria-hidden="true"></i>
+                <span class="text-orange-700 font-bold text-lg text-center leading-tight">عدد أيام<br>الغياب</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر تسجيل التعهد (للمشرف ومشرف الجناح فقط) -->
+            {% if (session.role == 'مشرف' or session.role == 'مشرف جناح') and session.role != 'أخصائي' %}
+            <a href="/admin/pledges" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-orange-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-orange-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-orange-700 font-bold text-lg text-center leading-tight">تسجيل<br>تعهد</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر تسجيل الفصل (للمشرف ومشرف الجناح فقط) -->
+            {% if (session.role == 'مشرف' or session.role == 'مشرف جناح') and session.role != 'أخصائي' %}
+            <a href="/admin/classes" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-indigo-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-indigo-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <span class="text-indigo-700 font-bold text-lg text-center leading-tight">تسجيل<br>فصل</span>
+            </a>
+            {% endif %}
+           
+             <!-- زر تسجيل استدعاء ولي الأمر (للمشرف ومشرف الجناح فقط) -->
+             {% if session.role == 'مشرف' or session.role == 'مشرف جناح' or session.role == 'أخصائي' %}
+             <a href="/admin/summons" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-cyan-100 transition-all duration-300">
+                 <svg class="w-10 h-10 text-cyan-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/></svg>
+                 <span class="text-cyan-700 font-bold text-lg text-center leading-tight">تسجيل<br>استدعاء</span>
+             </a>
+             {% endif %}
+             <!-- زر السلوك الإيجابي (مرئي لجميع الصلاحيات ما عدا الأخصائي) -->
+            {% if session.role != 'أخصائي' %}
+            <a href="/admin/positive-behavior" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-green-100 transition-all duration-300">
+                <i class="fas fa-smile-beam text-green-600 mb-2 text-3xl" aria-hidden="true"></i>
+                <span class="text-green-700 font-bold text-lg text-center leading-tight">سلوك<br>إيجابي</span>
+            </a>
+            {% endif %}
+            <!-- زر السلوك السلبي (مرئي لجميع الصلاحيات ما عدا الأخصائي) -->
+            {% if session.role != 'أخصائي' %}
+            <a href="/admin/negative-behavior" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-rose-100 transition-all duration-300">
+                <i class="fas fa-frown text-rose-600 mb-2 text-3xl" aria-hidden="true"></i>
+                <span class="text-rose-700 font-bold text-lg text-center leading-tight">سلوك<br>سلبي</span>
+            </a>
+            {% endif %}
+            {% if session.role == 'مشرف' or session.role == 'مشرف جناح' or session.role == 'أخصائي' %}
+            <a href="/admin/checkout" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-red-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1"/></svg>
+                <span class="text-red-700 font-bold text-lg text-center leading-tight">خروج<br>طالب</span>
+            </a>
+            {% endif %}
+            {% if (session.role == 'مشرف' or session.role == 'مشرف جناح') and session.role != 'أخصائي' %}
+            <a href="/admin/class_suspension_report" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-amber-100 transition-all duration-300">
+                <i class="fas fa-print text-amber-600 mb-2 text-3xl" aria-hidden="true"></i>
+                <span class="text-amber-700 font-bold text-lg text-center leading-tight">طباعة<br>الفصل والاستدعاء</span>
+            </a>
+            {% endif %}
+            <!-- زر ملف الطالب (مرئي لجميع الصلاحيات بما فيهم الأخصائي) -->
+            <a href="/admin/student-file" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-indigo-100 transition-all duration-300">
+                <i class="fas fa-folder-open text-indigo-600 mb-2 text-3xl" aria-hidden="true"></i>
+                <span class="text-indigo-700 font-bold text-lg text-center leading-tight">ملف<br>الطالب</span>
+            </a>
+             <!-- زر الحالات الخاصة (للمشرف والأخصائي فقط) -->
+             {% if session.role == 'مشرف' or session.role == 'أخصائي' %}
+             <a href="/admin/special_cases" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-amber-100 transition-all duration-300">
+                 <i class="fas fa-exclamation-triangle text-amber-600 mb-2 text-3xl" aria-hidden="true"></i>
+                 <span class="text-amber-700 font-bold text-lg text-center leading-tight">حالات<br>خاصة</span>
+             </a>
+             {% endif %}
+             
+             <!-- زر استبيان نجوم المدرسة -->
+            {% if session.role != 'عادي' and session.role != 'مشرف محتوى' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/star-survey" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-violet-100 admin-button">
+                <svg class="w-10 h-10 text-violet-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                <span class="text-violet-700 font-bold text-lg text-center leading-tight">استبيان نجوم<br>المدرسة</span>
+            </a>
+            {% endif %}
+            {% if session.role != 'عادي' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/star_students" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-amber-100 admin-button">
+                <svg class="w-10 h-10 text-amber-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.802 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.802-2.034a1 1 0 00-1.176 0l-2.802 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L4.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span class="text-amber-700 font-bold text-lg text-center leading-tight">تسجيل نجوم<br>المدرسة</span>
+            </a>
+            {% endif %}
+            
+            <!-- روابط للمعلمين -->
+            {% if session.role != 'مشرف' and session.role != 'أخصائي' %}
+            <a href="/user/note" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-blue-100 admin-button">
+                <i class="fas fa-clipboard-list text-blue-600 mb-2 text-3xl"></i>
+                <span class="text-blue-700 font-bold text-lg text-center leading-tight">ملاحظة<br>الاختبارات</span>
+            </a>
+            {% endif %}
+            {% if session.role != 'مشرف قسم' and session.role != 'مشرف' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/user/inquiries" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-red-100 admin-button">
+                <i class="fas fa-question-circle text-red-600 mb-2 text-3xl"></i>
+                <span class="text-red-700 font-bold text-lg text-center leading-tight">استفسار أو<br>شكوى</span>
+            </a>
+            {% elif session.role == 'مشرف قسم' or session.role == 'مشرف جناح' %}
+            <a href="/user/inquiries" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-red-100 admin-button">
+                <i class="fas fa-question-circle text-red-600 mb-2 text-3xl"></i>
+                <span class="text-red-700 font-bold text-lg text-center leading-tight">استفسار أو<br>شكوى</span>
+            </a>
+            {% endif %}
+            {% if session.role != 'أخصائي' %}
+            <a href="/user_materials" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-green-100 admin-button">
+                <i class="fas fa-book-open text-green-600 mb-2 text-3xl"></i>
+                <span class="text-green-700 font-bold text-lg text-center leading-tight">المواد<br>التعليمية</span>
+            </a>
+            {% endif %}
+            {% if session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/user/star-nomination" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-yellow-100 admin-button">
+                <i class="fas fa-star text-yellow-500 mb-2 text-3xl"></i>
+                <span class="text-yellow-700 font-bold text-sm text-center leading-tight">ترشيح نجوم<br>المدرسة</span>
+            </a>
+            {% elif session.role == 'مشرف قسم' or session.role == 'مشرف جناح' %}
+            <a href="/user/star-nomination" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-yellow-100 admin-button">
+                <i class="fas fa-star text-yellow-500 mb-2 text-3xl"></i>
+                <span class="text-yellow-700 font-bold text-sm text-center leading-tight">ترشيح نجوم<br>المدرسة</span>
+            </a>
+            {% endif %}
+            {% if session.role != 'مشرف' and session.role != 'أخصائي' %}
+            <a href="/user/elections" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-sky-100 admin-button">
+                <i class="fas fa-vote-yea text-sky-600 mb-2 text-3xl"></i>
+                <span class="text-sky-700 font-bold text-sm text-center leading-tight">نتائج انتخابات<br>مجلس الطلبة</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر انتخابات مجلس الطلبة -->
+            {% if session.role != 'عادي' and session.role != 'مشرف محتوى' and session.role != 'مشرف قسم' and session.role != 'مشرف جناح' and session.role != 'أخصائي' %}
+            <a href="/admin/elections" class="flex flex-col items-center justify_center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-sky-100 admin-button">
+                <i class="fas fa-vote-yea text-sky-600 mb-2 text-4xl" aria-hidden="true"></i>
+                <span class="text-sky-700 font-bold text-lg text-center leading-tight">انتخابات<br>مجلس الطلبة</span>
+            </a>
+            {% endif %}
+
+            
+            {% if session.role != 'عادي' and session.role == 'مشرف' and session.role != 'أخصائي' %}
+            <!-- زر إعدادات المدرسة -->
+            <a href="/admin/settings" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-indigo-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-indigo-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="text-indigo-700 font-bold text-lg text-center leading-tight">إعدادات<br>المدرسة</span>
+            </a>
+            
+            <!-- زر سجل العمليات -->
+            {% if session.role != 'أخصائي' %}
+            <a href="/admin/activity_log" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-emerald-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-emerald-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="text-emerald-700 font-bold text-lg text-center leading-tight">سجل<br>العمليات</span>
+            </a>
+            {% endif %}
+            
+            <!-- زر المخالفات العامة (للمشرف فقط) -->
+            {% if session.role != 'أخصائي' %}
+            <a href="/admin/violations" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-red-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                <span class="text-red-700 font-bold text-lg text-center leading-tight">المخالفات<br>العامة</span>
+            </a>
+            {% endif %}
+            
+           
+            
+           
+            
+            <!-- زر مسح جميع البيانات -->
+            <button onclick="confirmClearAllData()" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-red-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <span class="text-red-700 font-bold text-lg text-center leading-tight">مسح جميع<br>البيانات</span>
+            </button>
+            {% endif %}
+            
+
+                        <!-- Example for more buttons -->
+            <!-- زر إصلاح قاعدة البيانات -->
+            <!--a href="/admin/fix_database" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-all duration-300">
+                 <svg class="w-10 h-10 text-gray-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                 <span class="text-gray-700 font-bold text-lg text-center leading-tight">إصلاح قاعدة<br>البيانات</span>
+             </a-->
+            
+            <!-- زر اختبار قاعدة البيانات -->
+            <!-- a href="/admin/test_database" class="flex flex-col items-center justify-center w-32 h-32 bg-white rounded-full shadow-lg hover:bg-indigo-100 transition-all duration-300">
+                <svg class="w-10 h-10 text-indigo-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-indigo-700 font-bold text-lg text-center leading-tight">اختبار قاعدة<br>البيانات</span>
+            </a-->
+        </div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Typing effect
+            const typingText = document.querySelector('.typing-text');
+            if (typingText) {
+                const text = typingText.textContent;
+                typingText.textContent = '';
+                
+                let i = 0;
+                const typeWriter = () => {
+                    if (i < text.length) {
+                        typingText.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 100);
+                    }
+                };
+                typeWriter();
+            }
+
+            // Button hover effects
+            const ctaButton = document.querySelector('.cta-button');
+            if (ctaButton) {
+                ctaButton.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-4px) scale(1.05)';
+                });
+                
+                ctaButton.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            }
+        });
+
+        // دالة للتحقق من قاعدة البيانات قبل الانتقال
+        function checkDatabaseBeforeNavigate(event) {
+            // التحقق من وجود رسائل تنبيه في الصفحة
+            const warningMessages = document.querySelectorAll('.bg-yellow-100');
+            if (warningMessages.length > 0) {
+                event.preventDefault();
+                if (confirm('يبدو أن هناك مشكلة في قاعدة البيانات. هل تريد إصلاحها أولاً؟')) {
+                    window.location.href = '/admin/fix_database';
+                }
+            }
+        }
+        
+        // دالة تأكيد مسح جميع البيانات
+        function confirmClearAllData() {
+            const warningMessage = `
+⚠️ تحذير خطير! ⚠️
+
+هذا الإجراء سيقوم بـ:
+• مسح جميع بيانات الجداول التالية:
+  - attendance (سجلات الحضور والغياب)
+  - class (سجلات الفصول والعقوبات)
+  - negative_behavior (سجلات السلوك السلبي)
+  - pledge (سجلات التعهدات)
+  - positive_behavior (سجلات السلوك الإيجابي)
+  - summons (سجلات الاستدعاءات)
+  - وجميع الجداول الأخرى (مع الحفاظ على: educational_material, school_settings, subject, user, violation)
+• حذف جميع الملفات من مجلد activities
+• حذف جميع الملفات من مجلدات news, stars, students
+
+⚠️ هذا الإجراء لا يمكن التراجع عنه! ⚠️
+
+هل أنت متأكد تماماً من المتابعة؟
+            `;
+            
+            if (confirm(warningMessage)) {
+                const finalConfirm = confirm(`
+🚨 تأكيد نهائي 🚨
+
+أنت على وشك حذف جميع البيانات والملفات!
+هذا الإجراء نهائي ولا يمكن التراجع عنه.
+
+اكتب "نعم" في المربع التالي للتأكيد:
+                `);
+                
+                if (finalConfirm) {
+                    const userInput = prompt('اكتب "نعم" للتأكيد النهائي:');
+                    if (userInput === 'نعم') {
+                        window.location.href = '/admin/clear_all_data';
+                    } else {
+                        alert('تم إلغاء العملية');
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html> 
+<script src="/assets/js/ui-enhancements.js"></script>

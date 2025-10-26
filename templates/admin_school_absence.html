@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>غياب المدرسة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            #controls, #alert-container { display: none !important; }
+            .no-print { display: none !important; }
+            .print:visible { display: block; }
+            @page { size: A4 portrait; margin: 10mm 0mm; }
+            thead { display: table-header-group; }
+        }
+        /* تمييز الاستئذان */
+        .excuse-cell { background-color: #fff7ed; color: #9a3412; font-weight: 700; }
+    </style>
+    <script>
+        document.documentElement.setAttribute('lang','ar');
+        document.documentElement.setAttribute('dir','rtl');
+    </script>
+    <meta name="color-scheme" content="light">
+</head>
+<body class="font-['Cairo'] bg-gray-50 min-h-screen text-right">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-700 to-sky-600 text-white shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-12 w-12 object-contain rounded bg-white/10 p-1">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-12 w-12 object-contain rounded bg-white/10 p-1">
+                    {% endif %}
+                    <div>
+                        <div class="text-lg font-bold">{{ school_settings.school_name or 'اسم المدرسة' }}</div>
+                        <div class="text-xs text-white/80">تقرير غياب المدرسة</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="/admin" class="no-print inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white/10 hover:bg-white/20 transition" aria-label="الصفحة الرئيسية" >
+                        <i class="fas fa-home"></i>
+                        <span class="hidden sm:inline"></span>
+                    </a>
+                    <a href="/logout" class="no-print inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white/10 hover:bg-white/20 transition" aria-label="تسجيل الخروج" >
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Controls -->
+    <section id="controls" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-2xl font-bold text-gray-800">غياب المدرسة</h1>
+            <button id="printBtn" title="طباعة" aria-label="زر الطباعة" class="no-print inline-flex items-center gap-2 px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-md shadow">
+                <i class="fas fa-print"></i>
+                <span>طباعة</span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Grade -->
+            <div>
+                <label for="gradeSelect" class="block text-sm font-medium text-gray-700 mb-1">الصف</label>
+                <select id="gradeSelect" name="grade" aria-label="اختيار الصف" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"></select>
+            </div>
+            <!-- Section -->
+            <div>
+                <label for="sectionSelect" class="block text-sm font-medium text-gray-700 mb-1">الشعبة</label>
+                <select id="sectionSelect" name="section" aria-label="اختيار الشعبة" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"></select>
+            </div>
+            <!-- Date -->
+            <div>
+                <label for="reportDate" class="block text-sm font-medium text-gray-700 mb-1">التاريخ</label>
+                <input type="date" id="reportDate" name="date" aria-label="اختيار التاريخ" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
+            </div>
+            <!-- Searchable note -->
+            <div class="flex items-end">
+                <input type="text" id="searchInput" placeholder="بحث داخل القائمة" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" aria-label="بحث" />
+            </div>
+        </div>
+    </section>
+
+    <!-- Report -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+        <div id="alert-container"></div>
+        <div id="reportCard" class="bg-white rounded-lg shadow border">
+            <div class="p-4 border-b flex items-center justify-between">
+                <div class="hidden">
+                    <div class="font-bold" id="reportTitle">تقرير الغياب اليومي</div>
+                    <div class="text-sm text-gray-500" id="reportMeta"></div>
+                </div>
+                <div class="text-sm text-gray-600" id="countMeta"></div>
+            </div>
+            <div class="p-4">
+                <div class="overflow-x-auto">
+                    <table id="matrixTable" class="w-full border border-gray-300">
+                        <thead id="matrixThead" class="bg-gray-50"></thead>
+                        <tbody id="matrixTbody"></tbody>
+                        <tfoot id="matrixTfoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            const dateEl = document.getElementById('reportDate');
+            dateEl.value = today; // default value today
+            loadGrades();
+            loadSections();
+            fetchMatrix();
+
+            dateEl.addEventListener('change', fetchMatrix);
+            document.getElementById('gradeSelect').addEventListener('change', async () => {
+                const gradeVal = document.getElementById('gradeSelect').value;
+                await loadSections(gradeVal);
+                // reset section to الكل بعد تغيير الصف
+                document.getElementById('sectionSelect').value = '';
+                fetchMatrix();
+            });
+            document.getElementById('sectionSelect').addEventListener('change', fetchMatrix);
+            document.getElementById('searchInput').addEventListener('input', filterRows);
+            document.getElementById('printBtn').addEventListener('click', () => window.print());
+        });
+
+        // Load unique grades
+        async function loadGrades() {
+            try {
+                const res = await fetch('/api/grades');
+                const grades = await res.json();
+                const sel = document.getElementById('gradeSelect');
+                sel.innerHTML = '<option value="">الكل</option>';
+                grades.forEach(g => {
+                    const opt = document.createElement('option');
+                    opt.value = g; opt.textContent = g; sel.appendChild(opt);
+                });
+            } catch (e) { /* ignore */ }
+        }
+
+        // Load sections, optionally filtered by grade
+        async function loadSections(grade = '') {
+            return new Promise(async (resolve) => {
+                try {
+                    const url = grade ? `/api/sections?grade=${encodeURIComponent(grade)}` : '/api/sections';
+                    const res = await fetch(url);
+                    const sections = await res.json();
+                    const sel = document.getElementById('sectionSelect');
+                    sel.innerHTML = '<option value="">الكل</option>';
+                    sections.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s; opt.textContent = s; sel.appendChild(opt);
+                    });
+                } catch (e) { /* ignore */ }
+                resolve();
+            });
+        }
+
+        // Fetch matrix
+        async function fetchMatrix() {
+            const params = new URLSearchParams();
+            const dateVal = document.getElementById('reportDate').value;
+            const gradeVal = document.getElementById('gradeSelect').value;
+            const sectionVal = document.getElementById('sectionSelect').value;
+            if (dateVal) params.set('date', dateVal);
+            if (gradeVal) params.set('grade', gradeVal);
+            if (sectionVal) params.set('section', sectionVal);
+
+            const meta = [];
+            if (dateVal) meta.push(`التاريخ: ${dateVal}`);
+            if (gradeVal) meta.push(`الصف: ${gradeVal}`);
+            if (sectionVal) meta.push(`الشعبة: ${sectionVal}`);
+            document.getElementById('reportMeta').textContent = meta.join(' | ');
+            document.getElementById('reportTitle').textContent = gradeVal && sectionVal ? `صف ${sectionVal}-${gradeVal}` : 'تقرير الغياب اليومي';
+
+            try {
+                // مصفوفة الغياب
+                const res = await fetch(`/api/attendance/period-matrix?${params.toString()}`);
+                const data = await res.json();
+                // سجلات خروج الطلاب لهذا التاريخ
+                let checkoutMap = {};
+                try {
+                    const outRes = await fetch(`/admin/checkout/report_data?date=${encodeURIComponent(dateVal)}`);
+                    const outJson = await outRes.json();
+                    if (outJson && outJson.success && Array.isArray(outJson.records)) {
+                        // تحويل إلى خريطة civil_id -> مجموعة حصص
+                        outJson.records.forEach(r => {
+                            const cid = String(r.civil_id || '').trim();
+                            const pr = String(r.period || '').trim();
+                            if (!cid || !pr) return;
+                            if (!checkoutMap[cid]) checkoutMap[cid] = new Set();
+                            checkoutMap[cid].add(pr);
+                        });
+                    }
+                } catch (e) { /* تجاهل أي خطأ */ }
+                if (!data.success) {
+                    showAlert(data.message || 'تعذر تحميل البيانات', 'error');
+                    renderMatrix({periods:[], students:[], matrix:{}, totals:{present:0,late:0,absent:0}});
+                    return;
+                }
+                renderMatrix(data, checkoutMap);
+            } catch (e) {
+                showAlert('حدث خطأ أثناء جلب البيانات', 'error');
+                renderMatrix({periods:[], students:[], matrix:{}, totals:{present:0,late:0,absent:0}}, {});
+            }
+        }
+
+        function renderMatrix(data, checkoutMap = {}) {
+            const thead = document.getElementById('matrixThead');
+            const tbody = document.getElementById('matrixTbody');
+            const tfoot = document.getElementById('matrixTfoot');
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+            tfoot.innerHTML = '';
+
+            const periods = data.periods || [];
+            const students = data.students || [];
+            const matrix = data.matrix || {};
+
+            // Header rows (title/date then periods)
+            const hr = document.createElement('tr');
+            hr.innerHTML = `
+                <th class="border border-gray-300 px-2 py-2 text-sm">الأولى</th>
+            `;
+            // Replace with dynamic header
+            hr.innerHTML = '';
+            // First header row: title and date in one line across all columns (repeats every print page)
+            const topHeader = document.createElement('tr');
+            const topTh = document.createElement('th');
+            const totalCols = periods.length + 1; // name + periods
+            topTh.colSpan = totalCols;
+            topTh.className = 'border border-gray-300 px-3 py-2 text-sm text-right';
+            const titleText = document.getElementById('reportTitle').textContent || 'تقرير الغياب اليومي';
+            const dateText = document.getElementById('reportDate').value || '';
+            topTh.textContent = `${titleText} — التاريخ: ${dateText}`;
+            topHeader.appendChild(topTh);
+            thead.appendChild(topHeader);
+
+            // Second header row: labels
+            hr.appendChild(thCell('الاسم', true));
+            periods.forEach(p => hr.appendChild(thCell(p, false)));
+            thead.appendChild(hr);
+
+            // Rows per student
+            // Group by grade and section
+            let currentGrade = null;
+            let currentSection = null;
+            let studentIndex = 1;
+            students.forEach((st, idx) => {
+                if (currentGrade !== st.grade || currentSection !== st.section) {
+                    currentGrade = st.grade;
+                    currentSection = st.section;
+                    const gr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = periods.length + 1;
+                    td.className = 'bg-gray-100 border border-gray-300 px-3 py-2 text-sm font-bold';
+                    const gradeText = currentGrade || '';
+                    const sectionText = currentSection || '';
+                    const headerText = (gradeText || sectionText) ? `الصف: ${gradeText}${gradeText && sectionText ? ' - الشعبة: ' : ''}${sectionText}` : 'الصف والشعبة';
+                    td.textContent = headerText;
+                    gr.appendChild(td);
+                    tbody.appendChild(gr);
+                }
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-row-text', `${st.name} ${st.civil_id}`);
+                tr.appendChild(tdCell(`${studentIndex}- ${st.name}`, 'text-right text-xs w-64'));
+                periods.forEach(p => {
+                    const status = (matrix[String(st.civil_id)] || {})[p] || null;
+                    const isExcuse = checkoutMap[String(st.civil_id)] && checkoutMap[String(st.civil_id)].has(p);
+                    tr.appendChild(statusCell(status, isExcuse));
+                });
+                tbody.appendChild(tr);
+                studentIndex++;
+            });
+
+            // Summary rows (yellow) بشكل مطابق للصورة
+            const footRows = [];
+            const periodStats = data.period_stats || {};
+            const recorded = new Set(data.recorded_periods || []);
+
+            // عند اختيار الشعبة = الكل، أضف صف إحصائي في نهاية كل مجموعة صف
+            const sectionVal = document.getElementById('sectionSelect').value;
+            if (!sectionVal) {
+                // بناء مجاميع لكل صف
+                const gradeTotals = {}; // grade -> {period -> {present, late, absent}}
+                students.forEach(st => {
+                    if (!gradeTotals[st.grade]) {
+                        gradeTotals[st.grade] = {};
+                        periods.forEach(p => gradeTotals[st.grade][p] = {present:0, late:0, absent:0});
+                    }
+                    periods.forEach(p => {
+                        const status = (matrix[String(st.civil_id)] || {})[p] || null;
+                        if (!recorded.has(p)) return;
+                        if (status === 'present') gradeTotals[st.grade][p].present++;
+                        else if (status === 'late') gradeTotals[st.grade][p].late++;
+                        else if (status === 'absent') gradeTotals[st.grade][p].absent++;
+                    });
+                });
+
+                Object.keys(gradeTotals).forEach(gradeKey => {
+                    // صف فاصل لإحصائية الصف
+                    const sep = document.createElement('tr');
+                    const tdSep = document.createElement('td');
+                    tdSep.colSpan = periods.length + 1;
+                    tdSep.className = 'bg-yellow-200 border border-gray-300 px-3 py-1 text-sm font-bold';
+                    tdSep.textContent = `إحصائية الصف ${gradeKey}`;
+                    sep.appendChild(tdSep);
+                    tfoot.appendChild(sep);
+
+                    // الاجمالي
+                    const totalRow = document.createElement('tr');
+                    totalRow.className = 'bg-yellow-100';
+                    totalRow.appendChild(summaryTitleCell('الاجمالي'));
+                    periods.forEach(p => {
+                        const g = gradeTotals[gradeKey][p];
+                        const tot = g.present + g.late + g.absent;
+                        totalRow.appendChild(summaryValueCell(recorded.has(p) ? tot : ''));
+                    });
+                    tfoot.appendChild(totalRow);
+
+                    // حضور (حاضر + متأخر)
+                    const presentRow = document.createElement('tr');
+                    presentRow.className = 'bg-yellow-100';
+                    presentRow.appendChild(summaryTitleCell('حضور'));
+                    periods.forEach(p => {
+                        const g = gradeTotals[gradeKey][p];
+                        presentRow.appendChild(summaryValueCell(recorded.has(p) ? (g.present + g.late) : ''));
+                    });
+                    tfoot.appendChild(presentRow);
+
+                    // غياب
+                    const absentRow = document.createElement('tr');
+                    absentRow.className = 'bg-yellow-100';
+                    absentRow.appendChild(summaryTitleCell('غياب'));
+                    periods.forEach(p => {
+                        const g = gradeTotals[gradeKey][p];
+                        absentRow.appendChild(summaryValueCell(recorded.has(p) ? g.absent : ''));
+                    });
+                    tfoot.appendChild(absentRow);
+                });
+            }
+
+            // فاصل قبل الإحصائية الكلية
+            const sepAll = document.createElement('tr');
+            const tdSepAll = document.createElement('td');
+            tdSepAll.colSpan = periods.length + 1;
+            tdSepAll.className = 'bg-red-200 border border-gray-300 px-3 py-2 text-sm font-bold';
+            tdSepAll.textContent = 'الاحصائية الاجمالية للمدرسة';
+            sepAll.appendChild(tdSepAll);
+            tfoot.appendChild(sepAll);
+
+            // صف الاجمالي (إجمالي لكل حصة)
+            const rowTotal = document.createElement('tr');
+            rowTotal.className = 'bg-yellow-100';
+            rowTotal.appendChild(summaryTitleCell('الاجمالي'));
+            periods.forEach(p => {
+                const tot = (periodStats[p]?.present || 0) + (periodStats[p]?.late || 0) + (periodStats[p]?.absent || 0);
+                rowTotal.appendChild(summaryValueCell(recorded.has(p) ? tot : ''));
+            });
+            footRows.push(rowTotal);
+
+            // صف الحضور لكل حصة (حضور = حاضر + متأخر)
+            const rowPresent = document.createElement('tr');
+            rowPresent.className = 'bg-yellow-100';
+            rowPresent.appendChild(summaryTitleCell('حضور'));
+            periods.forEach(p => {
+                const presentVal = (periodStats[p]?.present || 0) + (periodStats[p]?.late || 0);
+                rowPresent.appendChild(summaryValueCell(recorded.has(p) ? presentVal : ''));
+            });
+            footRows.push(rowPresent);
+
+            // صف الغياب لكل حصة
+            const rowAbsent = document.createElement('tr');
+            rowAbsent.className = 'bg-yellow-100';
+            rowAbsent.appendChild(summaryTitleCell('غياب'));
+            periods.forEach(p => rowAbsent.appendChild(summaryValueCell(recorded.has(p) ? (periodStats[p]?.absent || 0) : '')));
+            footRows.push(rowAbsent);
+
+            // إزالة صفوف المعلم والمادة بناءً على الطلب
+
+            footRows.forEach(r => tfoot.appendChild(r));
+
+            // Count meta
+            document.getElementById('countMeta').textContent = `عدد الغياب: ${data.totals?.absent || 0}`;
+            filterRows();
+        }
+
+        function thCell(text, sticky) {
+            const th = document.createElement('th');
+            // عمود الاسم أعرض، أعمدة الحصص أضيق وخط أصغر
+            const widthClass = sticky ? 'w-64' : 'w-14';
+            const fontClass = sticky ? 'text-sm' : 'text-xs';
+            const paddingClass = sticky ? 'px-3 py-2' : 'px-2 py-1';
+            th.className = `border border-gray-300 ${paddingClass} ${fontClass} ${sticky ? 'bg-gray-100' : ''} ${widthClass}`;
+            th.textContent = text;
+            return th;
+        }
+        function tdCell(text, extra='') {
+            const td = document.createElement('td');
+            // تقليل ارتفاع الصف عبر تقليل الحشو الرأسي
+            td.className = `border border-gray-300 px-2 py-1 text-sm ${extra}`;
+            td.textContent = text;
+            return td;
+        }
+        function statusCell(status, isExcuse=false) {
+            const td = document.createElement('td');
+            // أعمدة الحصص: عرض أضيق وخط أصغر
+            td.className = 'border border-gray-300 px-2 py-1 text-center text-xs w-14';
+            if (isExcuse) {
+                td.textContent = 'استئذان';
+                td.classList.add('excuse-cell');
+            } else if (status === 'absent') {
+                td.innerHTML = '<span class="text-red-600">✗</span>';
+                td.classList.add('bg-red-100');
+            } else if (status === 'present') {
+                td.innerHTML = '<span class="text-green-600">✓</span>';
+            } else if (status === 'late') {
+                td.innerHTML = '<i class="fas fa-clock text-amber-600"></i>';
+            } else {
+                td.textContent = '';
+            }
+            return td;
+        }
+        function summaryRow(label, span) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = span;
+            td.className = 'bg-yellow-100 border border-gray-300 px-3 py-2 text-sm font-bold';
+            td.textContent = label;
+            tr.appendChild(td);
+            return tr;
+        }
+        function summaryValueRow(label, value, span) {
+            const tr = document.createElement('tr');
+            tr.className = 'bg-yellow-100';
+            tr.appendChild(tdCell(label));
+            const tdv = document.createElement('td');
+            tdv.colSpan = span - 1;
+            tdv.className = 'border border-gray-300 px-3 py-2 text-sm';
+            tdv.textContent = value;
+            tr.appendChild(tdv);
+            return tr;
+        }
+        function summaryTextRow(label, text, span) {
+            const tr = document.createElement('tr');
+            tr.className = 'bg-yellow-100';
+            tr.appendChild(tdCell(label));
+            const tdv = document.createElement('td');
+            tdv.colSpan = span - 1;
+            tdv.className = 'border border-gray-300 px-3 py-2 text-sm';
+            tdv.textContent = text || '';
+            tr.appendChild(tdv);
+            return tr;
+        }
+        function summaryTitleCell(label){
+            const td = document.createElement('td');
+            td.className = 'border border-gray-300 px-3 py-2 text-sm font-bold';
+            td.textContent = label;
+            return td;
+        }
+        function summaryValueCell(val){
+            const td = document.createElement('td');
+            td.className = 'border border-gray-300 px-3 py-2 text-sm text-center';
+            td.textContent = val === 0 ? '0' : (val || '');
+            return td;
+        }
+
+        function filterRows() {
+            const q = document.getElementById('searchInput').value.trim();
+            const rows = Array.from(document.querySelectorAll('#matrixTbody tr'));
+            if (!q) { rows.forEach(r => r.style.display = ''); return; }
+            const normQ = normalize(q);
+            rows.forEach(r => {
+                const txt = normalize(r.textContent || '');
+                r.style.display = txt.includes(normQ) ? '' : 'none';
+            });
+        }
+
+        function normalize(s){
+            return (s || '').toLowerCase().replace(/\s+/g,' ').trim();
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            const div = document.createElement('div');
+            const cls = type === 'error' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-yellow-100 text-yellow-800 border-yellow-300';
+            div.className = `no-print border px-4 py-2 rounded mb-3 ${cls}`;
+            div.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(div);
+            setTimeout(() => { if (div.parentNode) div.remove(); }, 4000);
+        }
+    </script>
+</body>
+</html>
+
+

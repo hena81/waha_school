@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة انتخابات مجلس الطلبة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Header مقتبس من admin_star_survey.html بشكل مبسط ومتناسق -->
+    <section class="relative bg-gradient-to-br from-gray-900 via-blue-900 to-indigo-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="relative z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-40 md:h-48 lg:h-56">
+                    <div class="flex items-center flex-shrink-0">
+                        {% if school_settings and school_settings.school_logo %}
+                            <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto">
+                        {% else %}
+                            <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 w-auto">
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 flex justify-center">
+                        <span class="text-base md:text-3xl font-extrabold text-yellow-400 tracking-wide">{{ school_settings.school_name if school_settings else 'المدرسة' }}</span>
+                    </div>
+                    <div class="flex items-center space-x-1 space-x-reverse">
+                        <nav class="hidden md:flex items-center space-x-1 space-x-reverse mr-4">
+                            <a href="/admin" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="لوحة المشرف">
+                                <i class="fas fa-home text-xl"></i>
+                            </a>
+                            <a href="/logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-xl"></i>
+                            </a>
+                        </nav>
+                        <nav class="flex md:hidden items-center space-x-1 space-x-reverse mr-2">
+                            <a href="/admin" aria-label="لوحة المشرف" class="px-2 py-2 rounded-md text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="لوحة المشرف">
+                                <i class="fas fa-home text-lg" aria-hidden="true"></i>
+                            </a>
+                            <a href="/logout" aria-label="تسجيل الخروج" class="px-2 py-2 rounded-md text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-lg" aria-hidden="true"></i>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="relative z-10 pb-28 md:pb-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+                <div class="text-center">
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-yellow-400 shadow-lg">
+                            <i class="fas fa-vote-yea text-2xl md:text-3xl" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-bold mb-2">
+                        إدارة انتخابات مجلس الطلبة
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- أيقونة الرئيسية العائمة -->
+    <div class="fixed left-4 top-1/2 transform -translate-y-1/2 z-50">
+        <a href="/admin" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl" aria-label="الرئيسية">
+            <i class="fas fa-home text-xl" aria-hidden="true"></i>
+        </a>
+    </div>
+    
+    <!-- بيانات الإعدادات المخفية للتقرير -->
+    <div style="display: none;">
+        <div data-school-name="{{ school_settings.school_name if school_settings and school_settings.school_name else 'اسم المدرسة' }}"></div>
+        <div data-school-logo="{{ school_settings.school_logo if school_settings and school_settings.school_logo else '' }}"></div>
+        <div data-school-region="{{ school_settings.school_region if school_settings and school_settings.school_region else 'منطقة الجهراء التعليمية' }}"></div>
+    </div>
+
+    <main class="container mx-auto px-4 py-6 md:py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div role="alert" aria-live="polite" class="mb-4 p-3 md:p-4 text-sm md:text-base rounded-lg break-words {% if category == 'warning' %}bg-yellow-100 border border-yellow-400 text-yellow-800{% elif category == 'success' %}bg-green-100 border border-green-400 text-green-800{% elif category == 'danger' %}bg-red-100 border border-red-400 text-red-800{% else %}bg-blue-100 border border-blue-400 text-blue-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- إعدادات التصويت -->
+        <div class="bg-white rounded-lg shadow p-4 md:p-6 mb-8">
+            <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4">إعدادات التصويت</h2>
+            <form method="POST" class="grid md:grid-cols-4 gap-3 md:gap-4 text-sm md:text-base">
+                <input type="hidden" name="action" value="update_settings">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">تاريخ البداية</label>
+                    <input type="datetime-local" name="start_date" value="{{ election.start_date.strftime('%Y-%m-%dT%H:%M') if election.start_date else '' }}" class="w-full px-3 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">تاريخ النهاية</label>
+                    <input type="datetime-local" name="end_date" value="{{ election.end_date.strftime('%Y-%m-%dT%H:%M') if election.end_date else '' }}" class="w-full px-3 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الحالة</label>
+                    <select name="status" class="w-full px-3 py-2 border rounded-lg">
+                        <option value="inactive" {% if election.status=='inactive' %}selected{% endif %}>مغلق</option>
+                        <option value="active" {% if election.status=='active' %}selected{% endif %}>مفتوح</option>
+                        <option value="paused" {% if election.status=='paused' %}selected{% endif %}>متوقف مؤقتاً</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">حفظ الإعدادات</button>
+                </div>
+                <div class="md:col-span-4 mt-2 text-xs sm:text-sm text-gray-600">
+                    الحالة الحالية: 
+                    {% if election.status != 'active' %}
+                        <span class="text-red-600">مغلق/متوقف</span>
+                    {% elif not election.start_date or not election.end_date %}
+                        <span class="text-yellow-600">حدد فترة زمنية</span>
+                    {% elif election.is_open() %}
+                        <span class="text-green-600">مفتوح</span>
+                    {% else %}
+                        <span class="text-gray-600">خارج الفترة المحددة</span>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- إضافة مرشح -->
+        <div class="bg-white rounded-lg shadow p-4 md:p-6 mb-8">
+            <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-4">إضافة مرشح</h2>
+            <form method="POST" enctype="multipart/form-data" class="grid md:grid-cols-6 gap-3 md:gap-4 text-sm md:text-base" onsubmit="return validateForm()">
+                <input type="hidden" name="action" value="add_candidate">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الصف</label>
+                    <select name="grade" id="grade" required class="w-full px-3 py-2 border rounded-lg"></select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الشعبة</label>
+                    <select name="section" id="section" required class="w-full px-3 py-2 border rounded-lg"></select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">اسم الطالب</label>
+                    <select name="student_name" id="student_name" required class="w-full px-3 py-2 border rounded-lg"></select>
+                    <div id="duplicate-warning" class="hidden text-red-600 text-xs mt-1">
+                        ⚠️ هذا الطالب مرشح مسبقاً
+                    </div>
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الصورة الشخصية (اختياري)</label>
+                    <input type="file" name="photo" accept="image/*" class="w-full px-3 py-2 border rounded-lg bg-white">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">الوصف/سبب الترشح</label>
+                    <textarea name="description" rows="3" class="w-full px-3 py-2 border rounded-lg" placeholder="اكتب سبب الترشح أو نبذة مختصرة"></textarea>
+                </div>
+                <div class="md:col-span-6 flex gap-2 flex-wrap">
+                    <button class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">إضافة المرشح</button>
+                </div>
+            </form>
+            
+            <!-- نموذج منفصل لمسح الكل -->
+            <div class="mt-4 pt-4 border-t border-gray-200">
+                <div class="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                    <div class="flex items-start">
+                        <i class="fas fa-exclamation-triangle text-red-600 mt-1 ml-2"></i>
+                        <div class="text-sm text-red-700">
+                            <div class="font-semibold mb-1">تحذير مهم:</div>
+                            <div>عند الضغط على زر "مسح جميع بيانات الانتخابات" سيتم:</div>
+                            <ul class="list-disc list-inside mt-1 space-y-1">
+                                <li>حذف جميع المرشحين</li>
+                                <li>حذف جميع الأصوات</li>
+                                <li>حذف جميع دورات الانتخابات</li>
+                                <li>إنشاء دورة انتخابية جديدة فارغة</li>
+                            </ul>
+                            <div class="mt-2 font-semibold">⚠️ هذا الإجراء لا يمكن التراجع عنه!</div>
+                        </div>
+                    </div>
+                </div>
+                <form method="POST" onsubmit="return confirmResetElections();">
+                    <input type="hidden" name="action" value="reset_elections">
+                    <button type="submit" class="px-6 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors">
+                        <i class="fas fa-trash-alt ml-2"></i>
+                        مسح جميع بيانات الانتخابات
+                    </button>
+                </form>
+            </div>
+            </form>
+        </div>
+
+        <!-- قائمة المرشحين -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">المرشحون</h2>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for c in candidates %}
+                <div class="border rounded-xl overflow-hidden bg-white" data-candidate-name="{{ c.student_name }}">
+                    <div class="p-4">
+                        <div class="flex items-center gap-3">
+                            <img src="{{ '/assets/images/students/' + c.photo if c.photo else '/assets/images/default.png' }}" class="w-16 h-16 rounded-full object-cover" alt="الصورة">
+                            <div>
+                                <div class="font-bold text-gray-800">{{ c.student_name }}</div>
+                                <div class="text-sm text-gray-600">الصف {{ c.grade }} - الشعبة {{ c.section }}</div>
+                            </div>
+                            <div class="mr-auto font-bold text-blue-600">{{ c.votes_count }} صوت</div>
+                        </div>
+                        {% if c.description %}
+                        <p class="text-gray-700 mt-3">{{ c.description }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="px-4 pb-4">
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-candidate-id="{{ c.id }}" class="js-edit-candidate p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700" title="تعديل" aria-label="تعديل">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <form method="POST" onsubmit="return confirm('تأكيد حذف المرشح؟')">
+                                <input type="hidden" name="action" value="delete_candidate">
+                                <input type="hidden" name="candidate_id" value="{{ c.id }}">
+                                <button class="p-2 bg-red-600 text-white rounded-full hover:bg-red-700" title="حذف" aria-label="حذف"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- نموذج تعديل بيانات الترشيح -->
+                    <div id="edit-form-{{ c.id }}" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                        <div class="bg-white rounded-lg p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold text-gray-800">تعديل بيانات الترشيح</h3>
+                                <button type="button" data-candidate-id="{{ c.id }}" class="js-close-edit text-gray-500 hover:text-gray-700" aria-label="إغلاق">
+                                    <i class="fas fa-times text-xl"></i>
+                                </button>
+                            </div>
+                            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                                <input type="hidden" name="action" value="edit_candidate">
+                                <input type="hidden" name="candidate_id" value="{{ c.id }}">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">الصورة الشخصية (اختياري)</label>
+                                    <input type="file" name="photo" accept="image/*" class="w-full px-3 py-2 border rounded-lg bg-white">
+                                    {% if c.photo %}
+                                    <p class="text-xs text-gray-500 mt-1">الصورة الحالية: {{ c.photo }}</p>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">الوصف/سبب الترشح</label>
+                                    <textarea name="description" rows="3" class="w-full px-3 py-2 border rounded-lg" placeholder="اكتب سبب الترشح أو نبذة مختصرة">{{ c.description or '' }}</textarea>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="submit" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">حفظ التعديلات</button>
+                                    <button type="button" data-candidate-id="{{ c.id }}" class="js-close-edit px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600">إلغاء</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- النتائج -->
+        <div class="bg-white rounded-lg shadow p-4 md:p-6 mb-20">
+            <div class="flex items-center justify-between mb-4 gap-2 flex-wrap">
+                <h2 class="text-lg md:text-xl font-bold text-gray-800">النتائج</h2>
+                <div class="flex gap-2 flex-nowrap overflow-x-auto">
+                    <a href="/admin/elections/export/excel" class="shrink-0 px-3 md:px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-xs sm:text-sm md:text-base"><i class="fa-solid fa-file-excel ml-1"></i>تصدير Excel</a>
+                    <button onclick="window.print()" class="shrink-0 px-3 md:px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800 text-xs sm:text-sm md:text-base"><i class="fa-solid fa-print ml-1"></i>طباعة</button>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-gray-600 text-xs md:text-sm mb-3" aria-label="شرح الألوان">
+                <span class="inline-block w-3 h-3 rounded-sm bg-blue-600" aria-hidden="true"></span>
+                <span>عدد الأصوات</span>
+            </div>
+            {% set total_votes = (candidates | sum(attribute='votes_count')) if candidates|length>0 else 0 %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-2 md:px-4 py-2 text-right text-[11px] md:text-xs font-medium text-gray-500 uppercase tracking-wider w-[6%]">#</th>
+                            <th class="px-2 md:px-4 py-2 text-right text-[11px] md:text-xs font-medium text-gray-500 uppercase tracking-wider w-[58%]">المرشح</th>
+                            <th class="px-2 md:px-4 py-2 text-right text-[11px] md:text-xs font-medium text-gray-500 uppercase tracking-wider w-[14%]">الصف</th>
+                            <th class="px-2 md:px-4 py-2 text-right text-[11px] md:text-xs font-medium text-gray-500 uppercase tracking-wider w-[14%]">الشعبة</th>
+                            <th class="px-2 md:px-4 py-2 text-right text-[11px] md:text-xs font-medium text-gray-500 uppercase tracking-wider w-[8%]">الأصوات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for c in candidates %}
+                        <tr>
+                            <td class="px-2 md:px-4 py-2 text-sm md:text-base whitespace-nowrap w-[6%]">{{ loop.index }}</td>
+                            <td class="px-2 md:px-4 py-2 text-sm md:text-base break-words w-[58%]">{{ c.student_name }}</td>
+                            <td class="px-2 md:px-4 py-2 text-sm md:text-base whitespace-nowrap w-[14%]">{{ c.grade }}</td>
+                            <td class="px-2 md:px-4 py-2 text-sm md:text-base whitespace-nowrap w-[14%]">{{ c.section }}</td>
+                            <td class="px-2 md:px-4 py-2 text-sm md:text-base whitespace-nowrap w-[8%]">
+                                <span class="font-bold text-blue-700">{{ c.votes_count }}</span>
+                                <span class="text-gray-500 text-xs md:text-sm">({{ (c.votes_count * 100) // (total_votes or 1) }}%)</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="px-2 md:px-4 pb-3">
+                                <div class="w-full bg-gray-200 rounded-full h-2 sm:h-3">
+                                    <div class="bg-blue-600 h-2 sm:h-3 rounded-full w-[{{ (c.votes_count * 100) // (total_votes or 1) }}%]"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- رسم بياني بسيط بالأعمدة باستخدام Tailwind فقط -->
+            <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4 items-end">
+                {% set max_votes = (candidates[0].votes_count if candidates|length>0 else 1) %}
+                {% for c in candidates %}
+                <div class="text-center">
+                    <div class="bg-blue-600 rounded-t w-full h-[{{ (c.votes_count * 120) // (max_votes or 1) }}px] sm:h-[{{ (c.votes_count * 140) // (max_votes or 1) }}px] md:h-[{{ (c.votes_count * 160) // (max_votes or 1) }}px]"></div>
+                    <div class="mt-2 font-bold truncate max-w-[90px] sm:max-w-none mx-auto text-[11px] sm:text-xs">{{ c.student_name }}</div>
+                    <div class="text-gray-600 text-[11px] sm:text-xs">{{ c.votes_count }} صوت</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <style>
+        @media print {
+            /* محاولة تقليل/إخفاء ترويسة المتصفح الافتراضية */
+            @page { size: A4 portrait; margin: 0; }
+            html, body { margin: 0 !important; padding: 0 !important; }
+            body * { visibility: hidden; }
+            #print-report, #print-report * { visibility: visible; }
+            #print-report { position: absolute; top: 0; left: 0; right: 0; padding: 10mm 12mm 12mm 12mm; }
+        }
+    </style>
+
+    <div id="print-report" class="hidden print:block">
+        <div class="mb-6">
+            <div class="flex items-center justify-between">
+                <div class="text-right text-sm">
+                    <div>وزارة التربية</div>
+                    <div id="print-region">{{ school_settings.school_region if school_settings and school_settings.school_region else 'منطقة الجهراء التعليمية' }}</div>
+                    <div>{{ school_settings.school_name if school_settings else 'اسم المدرسة' }}</div>
+                </div>
+                <div class="flex items-center justify-center">
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% else %}
+                    <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 w-auto">
+                    {% endif %}
+                </div>
+                <div class="text-left text-sm">
+                    <div>العام الدراسي: {{ school_settings.academic_year if school_settings else '' }}</div>
+                    <div>{{ school_settings.academic_semester if school_settings else '' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <h1 class="text-center text-xl font-bold mb-4">نتائج انتخابات مجلس الطلبة</h1>
+
+        {% set total_votes = (candidates | sum(attribute='votes_count')) if candidates|length>0 else 0 %}
+        {% set total_candidates = candidates | length %}
+        <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+            <div>إجمالي عدد الطلبة المرشحين: <span class="font-bold">{{ total_candidates }}</span></div>
+            <div>إجمالي عدد الأصوات: <span class="font-bold">{{ total_votes }}</span></div>
+        </div>
+
+        {% set sorted_candidates = candidates | sort(attribute='votes_count', reverse=true) %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full border border-gray-300">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">م</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">اسم الطالب</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">الصف</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">الشعبة</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">عدد الأصوات</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">النسبة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in sorted_candidates %}
+                    <tr>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ loop.index }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ c.student_name }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ c.grade }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ c.section }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ c.votes_count }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ (c.votes_count * 100) // (total_votes or 1) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- تقرير تفصيلي جاهز للطباعة (يُستخدم عبر printDetailedReport) -->
+    <div id="print-report-detailed" class="hidden">
+        <div class="mb-6">
+            <div class="flex items-center justify-between">
+                <div class="text-right text-sm">
+                    <div>وزارة التربية</div>
+                    <div id="print-region-detailed">{{ school_settings.school_region if school_settings and school_settings.school_region else 'منطقة الجهراء التعليمية' }}</div>
+                    <div>{{ school_settings.school_name if school_settings and school_settings.school_name else 'مدرسة ثانوية الواحة بنين' }}</div>
+                </div>
+                <div class="flex flex-col items-center justify-center">
+                    {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-12 w-auto mb-2">
+                    {% else %}
+                    <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-12 w-auto mb-2">
+                    {% endif %}
+                    <div class="text-center text-xs">
+                        <div class="font-bold text-gray-800">الواحة الثانوية - بنين</div>
+                        <div class="text-gray-600">Waha Secondary School</div>
+                    </div>
+                </div>
+                <div class="text-left text-sm">
+                    <div>العام الدراسي: 2025-2026</div>
+                    <div>الفصل الدراسي: الفصل الدراسي الأول</div>
+                </div>
+            </div>
+        </div>
+        <h1 class="text-center text-lg font-bold mb-3">نتائج انتخابات مجلس الطلبة تفصيلي</h1>
+        {% set sorted = candidates | sort(attribute='votes_count', reverse=true) %}
+        {% for cand in sorted %}
+        <div class="mb-4">
+            <h2 class="text-base font-bold mb-2">{{ cand.student_name }} — الأصوات: {{ cand.votes_count }}</h2>
+            <table class="min-w-full border border-gray-300">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">م</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">اسم الطالب</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">الصف</th>
+                        <th class="border border-gray-300 px-2 py-1 text-right text-sm">الشعبة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in cand.votes %}
+                    <tr>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ loop.index }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ v.voter_name }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ v.voter_grade }}</td>
+                        <td class="border border-gray-300 px-2 py-1 text-sm">{{ v.voter_section }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script id="grades-data" type="application/json">{{ grades|tojson }}</script>
+    <script id="sections-data" type="application/json">{{ sections|tojson }}</script>
+    <script>
+        (function(){
+        const gradesData = JSON.parse(document.getElementById('grades-data')?.textContent || '[]');
+        const sectionsData = JSON.parse(document.getElementById('sections-data')?.textContent || '[]');
+        const gradeSelect = document.getElementById('grade');
+        const sectionSelect = document.getElementById('section');
+        const studentSelect = document.getElementById('student_name');
+
+        function fillSelect(select, items){
+            select.innerHTML = '<option value="">اختر</option>' + items.map(function(g){ return '<option value="' + g + '">' + g + '</option>'; }).join('');
+        }
+
+        function loadStudents(){
+            const g = gradeSelect.value;
+            const s = sectionSelect.value;
+            studentSelect.innerHTML = '<option value="">جارِ التحميل...</option>';
+            if(!g){ studentSelect.innerHTML = '<option value="">اختر الصف أولاً</option>'; return; }
+            fetch('/api/students_by_class?grade=' + encodeURIComponent(g) + '&section=' + encodeURIComponent(s||''))
+              .then(function(r){ return r.json(); }).then(function(list){
+                // فلترة الطلاب الذين لم يتم ترشيحهم مسبقاً
+                const existingCandidates = getExistingCandidates();
+                const availableStudents = list.filter(student => !existingCandidates.includes(student));
+                
+                if (availableStudents.length === 0) {
+                    studentSelect.innerHTML = '<option value="">جميع الطلاب مرشحون مسبقاً</option>';
+                    studentSelect.disabled = true;
+                } else {
+                    studentSelect.innerHTML = '<option value="">اختر الطالب</option>' + availableStudents.map(function(n){ return '<option>' + n + '</option>'; }).join('');
+                    studentSelect.disabled = false;
+                }
+              });
+        }
+
+        // دالة للحصول على قائمة الطلاب المرشحين مسبقاً
+        function getExistingCandidates() {
+            const candidateElements = document.querySelectorAll('[data-candidate-name]');
+            const existingCandidates = [];
+            candidateElements.forEach(element => {
+                existingCandidates.push(element.getAttribute('data-candidate-name'));
+            });
+            return existingCandidates;
+        }
+
+        // دالة فحص التكرار عند تغيير الطالب
+        function checkDuplicateStudent() {
+            const studentName = studentSelect.value;
+            const duplicateWarning = document.getElementById('duplicate-warning');
+            const submitButton = document.querySelector('button[type="submit"]');
+            
+            if (!studentName) {
+                duplicateWarning.classList.add('hidden');
+                submitButton.disabled = false;
+                return;
+            }
+            
+            const existingCandidates = getExistingCandidates();
+            if (existingCandidates.includes(studentName)) {
+                duplicateWarning.classList.remove('hidden');
+                submitButton.disabled = true;
+                submitButton.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                duplicateWarning.classList.add('hidden');
+                submitButton.disabled = false;
+                submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // دالة التحقق من النموذج قبل الإرسال
+        function validateForm() {
+            const studentName = studentSelect.value;
+            const existingCandidates = getExistingCandidates();
+            
+            if (existingCandidates.includes(studentName)) {
+                alert('⚠️ لا يمكن إضافة طالب مرشح مسبقاً!\n\nالطالب: ' + studentName + '\n\nيرجى اختيار طالب آخر.');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // دالة لتحديث قائمة الطلاب المتاحة بعد إضافة أو حذف مرشح
+        function refreshStudentList() {
+            if (gradeSelect.value && sectionSelect.value) {
+                loadStudents();
+            }
+        }
+
+        // إضافة مستمع لمراقبة التغييرات في قائمة المرشحين
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList') {
+                    refreshStudentList();
+                }
+            });
+        });
+
+        // بدء المراقبة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            const candidatesContainer = document.querySelector('.grid.sm\\:grid-cols-2.lg\\:grid-cols-3');
+            if (candidatesContainer) {
+                observer.observe(candidatesContainer, { childList: true, subtree: true });
+            }
+        });
+
+        fillSelect(gradeSelect, gradesData);
+        fillSelect(sectionSelect, sectionsData);
+        gradeSelect.addEventListener('change', loadStudents);
+        sectionSelect.addEventListener('change', loadStudents);
+        studentSelect.addEventListener('change', checkDuplicateStudent);
+        })();
+        document.addEventListener('click', function(e){
+            if (e.target.closest('.js-edit-candidate')){
+                var btn = e.target.closest('.js-edit-candidate');
+                var id = btn.getAttribute('data-candidate-id');
+                var el = document.getElementById('edit-form-' + id);
+                if (el){ el.classList.remove('hidden'); }
+            }
+            if (e.target.closest('.js-close-edit')){
+                var closeBtn = e.target.closest('.js-close-edit');
+                var cid = closeBtn.getAttribute('data-candidate-id');
+                var el2 = document.getElementById('edit-form-' + cid);
+                if (el2){ el2.classList.add('hidden'); }
+            }
+        });
+        
+        // دالة لتحديث المنطقة في تقرير الطباعة العادي
+        function updatePrintRegion() {
+            try {
+                const schoolRegionDataElement = document.querySelector('[data-school-region]');
+                const printRegionElement = document.getElementById('print-region');
+                const printRegionDetailedElement = document.getElementById('print-region-detailed');
+                
+                if (schoolRegionDataElement && printRegionElement) {
+                    printRegionElement.textContent = schoolRegionDataElement.dataset.schoolRegion;
+                }
+                if (schoolRegionDataElement && printRegionDetailedElement) {
+                    printRegionDetailedElement.textContent = schoolRegionDataElement.dataset.schoolRegion;
+                }
+            } catch (e) {
+                console.log('لا يمكن تحديث المنطقة في التقرير:', e);
+            }
+        }
+        
+        // تحديث المنطقة عند الطباعة
+        window.addEventListener('beforeprint', updatePrintRegion);
+        
+        // دالة محسنة لتأكيد مسح الانتخابات
+        function confirmResetElections() {
+            const message = '⚠️ تحذير: سيتم مسح جميع بيانات الانتخابات\n\n' +
+                          '• جميع المرشحين\n' +
+                          '• جميع الأصوات\n' +
+                          '• جميع دورات الانتخابات\n\n' +
+                          'هذا الإجراء لا يمكن التراجع عنه!\n\n' +
+                          'سيتم إنشاء دورة انتخابية جديدة فارغة تلقائياً.\n\n' +
+                          'هل أنت متأكد من المتابعة؟';
+            
+            return confirm(message);
+        }
+        
+        function printDetailedReport(){
+            // جلب بيانات الإعدادات من الصفحة
+            let schoolSettings = null;
+            try {
+                const schoolNameDataElement = document.querySelector('[data-school-name]');
+                const schoolLogoDataElement = document.querySelector('[data-school-logo]');
+                const schoolRegionDataElement = document.querySelector('[data-school-region]');
+                
+                if (schoolNameDataElement || schoolLogoDataElement || schoolRegionDataElement) {
+                    schoolSettings = {
+                        school_name: schoolNameDataElement ? schoolNameDataElement.dataset.schoolName : 'مدرسة ثانوية الواحة بنين',
+                        school_logo: schoolLogoDataElement ? schoolLogoDataElement.dataset.schoolLogo : null,
+                        school_region: schoolRegionDataElement ? schoolRegionDataElement.dataset.schoolRegion : 'منطقة الجهراء التعليمية'
+                    };
+                }
+            } catch (e) {
+                console.log('لا يمكن جلب بيانات الإعدادات:', e);
+                schoolSettings = {
+                    school_name: 'مدرسة ثانوية الواحة بنين',
+                    school_region: 'منطقة الجهراء التعليمية'
+                };
+            }
+            
+            var w = window.open('', '_blank');
+            var head = '<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير تفصيلي</title>' +
+                '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">' +
+                '<style>@page{size:A4 portrait;margin:8mm}body{font-family:\'Cairo\',Arial,sans-serif;margin:0;padding:12px;color:#111}' +
+                'h1{font-size:18px;margin:10px 0;text-align:center}h2{font-size:16px;margin:12px 0 6px}' +
+                'table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #ddd;padding:6px;text-align:center;font-size:12px}th{background:#f3f4f6}</style></head><body>';
+            var content = document.getElementById('print-report-detailed');
+            var body = content ? content.innerHTML : '';
+            
+            // استبدال النص الثابت بقيمة المنطقة من الإعدادات
+            if (schoolSettings && schoolSettings.school_region) {
+                body = body.replace(/منطقة الجهراء التعليمية/g, schoolSettings.school_region);
+            }
+            if (schoolSettings && schoolSettings.school_name) {
+                body = body.replace(/مدرسة ثانوية الواحة بنين/g, schoolSettings.school_name);
+            }
+            
+            var tail = '</body></html>';
+            w.document.open();
+            w.document.write(head + body + tail);
+            w.document.close();
+            w.focus();
+            setTimeout(function(){ try{ w.print(); }catch(e){} }, 300);
+        }
+    </script>
+</body>
+</html>
+
+

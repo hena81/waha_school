@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرئيسية - الطالب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom Animations and Effects */
+        @keyframes fade-in-up {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fade-in-up 1s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animation-delay-100 { animation-delay: 0.1s; }
+        .animation-delay-200 { animation-delay: 0.2s; }
+        .animation-delay-300 { animation-delay: 0.3s; }
+        .animation-delay-400 { animation-delay: 0.4s; }
+        .animation-delay-500 { animation-delay: 0.5s; }
+        .animation-delay-600 { animation-delay: 0.6s; }
+        .animation-delay-700 { animation-delay: 0.7s; }
+        .animation-delay-800 { animation-delay: 0.8s; }
+        
+        /* Typing Effect */
+        @keyframes typing {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: white; }
+        }
+        
+        .typing-text {
+            display: inline-block;
+            overflow: visible;
+            white-space: nowrap;
+            border-right: 3px solid white;
+            animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+            line-height: 1.2;
+            padding: 0.1em 0;
+        }
+
+        /* Enhanced Button Styles */
+        .cta-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        /* Enhanced Hover Effects */
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+        }
+        
+        /* Glass Morphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .typing-text {
+                animation: none;
+                border-right: none;
+            }
+        }
+        
+        /* Fix for Arabic Text Clipping */
+        .overflow-visible {
+            overflow: visible !important;
+        }
+        
+        /* Enhanced Arabic Typography */
+        h1, h2, h3, h4, h5, h6 {
+            line-height: 1.4 !important;
+            padding: 0.1em 0 !important;
+        }
+        
+        /* Ensure Arabic text displays properly */
+        .arabic-text {
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "liga" 1, "kern" 1;
+        }
+        
+        /* Mobile Menu Animation */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile Menu Positioning */
+        #mobile-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Ensure header container is relative for mobile menu positioning */
+        #header-container {
+            position: relative;
+        }
+        
+        /* Responsive Typography for Hero Section */
+        @media (max-width: 640px) {
+            .typing-text {
+                font-size: 1.875rem; /* text-3xl */
+                line-height: 2.25rem;
+            }
+        }
+        
+        @media (min-width: 640px) and (max-width: 768px) {
+            .typing-text {
+                font-size: 2.25rem; /* text-4xl */
+                line-height: 2.5rem;
+            }
+        }
+        
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .typing-text {
+                font-size: 3rem; /* text-5xl */
+                line-height: 1;
+            }
+        }
+        
+        @media (min-width: 1024px) and (max-width: 1280px) {
+            .typing-text {
+                font-size: 3.75rem; /* text-6xl */
+                line-height: 1;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .typing-text {
+                font-size: 4.5rem; /* text-7xl */
+                line-height: 1;
+            }
+        }
+
+        /* Responsive Button Utilities */
+        .btn-circular {
+            transition: all 0.3s ease;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        /* Mobile First Approach for Circular Buttons */
+        .btn-circular {
+            width: 120px;
+            height: 120px;
+            font-size: 0.875rem; /* text-sm */
+        }
+
+        @media (min-width: 480px) {
+            .btn-circular {
+                width: 128px;
+                height: 128px;
+                font-size: 1rem; /* text-base */
+            }
+        }
+
+        @media (min-width: 640px) {
+            .btn-circular {
+                width: 140px;
+                height: 140px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .btn-circular {
+                width: 148px;
+                height: 148px;
+                font-size: 1.125rem; /* text-lg */
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .btn-circular {
+                width: 160px;
+                height: 160px;
+                font-size: 1.125rem;
+            }
+        }
+
+        /* Responsive Icon Sizing */
+        .btn-circular svg {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        @media (min-width: 640px) {
+            .btn-circular svg {
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .btn-circular svg {
+                width: 3rem;
+                height: 3rem;
+            }
+        }
+
+        /* Responsive Spacing Utilities */
+        .responsive-gap {
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .responsive-gap {
+                gap: 1.5rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .responsive-gap {
+                gap: 2rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-gap {
+                gap: 3rem;
+            }
+        }
+
+        /* Responsive Container */
+        .responsive-container {
+            padding: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .responsive-container {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-container {
+                padding: 2rem;
+            }
+        }
+
+        /* Notification Cards Responsive */
+        .notification-card {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .notification-card {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        /* Touch-friendly targets */
+        @media (hover: none) {
+            .btn-circular {
+                min-width: 48px;
+                min-height: 48px;
+            }
+            
+            button, a {
+                min-height: 48px;
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        /* Enhanced Mobile Menu */
+        @media (max-width: 767px) {
+            #mobile-menu a {
+                padding: 0.75rem 1rem;
+                min-height: 48px;
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        /* Student name animation setup */
+        .hero-section h2 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hide student name initially on larger screens for typing effect */
+        @media (min-width: 769px) {
+            .hero-section h2 {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+        
+        /* Responsive Grid Layout for Buttons */
+        @media (max-width: 1023px) {
+            .grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+		@media (prefers-reduced-motion: reduce) {
+			.animate-fade-in-up,
+			.typing-text,
+			.btn-circular,
+			.hover-glow {
+				animation: none !important;
+				transition: none !important;
+			}
+			.typing-text { border-right: none !important; }
+		}
+
+		/* Ensure perfect circular buttons on all sizes */
+		.btn-circular { aspect-ratio: 1 / 1; }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen">
+    <!-- Combined Header and Hero Section -->
+    <section class="relative bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 overflow-hidden">
+        <!-- Static Gradient Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900"></div>
+        
+        <!-- Overlay for Text Clarity -->
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
+        
+                 <!-- Header Navigation -->
+         <div class="relative z-20 max-w-7xl mx-auto px-3 sm:px-4 lg:px-8" id="header-container">
+            <div class="flex items-center justify-between h-28 sm:h-32 md:h-36 lg:h-40">
+                <div class="flex items-center flex-shrink-0">
+                    {% if school_settings and school_settings.school_logo %}
+                        <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-16 sm:h-20 md:h-24 lg:h-28 xl:h-32 w-auto drop-shadow-lg object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                    {% else %}
+                        <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-16 sm:h-20 md:h-24 lg:h-28 xl:h-32 w-auto drop-shadow-lg object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 15vw">
+                    {% endif %}
+                </div>
+                <div class="flex-1 flex justify-center px-2 sm:px-4">
+                    <span class="text-sm sm:text-base md:text-xl lg:text-2xl xl:text-3xl font-extrabold text-yellow-400 tracking-wide font-['Cairo','Noto Kufi Arabic',sans-serif] select-none text-center leading-tight">
+                        {% if school_settings and school_settings.school_name %}
+                            {{ school_settings.school_name }}
+                        {% else %}
+                            سجل بيانات المدرسة من الاعدادات
+                        {% endif %}
+                    </span>
+                </div>
+                <!-- Navigation Links -->
+                <div class="flex items-center space-x-1 space-x-reverse mr-4">
+                    <a href="/student_change_password" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تغيير كلمة المرور">
+                        <i class="fas fa-key text-xl"></i>
+                    </a>
+                    <a href="/student_logout" class="px-3 py-2 rounded-md text-base font-medium text-white/90 hover:text-yellow-400 hover:bg-white/5 transition" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt text-xl"></i>
+                    </a>
+                </div>
+             </div>
+             
+
+         </div>
+         
+         <!-- Hero Content -->
+        <div class="hero-section relative z-10 container mx-auto px-4 sm:px-6 flex flex-col justify-center items-center text-center pb-16 sm:pb-24 lg:pb-32">
+            <!-- Main Title with Typing Effect -->
+            <div class="mb-6 sm:mb-8 mt-8 sm:mt-12 lg:mt-16">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-extrabold text-white drop-shadow-2xl leading-tight sm:leading-relaxed animate-fade-in-up animation-delay-200 overflow-visible mb-3 sm:mb-4">
+                    <span class="typing-text">مرحباً</span>
+                </h1>
+                <h2 class="text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl 2xl:text-5xl font-bold text-white/95 drop-shadow-lg animate-fade-in-up animation-delay-400 overflow-visible">
+                    {{ student.name }}
+                </h2>
+            </div>
+            
+            <!-- Subtitle -->
+            <p class="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-3xl mb-6 sm:mb-8 max-w-2xl lg:max-w-4xl text-white/90 drop-shadow-lg leading-relaxed animate-fade-in-up animation-delay-400 px-2">
+                مرحباً بك في صفحة الطالب
+            </p>
+        </div>
+     </section>
+
+    <div class="container mx-auto responsive-container pt-8 sm:pt-12 pb-16 sm:pb-32">
+        
+        <!-- تنبيه الاستفسارات غير المقروءة -->
+        {% if unread_inquiries_count and unread_inquiries_count > 0 %}
+        <div class="notification-card w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                        </svg>
+                    </div>
+                    <div class="mr-3">
+                        <h3 class="text-sm font-medium text-red-800">تنبيه جديد!</h3>
+                        <div class="mt-1 text-sm text-red-700">
+                            <p>لديك {{ unread_inquiries_count }} استفسار تم الرد عليه ولم تقرأه بعد.</p>
+                        </div>
+                    </div>
+                    <div class="mr-auto">
+                        <a href="/student_inquiries" class="inline-flex items-center px-3 sm:px-4 py-2 sm:py-2.5 border border-transparent text-xs sm:text-sm font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors min-h-[44px]">
+                            عرض الاستفسارات
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- تنبيهات نجوم المدرسة -->
+        {% if unread_notifications and unread_notifications|length > 0 %}
+        <div class="notification-card w-full max-w-sm sm:max-w-lg lg:max-w-2xl mx-auto" data-notifications-section>
+            <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 rounded-lg p-4 sm:p-6 shadow-sm">
+                <div class="flex items-center mb-3">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                        </svg>
+                    </div>
+                    <div class="mr-3">
+                        <h3 class="text-lg font-bold text-yellow-800">🎉 تنبيهات نجوم المدرسة!</h3>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    {% for notification in unread_notifications %}
+                    <div class="bg-white rounded-lg p-3 border border-yellow-200 notification-item" data-notification-id="{{ notification.id }}">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-yellow-800 text-sm mb-1">{{ notification.title }}</h4>
+                                <p class="text-gray-700 text-sm whitespace-pre-line">{{ notification.message }}</p>
+                                <div class="text-xs text-gray-500 mt-2">{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                            </div>
+                            <div class="mr-3">
+                                <button onclick="markNotificationRead({{ notification.id }}, this)" class="text-yellow-600 hover:text-yellow-800 text-sm font-medium px-2 py-1 min-h-[44px] rounded transition-colors">
+                                    ✓ تم
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <a href="/stars" class="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 border border-transparent text-sm sm:text-base font-medium rounded-md text-yellow-700 bg-yellow-100 hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition-colors min-h-[44px]">
+                        🏆 عرض نجوم المدرسة
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-0.5 lg:gap-1 gap-y-4 lg:gap-y-6 justify-items-center max-w-6xl mx-auto mt-8 sm:mt-12">
+            <!-- زر سجل الغياب -->
+            <a href="/student_attendance" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-red-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-red-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                <span class="text-red-700 font-bold text-center leading-tight">سجل<br>الغياب</span>
+            </a>
+            <!-- زر الفصل -->
+            <a href="/student_class" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-purple-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-purple-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <span class="text-purple-700 font-bold text-center leading-tight">حالات<br>الفصل</span>
+            </a>
+            <!-- زر التعهد -->
+            <a href="/student_pledges" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-fuchsia-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-fuchsia-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m2-3h-6a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V9l-4-4z"/>
+                </svg>
+                <span class="text-fuchsia-700 font-bold text-center leading-tight">حالات<br>التعهد</span>
+            </a>
+              <!-- زر الاستدعاء -->
+            <a href="/student_summons" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-cyan-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-cyan-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h10m-9 8h8a2 2 0 002-2V6a2 2 0 00-2-2H9l-2 2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <span class="text-cyan-700 font-bold text-center leading-tight">حالات<br>الاستدعاء</span>
+            </a>
+            <!-- زر الإيجابيات -->
+            <a href="/student/positives" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-emerald-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-emerald-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m0 0l-4 4m4-4H7m10 11a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-emerald-700 font-bold text-center leading-tight">الإيجابيات</span>
+            </a>
+          
+            <!-- زر السلبيات -->
+            <a href="/student/negatives" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-rose-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-rose-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-4.553a1.5 1.5 0 10-2.121-2.121L12.879 7.879M9 14l-4.553 4.553a1.5 1.5 0 102.121 2.121L11.121 16.121M13.5 6.5l-7 7"/></svg>
+                <span class="text-rose-700 font-bold text-center leading-tight">السلبيات</span>
+            </a>
+           
+            <!-- زر رقم الجلوس -->
+            <a href="/student_seat" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-green-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-green-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a4 4 0 014-4h2a4 4 0 014 4v2M9 17H7a4 4 0 01-4-4V7a4 4 0 014-4h10a4 4 0 014 4v6a4 4 0 01-4 4h-2M9 17v2a4 4 0 004 4h2a4 4 0 004-4v-2"/></svg>
+                <span class="text-green-700 font-bold text-center leading-tight">رقم الجلوس</span>
+            </a>
+            <!-- زر المواد التعليمية -->
+            <a href="/student_materials" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-purple-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-purple-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span class="text-purple-700 font-bold text-center leading-tight">المواد<br>التعليمية</span>
+            </a>
+            <!-- زر الاستفسارات والشكاوى -->
+            {% if student_inquiries_enabled == '1' %}
+            <a href="/student_inquiries" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-orange-100 hover:scale-105 hover:shadow-xl transition-all duration-300 relative">
+                <svg class="text-orange-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-orange-700 font-bold text-center leading-tight">استفسارات<br>وشكاوى</span>
+                {% if unread_inquiries_count and unread_inquiries_count > 0 %}
+                <div class="absolute -top-1 sm:-top-2 -right-1 sm:-right-2 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 sm:h-8 sm:w-8 flex items-center justify-center min-w-[24px] min-h-[24px]">
+                    {{ unread_inquiries_count }}
+                </div>
+                {% endif %}
+            </a>
+            {% else %}
+            <div class="btn-circular flex flex-col items-center justify-center bg-gray-100 rounded-full shadow-lg opacity-50 cursor-not-allowed relative">
+                <svg class="text-gray-400 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-gray-500 font-bold text-center leading-tight">استفسارات<br>وشكاوى</span>
+                <div class="absolute -top-1 sm:-top-2 -right-1 sm:-right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 sm:h-6 sm:w-6 flex items-center justify-center min-w-[20px] min-h-[20px]">
+                    <i class="fas fa-lock text-xs"></i>
+                </div>
+            </div>
+            {% endif %}
+             <!-- زر نجوم المدرسة -->
+             <a href="/stars" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-amber-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-amber-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                <span class="text-amber-700 font-bold text-center leading-tight">نجوم<br>المدرسة</span>
+            </a>
+            <!-- زر انتخابات مجلس الطلبة -->
+            <a href="/student/elections" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-sky-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-sky-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-sky-700 font-bold text-center leading-tight">انتخابات<br>مجلس الطلبة</span>
+            </a>
+            <!-- زر الأخبار -->
+            <a href="/news_all" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-blue-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-blue-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                <span class="text-blue-700 font-bold text-center leading-tight">الأخبار</span>
+            </a>
+            <!-- زر التقويم المدرسي -->
+            <a href="/calendar" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-indigo-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-indigo-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="text-indigo-700 font-bold text-center leading-tight">التقويم<br>المدرسي</span>
+            </a>
+            <!-- زر معرض الأنشطة -->
+            <a href="/activities" class="btn-circular flex flex-col items-center justify-center bg-white rounded-full shadow-lg hover:bg-teal-100 hover:scale-105 hover:shadow-xl transition-all duration-300">
+                <svg class="text-teal-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2z"/></svg>
+                <span class="text-teal-700 font-bold text-center leading-tight">معرض<br>الأنشطة</span>
+            </a>
+            
+            
+        </div>
+    </div>
+    
+    <script>
+
+        
+        // دالة تحديث حالة قراءة التنبيه
+        async function markNotificationRead(notificationId, buttonElement) {
+            try {
+                const response = await fetch(`/student/notification/read/${notificationId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // إخفاء التنبيه
+                    const notificationItem = buttonElement.closest('.notification-item');
+                    if (notificationItem) {
+                        notificationItem.style.opacity = '0.5';
+                        notificationItem.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            notificationItem.remove();
+                            
+                            // إخفاء قسم التنبيهات إذا لم يتبق أي تنبيهات
+                            const notificationsContainer = document.querySelector('.notification-item');
+                            if (!notificationsContainer) {
+                                const notificationsSection = document.querySelector('[data-notifications-section]');
+                                if (notificationsSection) {
+                                    notificationsSection.style.display = 'none';
+                                }
+                            }
+                        }, 300);
+                    }
+                } else {
+                    alert('حدث خطأ في تحديث التنبيه: ' + data.message);
+                }
+            } catch (error) {
+                console.error('خطأ في تحديث التنبيه:', error);
+                alert('حدث خطأ في تحديث التنبيه');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            // Typing Effect Enhancement
+            const typingText = document.querySelector('.typing-text');
+            if (typingText && window.innerWidth > 768) {
+                const text = typingText.textContent;
+                typingText.textContent = '';
+                let i = 0;
+                
+                function typeWriter() {
+                    if (i < text.length) {
+                        typingText.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 150);
+                    } else {
+                        // After typing is complete, show student name with a fade-in effect
+                        setTimeout(() => {
+                            const studentName = document.querySelector('.hero-section h2');
+                            if (studentName) {
+                                studentName.style.transition = 'all 0.8s ease';
+                                studentName.style.opacity = '1';
+                                studentName.style.transform = 'translateY(0)';
+                            }
+                        }, 300);
+                    }
+                }
+                
+                // Start typing after a delay
+                setTimeout(typeWriter, 500);
+            }
+        });
+    </script>
+</body>
+</html> 
+<script src="/assets/js/ui-enhancements.js"></script>

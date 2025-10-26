@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة استبيان نجوم المدرسة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Base responsive settings */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        /* Responsive font sizes */
+        @media (max-width: 320px) {
+            html { font-size: 14px; }
+        }
+
+        @media (min-width: 321px) and (max-width: 480px) {
+            html { font-size: 15px; }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            html { font-size: 16px; }
+        }
+
+        @media (min-width: 769px) {
+            html { font-size: 17px; }
+        }
+
+        /* Typing effect - responsive */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .typing-text {
+            border-right: 2px solid #fbbf24;
+            white-space: nowrap;
+            font-size: 1.5rem;
+            line-height: 1.2;
+        }
+
+        @media (min-width: 768px) {
+            .typing-text {
+                border-right: 3px solid #fbbf24;
+                font-size: 2rem;
+                line-height: 1.1;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .typing-text {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* CTA Button - responsive */
+        .cta-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1.5rem;
+            min-height: 44px; /* Touch target */
+        }
+
+        @media (min-width: 640px) {
+            .cta-button {
+                font-size: 1rem;
+                padding: 1rem 2rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .cta-button {
+                font-size: 1.125rem;
+                padding: 1rem 2rem;
+            }
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Touch devices adjustments */
+        @media (hover: none) {
+            .cta-button:hover {
+                transform: none;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Card Hover Effects - responsive */
+        .stats-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            min-height: 100px;
+            padding: 0.75rem;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Touch devices - reduce hover effects */
+        @media (hover: none) {
+            .stats-card:hover {
+                transform: translateY(-2px) scale(1.01);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            }
+        }
+
+        /* Extra small devices (phones, up to 480px) */
+        @media (max-width: 480px) {
+            .stats-card {
+                min-height: 90px;
+                padding: 0.5rem;
+            }
+            
+            .stats-card h3 {
+                font-size: 1rem;
+                line-height: 1.25rem;
+                margin-bottom: 0.25rem;
+            }
+            
+            .stats-card p {
+                font-size: 0.625rem;
+                line-height: 0.875rem;
+            }
+            
+            .stats-card i {
+                font-size: 1.25rem;
+                margin-bottom: 0.25rem;
+            }
+        }
+
+        /* Small devices (phones, 481px to 640px) */
+        @media (min-width: 481px) and (max-width: 640px) {
+            .stats-card {
+                min-height: 110px;
+                padding: 0.75rem;
+            }
+            
+            .stats-card h3 {
+                font-size: 1.125rem;
+                line-height: 1.375rem;
+            }
+            
+            .stats-card p {
+                font-size: 0.75rem;
+                line-height: 1rem;
+            }
+            
+            .stats-card i {
+                font-size: 1.375rem;
+                margin-bottom: 0.375rem;
+            }
+        }
+
+        /* Medium devices (tablets, 641px to 1024px) */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .stats-card {
+                min-height: 130px;
+                padding: 1rem;
+            }
+            
+            .stats-card h3 {
+                font-size: 1.25rem;
+                line-height: 1.5rem;
+            }
+            
+            .stats-card p {
+                font-size: 0.875rem;
+                line-height: 1.125rem;
+            }
+            
+            .stats-card i {
+                font-size: 1.5rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        /* Large devices (desktops, 1025px and up) */
+        @media (min-width: 1025px) {
+            .stats-card {
+                min-height: 150px;
+                padding: 1.5rem;
+            }
+            
+            .stats-card h3 {
+                font-size: 1.5rem;
+                line-height: 1.75rem;
+            }
+            
+            .stats-card p {
+                font-size: 1rem;
+                line-height: 1.25rem;
+            }
+            
+            .stats-card i {
+                font-size: 1.75rem;
+                margin-bottom: 0.75rem;
+            }
+        }
+
+        /* Clear all button - responsive */
+        .clear-all-btn {
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
+            font-size: 0.875rem;
+            padding: 0.75rem 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .clear-all-btn {
+                font-size: 1rem;
+                padding: 0.75rem 1.5rem;
+            }
+        }
+
+        .clear-all-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .clear-all-btn:hover::before {
+            left: 100%;
+        }
+
+        .clear-all-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Touch devices - better touch targets */
+        @media (hover: none) {
+            .clear-all-btn {
+                min-height: 48px;
+                padding: 0.875rem 1.25rem;
+            }
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .stats-card:hover::before {
+            left: 100%;
+        }
+
+        /* تأثير النبض */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* تأثير العد المتدرج */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .count-animation {
+            animation: countUp 0.8s ease-out;
+        }
+
+        /* تأثير التوهج */
+        .stats-card:hover i {
+            animation: glow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+            to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 255, 255, 0.6); }
+        }
+
+        /* Tab styles - responsive */
+        .tab-button {
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
+            font-size: 0.875rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 640px) {
+            .tab-button {
+                font-size: 1rem;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.75rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .tab-button {
+                font-size: 1.125rem;
+                padding: 1rem 1.5rem;
+            }
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #fbbf24;
+        }
+
+        /* Touch devices - better spacing */
+        @media (hover: none) {
+            .tab-button {
+                min-height: 48px;
+                margin: 0.125rem;
+            }
+        }
+
+        /* Student card styles - responsive */
+        .student-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            padding: 1rem;
+            border-radius: 0.75rem;
+        }
+
+        .student-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.25);
+            transform: translateY(-3px);
+        }
+
+        /* Touch devices adjustments */
+        @media (hover: none) {
+            .student-card:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            }
+        }
+
+        /* Student photo - responsive sizes */
+        .student-photo {
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #667eea;
+            width: 50px;
+            height: 50px;
+        }
+
+        @media (min-width: 480px) {
+            .student-photo {
+                width: 60px;
+                height: 60px;
+                border: 3px solid #667eea;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .student-photo {
+                width: 70px;
+                height: 70px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .student-photo {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+
+
+        /* Progress bar styles */
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 0.5rem;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* File upload area */
+        .file-upload-area {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: #667eea;
+            background-color: #f7fafc;
+        }
+
+        .file-upload-area.dragover {
+            border-color: #667eea;
+            background-color: #ebf4ff;
+        }
+
+        /* Poll group toggle styles */
+        .poll-group-header {
+            transition: all 0.3s ease;
+        }
+
+        .poll-group-header:hover {
+            transform: translateY(-1px);
+        }
+
+        .poll-group-content {
+            transition: all 0.3s ease;
+        }
+        
+        /* Poll title items - responsive */
+        .poll-title-item {
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease-in-out;
+            background: white;
+            min-height: 44px;
+            padding: 0.75rem;
+        }
+
+        @media (min-width: 640px) {
+            .poll-title-item {
+                padding: 1rem;
+                min-height: auto;
+            }
+        }
+        
+        .poll-title-item:hover {
+            transform: translateY(-1px);
+            border-color: #d1d5db;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Touch devices */
+        @media (hover: none) {
+            .poll-title-item {
+                min-height: 48px;
+                padding: 1rem;
+            }
+            
+            .poll-title-item:hover {
+                transform: none;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+        }
+        
+        .poll-title-item.ring-2 {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+
+        @media (min-width: 640px) {
+            .poll-title-item.ring-2 {
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+        }
+        
+        /* Responsive spacing for Arabic */
+        .space-x-reverse > * + * {
+            margin-right: 0.5rem;
+            margin-left: 0;
+        }
+
+        @media (min-width: 640px) {
+            .space-x-reverse > * + * {
+                margin-right: 0.75rem;
+            }
+        }
+
+        /* Additional responsive utilities */
+        .responsive-grid {
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 640px) {
+            .responsive-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .responsive-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .responsive-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Form elements responsive */
+        .form-input {
+            font-size: 1rem;
+            padding: 0.75rem;
+            min-height: 44px;
+        }
+
+        @media (hover: none) {
+            .form-input {
+                font-size: 1.125rem;
+                padding: 0.875rem;
+                min-height: 48px;
+            }
+        }
+
+        /* Button responsive base class */
+        .btn-responsive {
+            min-height: 44px;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        @media (min-width: 640px) {
+            .btn-responsive {
+                font-size: 1rem;
+                padding: 0.875rem 1.75rem;
+                border-radius: 0.75rem;
+            }
+        }
+
+        @media (hover: none) {
+            .btn-responsive {
+                min-height: 48px;
+                padding: 1rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-purple-50 to-blue-100 min-h-screen">
+    <!-- Header & Hero Section -->
+    <section class="relative bg-gradient-to-br from-gray-900 via-purple-900 to-indigo-900 text-white overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 bg-black/20"></div>
+        
+        <!-- Header Navigation -->
+        <div class="relative z-20">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
+                <div class="flex items-center justify-between h-20 sm:h-24 md:h-32 lg:h-36">
+                    <!-- Right: Logo -->
+                    <div class="flex items-center flex-shrink-0">
+                        {% if school_settings and school_settings.school_logo %}
+                            <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-12 sm:h-16 md:h-20 lg:h-24 xl:h-28 w-auto">
+                        {% else %}
+                            <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-12 sm:h-16 md:h-20 lg:h-24 xl:h-28 w-auto">
+                        {% endif %}
+                    </div>
+                    <!-- Center: School Name (always visible) -->
+                    <div class="flex-1 flex justify-center px-2">
+                        <span class="text-sm sm:text-lg md:text-2xl lg:text-3xl font-extrabold text-yellow-400 tracking-wide font-['Cairo','Noto Kufi Arabic',sans-serif] select-none text-center leading-tight">
+                            {% if school_settings and school_settings.school_name %}
+                                {{ school_settings.school_name }}
+                            {% else %}
+                                سجل بيانات المدرسة من الاعدادات
+                            {% endif %}
+                        </span>
+                    </div>
+                    <!-- Left: Navigation -->
+                    <div class="flex items-center">
+                        <!-- Desktop Nav -->
+                        <nav class="hidden lg:flex items-center space-x-1 space-x-reverse mr-2">
+                            <a href="/admin" class="bg-white/10 text-white hover:text-yellow-400 hover:bg-white/20 transition border-0 px-2 py-1 rounded" title="لوحة التحكم">
+                                <i class="fas fa-home text-lg"></i>
+                            </a>
+                            <a href="/logout" class="bg-white/10 text-white hover:text-yellow-400 hover:bg-white/20 transition border-0 px-2 py-1 rounded" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-lg"></i>
+                            </a>
+                        </nav>
+                        <!-- Mobile Nav -->
+                        <nav class="lg:hidden flex items-center space-x-1 space-x-reverse mr-2">
+                            <a href="/admin" class="bg-white/10 text-white hover:text-yellow-400 hover:bg-white/20 transition border-0 px-2 py-1 rounded" title="لوحة التحكم">
+                                <i class="fas fa-home text-lg"></i>
+                            </a>
+                            <a href="/logout" class="bg-white/10 text-white hover:text-yellow-400 hover:bg-white/20 transition border-0 px-2 py-1 rounded" title="تسجيل الخروج">
+                                <i class="fas fa-sign-out-alt text-lg"></i>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Hero Content -->
+        <div class="relative z-10 pb-16 sm:pb-20 md:pb-24 lg:pb-32">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 pt-8 sm:pt-12 md:pt-16 lg:pt-20">
+                <div class="text-center">
+                    <h1 class="typing-text font-bold mb-4 sm:mb-6 md:mb-8 mt-4 sm:mt-8 md:mt-12 lg:mt-16">
+                        إدارة استبيان نجوم المدرسة
+                    </h1>
+                    <p class="text-sm sm:text-base md:text-lg lg:text-xl text-white/80 mb-6 sm:mb-8 max-w-3xl mx-auto leading-relaxed px-2">
+                        إنشاء وإدارة دورات التصويت لاختيار نجوم المدرسة ومتابعة النتائج
+                    </p>
+                    <div class="flex justify-center px-4">
+                        <button onclick="openTab('create-poll')" class="cta-button bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 font-bold shadow-lg hover:shadow-xl transition-all duration-300 inline-flex items-center gap-2">
+                            <i class="fas fa-poll text-sm sm:text-base"></i>
+                            <span class="hidden sm:inline">إنشاء دورة تصويت جديدة</span>
+                            <span class="sm:hidden">إنشاء دورة جديدة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- أيقونة الرئيسية -->
+    <div class="fixed left-2 sm:left-4 top-1/2 transform -translate-y-1/2 z-50">
+        <a href="/admin" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 p-2 sm:p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110 hover:shadow-xl min-w-[44px] min-h-[44px] flex items-center justify-center">
+            <i class="fas fa-home text-base sm:text-xl"></i>
+        </a>
+    </div>
+    
+    <!-- بيانات الإعدادات المخفية للتقرير -->
+    <div style="display: none;">
+        <div data-school-name="{{ school_settings.school_name if school_settings and school_settings.school_name else 'اسم المدرسة' }}"></div>
+        <div data-school-logo="{{ school_settings.school_logo if school_settings and school_settings.school_logo else '' }}"></div>
+        <div data-school-region="{{ school_settings.school_region if school_settings and school_settings.school_region else 'منطقة الجهراء التعليمية' }}"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-3 sm:px-4 lg:px-8 py-4 sm:py-6 lg:py-8">
+        <!-- Tab Navigation -->
+        <div class="flex flex-col sm:flex-row sm:flex-wrap justify-center mb-6 sm:mb-8 bg-white rounded-xl shadow-lg p-2 sm:p-3 lg:p-4 gap-2 sm:gap-1">
+            <button onclick="openTab('create-poll')" id="tab-create-poll" class="tab-button active flex-1 sm:flex-none">
+                <i class="fas fa-plus-circle ml-1 sm:ml-2 text-sm sm:text-base"></i>
+                <span class="text-sm sm:text-base">إنشاء دورة تصويت</span>
+            </button>
+            <button onclick="openTab('active-polls')" id="tab-active-polls" class="tab-button flex-1 sm:flex-none">
+                <i class="fas fa-vote-yea ml-1 sm:ml-2 text-sm sm:text-base"></i>
+                <span class="text-sm sm:text-base">دورات التصويت </span>
+            </button>
+            <button onclick="openTab('view-results')" id="tab-view-results" class="tab-button flex-1 sm:flex-none">
+                <i class="fas fa-chart-bar ml-1 sm:ml-2 text-sm sm:text-base"></i>
+                <span class="text-sm sm:text-base">النتائج والإحصائيات</span>
+            </button>
+        </div>
+
+        <!-- Tab Content: إنشاء دورة تصويت -->
+        <div id="content-create-poll" class="tab-content">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg p-4 sm:p-6 lg:p-8">
+                    <h2 class="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-bold text-gray-800 mb-4 sm:mb-6 text-center">
+                        <i class="fas fa-poll text-purple-600 ml-2 sm:ml-3"></i>
+                        إنشاء دورة تصويت جديدة
+                    </h2>
+                    
+                    <form method="POST" action="#" class="space-y-4 sm:space-y-6" onsubmit="handleCreatePoll(event)">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2 text-sm sm:text-base">
+                                    <i class="fas fa-star text-yellow-500 ml-1"></i>
+                                    عنوان الدورة
+                                </label>
+                                <select name="poll_title" id="pollTitleSelect" required onchange="toggleCustomTitle()" class="form-input w-full border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 transition-colors">
+                                    <option value="">اختر عنوان الدورة</option>
+                                    {% for title in poll_titles %}
+                                        <option value="{{ title }}" 
+                                                {% if form_data.keep_title == title %}selected{% endif %}>
+                                            {{ title }}
+                                        </option>
+                                    {% endfor %}
+                                    <option value="__custom__">أخرى... (إدخال عنوان مخصص)</option>
+                                </select>
+                                <input type="text" name="custom_poll_title" id="customTitleInput" placeholder="أدخل عنوان مخصص..." 
+                                       class="form-input w-full border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 transition-colors mt-2 hidden"
+                                       {% if form_data.keep_title and form_data.keep_title not in poll_titles %}value="{{ form_data.keep_title }}"{% endif %}>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2 text-sm sm:text-base">الصف الدراسي</label>
+                                <select name="grade" required class="form-input w-full border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 transition-colors">
+                                    <option value="">اختر الصف</option>
+                                    <option value="10">10</option>
+                                    <option value="11 أدبي">11 أدبي</option>
+                                    <option value="11 علمي">11 علمي</option>
+                                    <option value="12 أدبي">12 أدبي</option>
+                                    <option value="12 علمي">12 علمي</option>
+                                    <option value="أفضل فصل">أفضل فصل</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2 text-sm sm:text-base">تاريخ بداية التصويت</label>
+                                <input name="start_date" type="datetime-local" required 
+                                       value="{{ form_data.keep_start if form_data.keep_start else (now + timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M') }}"
+                                       class="form-input w-full border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 transition-colors">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2 text-sm sm:text-base">تاريخ نهاية التصويت</label>
+                                <input name="end_date" type="datetime-local" required 
+                                       value="{{ form_data.keep_end if form_data.keep_end else (now + timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M') }}"
+                                       class="form-input w-full border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 transition-colors">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2 text-sm sm:text-base">وصف الدورة (اختياري)</label>
+                            <textarea name="description" rows="3" placeholder="وصف قصير عن دورة التصويت وأهدافها..."
+                                      class="form-input w-full border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500 transition-colors resize-vertical">{{ form_data.keep_description }}</textarea>
+                        </div>
+                        
+                        <div class="text-center flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+                            <button type="submit" class="btn-responsive bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 order-1 sm:order-none">
+                                <i class="fas fa-plus-circle ml-1 sm:ml-2"></i>
+                                إنشاء دورة التصويت
+                            </button>
+                            {% if form_data.keep_title %}
+                            <a href="/admin/star-survey" class="btn-responsive bg-gradient-to-r from-gray-500 to-gray-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 order-2 sm:order-none text-center">
+                                <i class="fas fa-eraser ml-1 sm:ml-2"></i>
+                                مسح النموذج
+                            </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- الدورات النشطة -->
+                <div class="mt-6 sm:mt-8 bg-white rounded-xl shadow-lg p-4 sm:p-6">
+                    <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-list text-green-600 ml-2"></i>
+                        الدورات الحالية النشطة
+                    </h3>
+                    
+                    {% if active_polls_grouped %}
+                        {% for title, polls in active_polls_grouped.items() %}
+                        <div class="mb-6 bg-gray-50 rounded-xl overflow-hidden">
+                            <div class="poll-group-header cursor-pointer hover:bg-gray-100 transition-colors" onclick="togglePollGroup('active-{{ loop.index }}')">
+                                <div class="p-6 flex justify-between items-center">
+                                    <h4 class="text-lg md:text-xl font-bold text-gray-800 flex items-center">
+                                        <i id="arrow-active-{{ loop.index }}" class="fas fa-chevron-left text-gray-500 ml-2 transition-transform duration-300"></i>
+                                        <i class="fas fa-star text-yellow-500 ml-2"></i>
+                                        {{ title }}
+                                    </h4>
+                                    <div class="flex items-center gap-2 md:gap-3">
+                                        <span class="bg-blue-600 text-white px-2 py-1 md:px-3 md:py-1 rounded-full text-xs md:text-sm font-bold">
+                                            {{ polls|length }} دورة
+                                        </span>
+                                        {% set active_count = polls|selectattr('status', 'equalto', 'active')|list|length %}
+                                        {% if active_count > 0 %}
+                                        <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+                                            <i class="fas fa-play mr-1"></i>
+                                            {{ active_count }} نشطة
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="content-active-{{ loop.index }}" class="hidden px-6 pb-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {% for poll in polls %}
+                                    {% set status = poll.get_status() %}
+                                    <div class="bg-gradient-to-r 
+                                        {% if status == 'نشطة' %}from-green-100 to-blue-100 border-green-300
+                                        {% elif status == 'قادمة' %}from-blue-100 to-purple-100 border-blue-300
+                                        {% elif status == 'منتهية' %}from-gray-100 to-red-100 border-gray-300
+                                        {% else %}from-gray-100 to-gray-200 border-gray-400
+                                        {% endif %} rounded-lg p-4 border-2">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h5 class="font-bold text-gray-800">{{ poll.grade }}</h5>
+                                            {% if status == 'نشطة' %}
+                                                <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs">
+                                                    <i class="fas fa-play mr-1"></i>نشطة
+                                                </span>
+                                            {% elif status == 'قادمة' %}
+                                                <span class="bg-blue-500 text-white px-2 py-1 rounded-full text-xs">
+                                                    <i class="fas fa-clock mr-1"></i>قادمة
+                                                </span>
+                                            {% elif status == 'منتهية' %}
+                                                <span class="bg-red-500 text-white px-2 py-1 rounded-full text-xs">
+                                                    <i class="fas fa-stop mr-1"></i>منتهية
+                                                </span>
+                                            {% else %}
+                                                <span class="bg-gray-500 text-white px-2 py-1 rounded-full text-xs">
+                                                    <i class="fas fa-pause mr-1"></i>معطلة
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="text-sm text-gray-600 mb-2">
+                                            <i class="fas fa-calendar-alt mr-1"></i>
+                                            {{ poll.start_date.strftime('%d/%m/%Y') }}
+                                        </p>
+                                        <p class="text-xs text-gray-500">{{ poll.time_remaining() }}</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                            <p class="text-gray-600">لا توجد دورات تصويت نشطة حالياً</p>
+                            <p class="text-sm text-gray-500 mt-2">قم بإنشاء دورة تصويت جديدة لبدء العمل</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Tab Content: النتائج والإحصائيات -->
+        <div id="content-view-results" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto">
+                <!-- إحصائيات سريعة -->
+                <div class="responsive-grid mb-6 sm:mb-8">
+                    <div class="stats-card bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 text-center relative">
+                        <div class="absolute top-1 right-1 sm:top-2 sm:right-2 w-2 h-2 sm:w-3 sm:h-3 bg-blue-300 rounded-full animate-pulse"></div>
+                        <i class="fas fa-users text-xl sm:text-2xl lg:text-3xl mb-2 sm:mb-3"></i>
+                        <h3 class="text-lg sm:text-xl lg:text-2xl font-bold" id="unique-students-count">-</h3>
+                        <p class="opacity-90 text-xs sm:text-sm lg:text-base">الطلاب المرشحين</p>
+                        <div class="mt-1 sm:mt-2 text-xs opacity-75 hidden sm:block">انقر لعرض التفاصيل</div>
+                    </div>
+                    
+                    <div class="stats-card bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 text-center relative">
+                        <div class="absolute top-1 right-1 sm:top-2 sm:right-2 w-2 h-2 sm:w-3 sm:h-3 bg-green-300 rounded-full animate-pulse"></div>
+                        <i class="fas fa-star text-xl sm:text-2xl lg:text-3xl mb-2 sm:mb-3"></i>
+                        <h3 class="text-lg sm:text-xl lg:text-2xl font-bold" id="total-nominations-count">-</h3>
+                        <p class="opacity-90 text-xs sm:text-sm lg:text-base">إجمالي الترشيحات</p>
+                        <div class="mt-1 sm:mt-2 text-xs opacity-75 hidden sm:block">انقر لعرض التفاصيل</div>
+                    </div>
+                    
+
+                    
+                    <div class="stats-card bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg sm:rounded-xl p-3 sm:p-4 lg:p-6 text-center relative">
+                        <div class="absolute top-1 right-1 sm:top-2 sm:right-2 w-2 h-2 sm:w-3 sm:h-3 bg-orange-300 rounded-full animate-pulse"></div>
+                        <i class="fas fa-chalkboard-teacher text-xl sm:text-2xl lg:text-3xl mb-2 sm:mb-3"></i>
+                        <h3 class="text-lg sm:text-xl lg:text-2xl font-bold" id="unique-teachers-count">-</h3>
+                        <p class="opacity-90 text-xs sm:text-sm lg:text-base">المعلمين المشاركين</p>
+                        <div class="mt-1 sm:mt-2 text-xs opacity-75 hidden sm:block">انقر لعرض التفاصيل</div>
+                    </div>
+                    
+
+                </div>
+
+
+
+
+
+                <!-- فلترة حسب عنوان الدورة -->
+                <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 mb-6 sm:mb-8" id="title-filter-section">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 space-y-2 sm:space-y-0">
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-800">
+                            <i class="fas fa-star text-yellow-500 ml-2"></i>
+                            عناوين دورات التصويت
+                        </h3>
+                        <div class="flex items-center space-x-2 space-x-reverse text-xs sm:text-sm">
+                            <span class="text-gray-500">آخر تحديث:</span>
+                            <span id="last-update-time" class="font-medium text-blue-600">-</span>
+                        </div>
+                    </div>
+                    <div id="poll-titles-container" class="space-y-2 sm:space-y-3">
+                        <!-- ستتم إضافة العناوين هنا بواسطة JavaScript -->
+                    </div>
+                    <div class="text-center mt-3 sm:mt-4">
+                        <button onclick="clearTitleFilter()" id="clear-filter-btn" class="btn-responsive bg-gray-500 text-white hover:bg-gray-600 transition-colors hidden">
+                            <i class="fas fa-times ml-1"></i>
+                            إظهار جميع الدورات
+                        </button>
+                    </div>
+                    <div class="mt-3 sm:mt-4 text-center">
+                        <span id="current-filter-display" class="text-gray-600 text-xs sm:text-sm"></span>
+                    </div>
+                </div>
+
+                <!-- قائمة المرشحين -->
+                <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6">
+                    <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-4 sm:mb-6 space-y-3 lg:space-y-0">
+                        <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">
+                            <i class="fas fa-trophy text-yellow-500 ml-2"></i>
+                            ترتيب المرشحين حسب مجموع النقاط
+                        </h3>
+                        <div class="flex flex-wrap gap-2 justify-center lg:justify-end">
+                            <button onclick="printCurrentSurveyReport()" class="btn-responsive bg-green-600 text-white hover:bg-green-700 transition-colors" title="طباعة التقرير">
+                                <i class="fas fa-print"></i>
+                            </button>
+                            <button onclick="refreshStats()" class="btn-responsive bg-blue-600 text-white hover:bg-blue-700 transition-colors" title="تحديث">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            {% if current_role != 'مشرف محتوى' %}
+                            <button onclick="clearAllData()" class="btn-responsive bg-red-800 text-white hover:bg-red-900 transition-colors" title="مسح الكل">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- رسالة التحميل -->
+                    <div id="loading-message" class="text-center py-6 sm:py-8">
+                        <i class="fas fa-spinner fa-spin text-xl sm:text-2xl text-blue-600 mb-3 sm:mb-4"></i>
+                        <p class="text-gray-600 text-sm sm:text-base">جاري تحميل النتائج...</p>
+                    </div>
+                    
+                    <!-- رسالة عدم وجود بيانات -->
+                    <div id="no-data-message" class="text-center py-6 sm:py-8 hidden">
+                        <i class="fas fa-inbox text-3xl sm:text-4xl text-gray-400 mb-3 sm:mb-4"></i>
+                        <p class="text-gray-600 text-sm sm:text-base">لا توجد ترشيحات متاحة</p>
+                        <p class="text-xs sm:text-sm text-gray-500 mt-2">قم بإنشاء دورات تصويت وإضافة ترشيحات لعرض النتائج</p>
+                    </div>
+                    
+                    <!-- جدول النتائج -->
+                    <div id="results-container" class="hidden">
+                        <!-- النتائج ستُضاف هنا بواسطة JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: الدورات النشطة -->
+        <div id="content-active-polls" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                {% if all_polls_grouped %}
+                    <!-- عداد الدورات وزر مسح الكل -->
+                    <div class="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0 bg-white rounded-lg p-4 shadow-md">
+                        <div class="text-gray-600 text-sm sm:text-base text-center sm:text-right">
+                            <i class="fas fa-list-ol ml-2"></i>
+                            إجمالي الدورات: <span class="font-bold text-blue-600">{{ all_polls|length }}</span>
+                            <span class="mx-2">|</span>
+                            العناوين: <span class="font-bold text-green-600">{{ all_polls_grouped|length }}</span>
+                        </div>
+                        {% if all_polls|length > 1 and current_role != 'مشرف محتوى' %}
+                        <button onclick="deleteAllPolls()" class="btn-responsive bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                            <i class="fas fa-trash-alt ml-1 sm:ml-2"></i>
+                            مسح الكل (<span id="all-polls-count">{{ all_polls|length }}</span>)
+                        </button>
+                        {% endif %}
+                    </div>
+                    
+                    {% for title, polls in all_polls_grouped.items() %}
+                    <div class="mb-8 bg-white rounded-xl shadow-lg overflow-hidden">
+                        <!-- عنوان المجموعة -->
+                        <div class="poll-group-header bg-white text-black p-4 sm:p-6 cursor-pointer hover:bg-gray-50 transition-all duration-300" onclick="togglePollGroup('all-{{ loop.index }}')">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-2 sm:space-y-0">
+                                <h3 class="text-lg sm:text-xl lg:text-2xl font-bold flex items-center text-black">
+                                    <i id="arrow-all-{{ loop.index }}" class="fas fa-chevron-left text-gray-500 ml-2 transition-transform duration-300 text-sm sm:text-base"></i>
+                                    <i class="fas fa-star text-yellow-500 ml-2 text-sm sm:text-base"></i>
+                                    <span class="break-words">{{ title }}</span>
+                                </h3>
+                                <div class="flex items-center gap-2 justify-center sm:justify-end">
+                                    <span class="bg-blue-600 text-white px-2 py-1 sm:px-3 sm:py-1 lg:px-4 lg:py-2 rounded-full text-xs sm:text-sm font-bold">
+                                        {{ polls|length }} دورة
+                                    </span>
+                                    {% set active_count = polls|selectattr('status', 'equalto', 'active')|list|length %}
+                                    {% if active_count > 0 %}
+                                    <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+                                        <i class="fas fa-play mr-1"></i>
+                                        {{ active_count }} نشطة
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- دورات المجموعة -->
+                        <div id="content-all-{{ loop.index }}" class="hidden p-4 sm:p-6">
+                            <div class="responsive-grid">
+                                {% for poll in polls %}
+                                <div class="bg-gray-50 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow" data-poll-id="{{ poll.id }}">
+                                    {% set status = poll.get_status() %}
+                                    <div class="bg-gradient-to-r 
+                                        {% if status == 'نشطة' %}from-green-500 to-blue-500
+                                        {% elif status == 'قادمة' %}from-blue-500 to-purple-500
+                                        {% elif status == 'منتهية' %}from-gray-500 to-red-500
+                                        {% else %}from-gray-400 to-gray-600
+                                        {% endif %} text-white p-4">
+                                        <div class="flex justify-between items-center">
+                                            <h4 class="text-lg font-bold">{{ poll.grade }}</h4>
+                                            {% if status == 'نشطة' %}
+                                                <span class="bg-green-400 px-2 py-1 rounded-full text-xs font-bold">
+                                                    <i class="fas fa-play mr-1"></i>نشطة
+                                                </span>
+                                            {% elif status == 'قادمة' %}
+                                                <span class="bg-blue-400 px-2 py-1 rounded-full text-xs font-bold">
+                                                    <i class="fas fa-clock mr-1"></i>قادمة
+                                                </span>
+                                            {% elif status == 'منتهية' %}
+                                                <span class="bg-red-400 px-2 py-1 rounded-full text-xs font-bold">
+                                                    <i class="fas fa-stop mr-1"></i>منتهية
+                                                </span>
+                                            {% else %}
+                                                <span class="bg-gray-400 px-2 py-1 rounded-full text-xs font-bold">
+                                                    <i class="fas fa-pause mr-1"></i>معطلة
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="p-4">
+                                        <div class="space-y-2 text-sm">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">البداية:</span>
+                                                <span class="font-bold">{{ poll.start_date.strftime('%d/%m/%Y - %H:%M') }}</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">النهاية:</span>
+                                                <span class="font-bold">{{ poll.end_date.strftime('%d/%m/%Y - %H:%M') }}</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">الوقت:</span>
+                                                <span class="font-bold text-blue-600 text-xs">{{ poll.time_remaining() }}</span>
+                                            </div>
+                                        </div>
+
+                                        {% if poll.description %}
+                                        <div class="mt-3 pt-3 border-t border-gray-200">
+                                            <p class="text-xs text-gray-600">{{ poll.description[:50] }}...</p>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="mt-4 flex flex-col sm:flex-row gap-2 text-sm">
+                                            {% set status = poll.get_status() %}
+                                            {% if status == 'نشطة' %}
+                                                <button title="عرض النتائج" aria-label="عرض النتائج" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="showPollResultsHandler(this)" class="flex-1 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </button>
+                                                <a title="تعديل" aria-label="تعديل" href="/admin/star-survey/edit/{{ poll.id }}" class="flex-1 bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 transition-colors text-center block min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button title="إيقاف" aria-label="إيقاف" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="togglePollStatusHandler(this)" class="flex-1 bg-orange-600 text-white p-2 rounded-lg hover:bg-orange-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-pause"></i>
+                                                </button>
+                                                <button title="حذف" aria-label="حذف" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="deletePollHandler(this)" class="flex-1 bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            {% elif status == 'قادمة' %}
+                                                <a title="تعديل" aria-label="تعديل" href="/admin/star-survey/edit/{{ poll.id }}" class="flex-1 bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 transition-colors text-center block min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button title="حذف" aria-label="حذف" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="deletePollHandler(this)" class="flex-1 bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            {% elif status == 'منتهية' %}
+                                                <button title="عرض النتائج" aria-label="عرض النتائج" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="showPollResultsHandler(this)" class="flex-1 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </button>
+                                                <a title="تعديل" aria-label="تعديل" href="/admin/star-survey/edit/{{ poll.id }}" class="flex-1 bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 transition-colors text-center block min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button title="إعادة تفعيل" aria-label="إعادة تفعيل" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="reactivatePollHandler(this)" class="flex-1 bg-purple-600 text-white p-2 rounded-lg hover:bg-purple-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-redo"></i>
+                                                </button>
+                                                <button title="حذف" aria-label="حذف" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="deletePollHandler(this)" class="flex-1 bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            {% else %}
+                                                <button title="عرض النتائج" aria-label="عرض النتائج" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="showPollResultsHandler(this)" class="flex-1 bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                </button>
+                                                <a title="تعديل" aria-label="تعديل" href="/admin/star-survey/edit/{{ poll.id }}" class="flex-1 bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 transition-colors text-center block min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button title="تفعيل" aria-label="تفعيل" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="togglePollStatusHandler(this)" class="flex-1 bg-green-600 text-white p-2 rounded-lg hover:bg-green-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-play"></i>
+                                                </button>
+                                                <button title="حذف" aria-label="حذف" data-poll-id="{{ poll.id }}" data-poll-title="{{ poll.title }}" data-poll-grade="{{ poll.grade }}" onclick="deletePollHandler(this)" class="flex-1 bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 transition-colors min-h-[44px] flex items-center justify-center text-lg">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-12 sm:py-16 px-4">
+                        <i class="fas fa-poll text-4xl sm:text-5xl lg:text-6xl text-gray-400 mb-4 sm:mb-6"></i>
+                        <h3 class="text-xl sm:text-2xl font-bold text-gray-600 mb-3 sm:mb-4">لا توجد دورات تصويت</h3>
+                        <p class="text-gray-500 mb-4 sm:mb-6 text-sm sm:text-base">لم يتم إنشاء أي دورة تصويت بعد</p>
+                        <button onclick="openTab('create-poll')" class="btn-responsive bg-purple-600 text-white hover:bg-purple-700 transition-colors">
+                            <i class="fas fa-plus ml-1 sm:ml-2"></i>
+                            إنشاء دورة تصويت جديدة
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        // Tab Management
+        function openTab(tabName) {
+            // Hide all content
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected content
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            // Load statistics when opening view-results tab
+            if (tabName === 'view-results' && !currentStatsData) {
+                loadRealStats();
+            }
+        }
+
+        // Toggle custom title input
+        function toggleCustomTitle() {
+            const titleSelect = document.getElementById('pollTitleSelect');
+            const customInput = document.getElementById('customTitleInput');
+            
+            if (titleSelect.value === '__custom__') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+                titleSelect.required = false;
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+                titleSelect.required = true;
+                customInput.value = '';
+            }
+        }
+
+        // Handle create poll form submission via AJAX
+        function handleCreatePoll(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const titleSelect = document.getElementById('pollTitleSelect');
+            const customInput = document.getElementById('customTitleInput');
+            const submitButton = form.querySelector('button[type="submit"]');
+            
+            // Validate custom title
+            if (titleSelect.value === '__custom__') {
+                if (!customInput.value.trim()) {
+                    showMessage('يرجى إدخال عنوان مخصص', 'error');
+                    customInput.focus();
+                    return false;
+                }
+            }
+            
+            // Collect form data
+            const formData = new FormData(form);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            // إرسال التواريخ كما هي بدون تعديل
+            // الخادم سيتعامل مع التوقيت المحلي
+            
+            // Show loading state
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i>جاري الإنشاء...';
+            submitButton.disabled = true;
+            
+            // Submit via AJAX
+            fetch('/admin/star-survey/create-poll', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    
+                    // Keep form data for adding more polls
+                    if (result.form_data) {
+                        document.querySelector('input[name="start_date"]').value = result.form_data.keep_start;
+                        document.querySelector('input[name="end_date"]').value = result.form_data.keep_end;
+                        document.querySelector('textarea[name="description"]').value = result.form_data.keep_description;
+                    }
+                    
+                    // Add new poll to UI
+                    addPollToUI(result.poll);
+                    
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error creating poll:', error);
+                showMessage('حدث خطأ أثناء إنشاء دورة التصويت. حاول مرة أخرى', 'error');
+            })
+            .finally(() => {
+                // Restore button
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            });
+            
+            return false;
+        }
+
+
+
+        // Delete poll handler for data attributes
+        function deletePollHandler(element) {
+            const pollId = element.getAttribute('data-poll-id');
+            const pollTitle = element.getAttribute('data-poll-title');
+            const pollGrade = element.getAttribute('data-poll-grade');
+            deletePoll(pollId, pollTitle, pollGrade);
+        }
+
+        // Show poll results handler for data attributes
+        function showPollResultsHandler(element) {
+            const pollTitle = element.getAttribute('data-poll-title');
+            const pollGrade = element.getAttribute('data-poll-grade');
+            showPollResults(pollTitle, pollGrade);
+        }
+
+        // Show poll results - switch to results tab and filter by poll
+        function showPollResults(pollTitle, pollGrade) {
+            // Switch to results tab
+            openTab('view-results');
+            
+            // Wait for tab to load, then filter results
+            setTimeout(() => {
+                if (typeof filterByTitle === 'function') {
+                    filterByTitle(pollTitle);
+                    showMessage(`عرض نتائج: ${pollTitle} - ${pollGrade}`, 'success');
+                } else {
+                    // If filterByTitle function is not available, show a general message
+                    showMessage('تم فتح تبويب النتائج. يمكنك تصفية النتائج يدوياً حسب عنوان الدورة.', 'info');
+                }
+            }, 500);
+        }
+
+        // Toggle poll status handler for data attributes
+        function togglePollStatusHandler(element) {
+            const pollId = element.getAttribute('data-poll-id');
+            const pollTitle = element.getAttribute('data-poll-title');
+            const pollGrade = element.getAttribute('data-poll-grade');
+            togglePollStatus(pollId, pollTitle, pollGrade);
+        }
+
+        // Toggle poll status (pause/resume)
+        function togglePollStatus(pollId, pollTitle, pollGrade) {
+            const confirmMessage = `هل أنت متأكد من تبديل حالة دورة التصويت: ${pollTitle} - ${pollGrade}؟\n\nسيتم إيقاف الدورة إذا كانت نشطة أو تفعيلها إذا كانت متوقفة.`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            // Show loading state
+            showMessage('جاري تبديل حالة الدورة...', 'info');
+            
+            fetch(`/admin/star-survey/toggle-poll/${pollId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    
+                    // Refresh the page to show updated status
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error toggling poll status:', error);
+                showMessage('حدث خطأ أثناء تبديل حالة الدورة. حاول مرة أخرى', 'error');
+            });
+        }
+
+        // Reactivate poll handler for data attributes
+        function reactivatePollHandler(element) {
+            const pollId = element.getAttribute('data-poll-id');
+            const pollTitle = element.getAttribute('data-poll-title');
+            const pollGrade = element.getAttribute('data-poll-grade');
+            reactivatePoll(pollId, pollTitle, pollGrade);
+        }
+
+        // Reactivate poll (for ended polls)
+        function reactivatePoll(pollId, pollTitle, pollGrade) {
+            const confirmMessage = `هل أنت متأكد من إعادة تفعيل دورة التصويت: ${pollTitle} - ${pollGrade}؟\n\nسيتم إعادة تفعيل الدورة وإمكانية التصويت عليها مرة أخرى.`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            // Show loading state
+            showMessage('جاري إعادة تفعيل الدورة...', 'info');
+            
+            fetch(`/admin/star-survey/reactivate-poll/${pollId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    
+                    // Refresh the page to show updated status
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error reactivating poll:', error);
+                showMessage('حدث خطأ أثناء إعادة تفعيل الدورة. حاول مرة أخرى', 'error');
+            });
+        }
+
+        // Delete single poll
+        function deletePoll(pollId, pollTitle, pollGrade) {
+            if (!confirm(`هل أنت متأكد من حذف دورة التصويت: ${pollTitle} - ${pollGrade}؟`)) {
+                return;
+            }
+            
+            fetch(`/admin/star-survey/delete/${pollId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    removePollFromUI(pollId, pollTitle, pollGrade);
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting poll:', error);
+                showMessage('حدث خطأ أثناء حذف دورة التصويت. حاول مرة أخرى', 'error');
+            });
+        }
+
+        // Delete all polls and nominations data
+        function deleteAllPolls() {
+            const pollCount = document.getElementById('all-polls-count').textContent;
+            const message = `⚠️ تحذير: مسح جميع البيانات نهائياً\n\n` +
+                          `سيتم مسح جميع البيانات التالية:\n` +
+                          `• ${pollCount} دورة تصويت\n` +
+                          `• جميع الترشيحات والنتائج\n` +
+                          `• الإحصائيات والبيانات المتعلقة\n\n` +
+                          `هذا الإجراء لا يمكن التراجع عنه نهائياً!\n` +
+                          `جميع البيانات ستفقد إلى الأبد.\n\n` +
+                          `هل أنت متأكد تماماً من المتابعة؟`;
+            
+            if (!confirm(message)) {
+                return;
+            }
+            
+            // إظهار رسالة التحميل
+            showMessage('جاري مسح جميع البيانات...', 'info');
+            
+            fetch('/admin/star-survey/clear-all-data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    removeAllPollsFromUI();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing all data:', error);
+                showMessage('حدث خطأ أثناء مسح جميع البيانات. حاول مرة أخرى', 'error');
+            });
+        }
+
+        // Show message notification
+        function showMessage(message, type) {
+            // Remove any existing messages
+            const existingMessages = document.querySelectorAll('.notification-message');
+            existingMessages.forEach(msg => msg.remove());
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `notification-message fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 ${
+                type === 'success' ? 'bg-green-100 border border-green-400 text-green-800' : 
+                type === 'info' ? 'bg-blue-100 border border-blue-400 text-blue-800' :
+                'bg-red-100 border border-red-400 text-red-800'
+            }`;
+            messageDiv.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'info' ? 'fa-info-circle' : 'fa-exclamation-circle'} ml-2"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="mr-4 text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (messageDiv.parentElement) {
+                    messageDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Add new poll to UI dynamically
+        function addPollToUI(poll) {
+            // Update counters in create-poll tab
+            const activePolls = document.querySelectorAll('#content-create-poll .bg-gradient-to-r');
+            
+            // Update counters in active-polls tab
+            updatePollCounters();
+            
+            // For now, we'll refresh the specific sections to show the new poll
+            // In a more advanced implementation, we would create the HTML elements
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        }
+
+        // Remove poll from UI dynamically
+        function removePollFromUI(pollId, pollTitle, pollGrade) {
+            // Find and remove the poll card
+            const pollCards = document.querySelectorAll(`[data-poll-id="${pollId}"]`);
+            pollCards.forEach(card => {
+                card.style.transition = 'all 0.3s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.9)';
+                setTimeout(() => card.remove(), 300);
+            });
+            
+            // Update counters
+            updatePollCounters();
+        }
+
+        // Remove all polls from UI
+        function removeAllPollsFromUI() {
+            // Clear all poll groups
+            const pollGroups = document.querySelectorAll('.poll-group-content');
+            pollGroups.forEach(group => {
+                group.style.transition = 'all 0.3s ease';
+                group.style.opacity = '0';
+                setTimeout(() => group.remove(), 300);
+            });
+            
+            // Hide delete all button
+            const deleteAllBtn = document.querySelector('[onclick="deleteAllPolls()"]');
+            if (deleteAllBtn) {
+                deleteAllBtn.style.display = 'none';
+            }
+            
+            // Update counters
+            document.getElementById('all-polls-count').textContent = '0';
+            
+            // Show empty state after animation
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+
+        // Update poll counters
+        function updatePollCounters() {
+            const allPollsCount = document.querySelectorAll('[data-poll-id]').length;
+            const counters = document.querySelectorAll('#all-polls-count');
+            counters.forEach(counter => {
+                counter.textContent = allPollsCount;
+            });
+        }
+
+        // Global variables to store current stats data
+        let currentStatsData = null;
+        let selectedPollTitle = null; // العنوان المحدد حالياً
+
+        // Load real statistics
+        function loadRealStats() {
+            console.log('Loading real statistics...');
+            return fetch('/admin/star-survey/get-stats')
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Received data:', data);
+                    if (data.success) {
+                        currentStatsData = data;
+                        updateGeneralStats(data.general_stats);
+                        updateResultsTable(data.stats_by_title_grade);
+                        createPollTitleButtons(data.stats_by_title_grade);
+                        return data;
+                    } else {
+                        console.error('Server error:', data.message);
+                        if (data.debug) {
+                            console.error('Debug info:', data.debug);
+                        }
+                        throw new Error(data.message || 'فشل في تحميل الإحصائيات');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading stats:', error);
+                    showMessage('فشل في تحميل الإحصائيات: ' + error.message, 'error');
+                    
+                    // Show no data state if loading fails
+                    document.getElementById('loading-message').classList.add('hidden');
+                    document.getElementById('no-data-message').classList.remove('hidden');
+                    document.getElementById('results-container').classList.add('hidden');
+                    
+                    return null;
+                });
+        }
+
+        // Update general statistics with animation
+        function updateGeneralStats(stats) {
+            animateCount('unique-students-count', stats.unique_students || 0);
+            animateCount('total-nominations-count', stats.total_nominations || 0);
+            animateCount('unique-teachers-count', stats.unique_teachers || 0);
+        }
+
+        // دالة لعرض الأرقام مع تأثير العد المتدرج
+        function animateCount(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const startValue = parseInt(element.textContent) || 0;
+            const duration = 1000; // مدة التأثير بالمللي ثانية
+            const steps = 60; // عدد الخطوات
+            const increment = (targetValue - startValue) / steps;
+            const stepDuration = duration / steps;
+            
+            let currentStep = 0;
+            
+            const timer = setInterval(() => {
+                currentStep++;
+                const currentValue = Math.round(startValue + (increment * currentStep));
+                
+                // إضافة تأثير بصري
+                element.classList.add('count-animation');
+                element.textContent = currentValue;
+                
+                if (currentStep >= steps) {
+                    clearInterval(timer);
+                    element.textContent = targetValue;
+                    
+                    // إزالة التأثير بعد انتهاء العد
+                    setTimeout(() => {
+                        element.classList.remove('count-animation');
+                    }, 200);
+                }
+            }, stepDuration);
+        }
+
+
+
+        // Update results table
+        function updateResultsTable(statsData) {
+            const container = document.getElementById('results-container');
+            const loadingMessage = document.getElementById('loading-message');
+            const noDataMessage = document.getElementById('no-data-message');
+            
+            // Hide loading message
+            loadingMessage.classList.add('hidden');
+            
+            if (!statsData || statsData.length === 0) {
+                noDataMessage.classList.remove('hidden');
+                container.classList.add('hidden');
+                return;
+            }
+            
+            noDataMessage.classList.add('hidden');
+            container.classList.remove('hidden');
+            
+            // Create results HTML
+            let html = '';
+            
+            statsData.forEach((stats, index) => {
+                if (stats.ranked_students && stats.ranked_students.length > 0) {
+                    html += `
+                        <div class="mb-8 border-b border-gray-200 pb-6">
+                            <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                                <i class="fas fa-star text-yellow-500 ml-2"></i>
+                                ${stats.title} - ${stats.grade}
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs mr-3">
+                                    ${stats.nominations_count} ترشيح
+                                </span>
+                            </h4>
+                            <div class="space-y-3">
+                    `;
+                    
+                    stats.ranked_students.slice(0, 5).forEach((student, i) => {
+                        const rankClass = i === 0 ? 'from-yellow-50 to-orange-50 border-yellow-200' :
+                                         i === 1 ? 'from-gray-50 to-gray-100 border-gray-200' :
+                                         i === 2 ? 'from-orange-50 to-red-50 border-orange-200' :
+                                         'from-blue-50 to-indigo-50 border-blue-200';
+                        
+                        const rankIcon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '⭐';
+                        
+                        const percentage = stats.nominations_count > 0 ? 
+                            ((student.total_score / (stats.nominations_count * 25)) * 100).toFixed(1) : 0;
+                        
+                        html += `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-gradient-to-r ${rankClass} border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-0">
+                                <div class="flex items-center">
+                                    <div class="text-xl sm:text-2xl ml-2 sm:ml-3">${rankIcon}</div>
+                                    <div class="bg-gray-600 text-white rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center font-bold text-xs sm:text-sm ml-2 sm:ml-3">
+                                        ${i + 1}
+                                    </div>
+                                    <div>
+                                        <h5 class="font-bold text-base sm:text-lg">${student.name}</h5>
+                                        <p class="text-xs sm:text-sm text-gray-600">
+                                            ${student.nominations_count} ترشيح من ${student.teachers ? student.teachers.length || 0 : 0} معلم
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="text-left sm:text-right">
+                                    <div class="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2 sm:space-x-reverse mb-2">
+                                        <span class="bg-blue-600 text-white px-2 sm:px-3 py-1 rounded-full font-bold text-xs sm:text-sm">
+                                            ${student.total_score.toFixed(1)} نقطة
+                                        </span>
+                                        <span class="text-xs sm:text-sm text-gray-600">متوسط: ${student.average_score.toFixed(1)}</span>
+                                    </div>
+                                    <div class="w-full sm:w-32 bg-gray-200 rounded-full h-2">
+                                        <div class="bg-gradient-to-r from-blue-500 to-green-500 rounded-full h-2 transition-all duration-500" 
+                                             style="width: ${Math.min(percentage, 100)}%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            if (!html) {
+                noDataMessage.classList.remove('hidden');
+                container.classList.add('hidden');
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        // إنشاء أزرار عناوين الدورات
+        function createPollTitleButtons(statsData) {
+            const container = document.getElementById('poll-titles-container');
+            if (!container) return;
+            
+            // جمع العناوين الفريدة
+            const uniqueTitles = [...new Set(statsData.map(s => s.title))];
+            
+            if (uniqueTitles.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center text-sm sm:text-base">لا توجد دورات متاحة</p>';
+                return;
+            }
+            
+            let buttonsHTML = '';
+            uniqueTitles.forEach(title => {
+                const isActive = selectedPollTitle === title;
+                const count = statsData.filter(s => s.title === title).reduce((sum, s) => sum + s.nominations_count, 0);
+                
+                buttonsHTML += `
+                    <div class="poll-title-item ${isActive ? 'ring-2 ring-blue-500' : ''} 
+                         bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+                         onclick="filterByTitle('${title}')">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 space-y-2 sm:space-y-0">
+                            <div class="flex items-center space-x-2 sm:space-x-3 space-x-reverse">
+                                <i class="fas fa-star text-yellow-500 text-base sm:text-lg"></i>
+                                <span class="text-gray-800 font-bold text-sm sm:text-lg">${title}</span>
+                            </div>
+                            <div class="flex items-center space-x-2 space-x-reverse">
+                                <span class="bg-gray-100 text-gray-600 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium">
+                                    ${count} ترشيح
+                                </span>
+                                <i class="fas fa-chevron-left text-gray-400 text-base sm:text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = buttonsHTML;
+        }
+
+        // فلترة النتائج حسب عنوان الدورة
+        function filterByTitle(title) {
+            selectedPollTitle = title;
+            
+            // تحديث عرض الفلتر الحالي
+            document.getElementById('current-filter-display').textContent = `عرض نتائج: ${title}`;
+            document.getElementById('clear-filter-btn').classList.remove('hidden');
+            
+            if (currentStatsData) {
+                // فلترة البيانات
+                const filteredData = currentStatsData.stats_by_title_grade.filter(s => s.title === title);
+                
+                // إظهار رسالة تحديث الإحصائيات
+                showMessage(`تم تحديث الإحصائيات لعرض نتائج: ${title}`, 'success');
+                
+                // تحديث الإحصائيات العامة للعنوان المحدد
+                updateFilteredGeneralStats(filteredData);
+                
+                // تحديث جدول النتائج
+                updateResultsTable(filteredData);
+                
+                // تحديث أزرار العناوين
+                createPollTitleButtons(currentStatsData.stats_by_title_grade);
+            }
+        }
+
+        // مسح فلتر العنوان
+        function clearTitleFilter() {
+            selectedPollTitle = null;
+            document.getElementById('current-filter-display').textContent = '';
+            document.getElementById('clear-filter-btn').classList.add('hidden');
+            
+            if (currentStatsData) {
+                // إظهار رسالة تحديث الإحصائيات
+                showMessage('تم إعادة عرض جميع الإحصائيات', 'success');
+                
+                // إعادة عرض جميع البيانات
+                updateGeneralStats(currentStatsData.general_stats);
+                updateResultsTable(currentStatsData.stats_by_title_grade);
+                createPollTitleButtons(currentStatsData.stats_by_title_grade);
+            }
+        }
+        
+
+
+        // مسح جميع البيانات
+        function clearAllData() {
+            // تأكيد من المستخدم
+            if (!confirm('هل أنت متأكد من رغبتك في مسح جميع البيانات؟\n\nهذا الإجراء لا يمكن التراجع عنه!')) {
+                return;
+            }
+            
+            // تأكيد إضافي
+            if (!confirm('تأكيد نهائي: هل تريد حقاً مسح جميع البيانات من جداول التصويت والترشيحات؟')) {
+                return;
+            }
+            
+            // إظهار رسالة التحميل
+            showMessage('جاري مسح البيانات...', 'info');
+            
+            // إرسال طلب مسح البيانات
+            fetch('/admin/star-survey/clear-all-data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    
+                    // إعادة تعيين المتغيرات
+                    selectedPollTitle = null;
+                    
+                    // إخفاء أزرار الفلترة
+                    document.getElementById('clear-filter-btn').classList.add('hidden');
+                    document.getElementById('current-filter-display').textContent = '';
+                    
+                    // إعادة تحميل الإحصائيات
+                    setTimeout(() => {
+                        loadRealStats();
+                    }, 1000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('خطأ في مسح البيانات:', error);
+                showMessage('حدث خطأ أثناء مسح البيانات', 'error');
+            });
+        }
+
+                // تحديث الإحصائيات العامة للعنوان المفلتر
+        function updateFilteredGeneralStats(filteredData) {
+            // حساب عدد الطلاب الفريدين
+            const uniqueStudents = new Set();
+            // حساب عدد المعلمين الفريدين
+            const uniqueTeachers = new Set();
+            // حساب إجمالي الترشيحات
+            let totalNominations = 0;
+            
+            filteredData.forEach(stats => {
+                if (stats.ranked_students) {
+                    stats.ranked_students.forEach(student => {
+                        uniqueStudents.add(student.name);
+                        totalNominations += student.nominations_count || 0;
+                        
+                        // إضافة المعلمين
+                        if (student.teachers && Array.isArray(student.teachers)) {
+                            student.teachers.forEach(teacher => {
+                                if (teacher && teacher.trim()) {
+                                    uniqueTeachers.add(teacher.trim());
+                                }
+                            });
+                        }
+                    });
+                }
+                totalNominations += stats.nominations_count || 0;
+            });
+            
+            const stats = {
+                unique_students: uniqueStudents.size,
+                total_nominations: totalNominations,
+                unique_teachers: uniqueTeachers.size
+            };
+            
+            updateGeneralStats(stats);
+            
+            // تحديث وقت آخر تحديث
+            updateLastUpdateTime();
+            
+            // إضافة تأثير بصري لتوضيح تحديث الإحصائيات
+            highlightUpdatedStats();
+        }
+
+        // تحديث وقت آخر تحديث
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-SA', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const dateString = now.toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            const lastUpdateElement = document.getElementById('last-update-time');
+            if (lastUpdateElement) {
+                lastUpdateElement.textContent = `${dateString} - ${timeString}`;
+                lastUpdateElement.classList.add('count-animation');
+                
+                setTimeout(() => {
+                    lastUpdateElement.classList.remove('count-animation');
+                }, 800);
+            }
+        }
+        
+        // إضافة تأثير بصري عند تحديث الإحصائيات
+        function highlightUpdatedStats() {
+            const statCards = document.querySelectorAll('.stats-card');
+            statCards.forEach((card, index) => {
+                // تأخير متدرج لكل بطاقة
+                setTimeout(() => {
+                    card.style.transform = 'scale(1.05)';
+                    card.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.2)';
+                    card.style.transition = 'all 0.3s ease';
+                    
+                    // إضافة تأثير نبض
+                    card.style.animation = 'pulse 0.6s ease-in-out';
+                    
+                    setTimeout(() => {
+                        card.style.transform = 'scale(1)';
+                        card.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1)';
+                        card.style.animation = '';
+                    }, 600);
+                }, index * 100);
+            });
+        }
+
+        // تعيين التواريخ الافتراضية عند تحميل الصفحة
+        function setDefaultDates() {
+            const startDateInput = document.querySelector('input[name="start_date"]');
+            const endDateInput = document.querySelector('input[name="end_date"]');
+            
+            if (startDateInput && !startDateInput.value) {
+                // تعيين تاريخ البداية بعد 5 دقائق من الوقت الحالي
+                const now = new Date();
+                now.setMinutes(now.getMinutes() + 5);
+                startDateInput.value = now.toISOString().slice(0, 16);
+            }
+            
+            if (endDateInput && !endDateInput.value) {
+                // تعيين تاريخ النهاية بعد 24 ساعة من الوقت الحالي
+                const now = new Date();
+                now.setHours(now.getHours() + 24);
+                endDateInput.value = now.toISOString().slice(0, 16);
+            }
+        }
+
+
+
+        // إضافة تفاعلية للبطاقات الإحصائية
+        function addStatsCardInteractivity() {
+            const statCards = document.querySelectorAll('.stats-card');
+            
+            statCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // إضافة تأثير النقر
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 150);
+                    
+                    // إظهار تفاصيل الإحصائية
+                    showStatsDetails(this);
+                });
+            });
+        }
+
+        // إظهار تفاصيل الإحصائية
+        function showStatsDetails(card) {
+            const title = card.querySelector('p').textContent;
+            const value = card.querySelector('h3').textContent;
+            
+            // إنشاء نافذة منبثقة بسيطة
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 max-w-sm sm:max-w-md w-full transform transition-all">
+                    <div class="text-center">
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4">${title}</h3>
+                        <div class="text-3xl sm:text-4xl font-bold text-blue-600 mb-3 sm:mb-4">${value}</div>
+                        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">هذه الإحصائية تم تحديثها تلقائياً مع آخر البيانات المتاحة</p>
+                        <button onclick="this.closest('.fixed').remove()" class="bg-blue-600 text-white px-4 sm:px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm sm:text-base">
+                            إغلاق
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // إغلاق النافذة عند النقر خارجها
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.remove();
+                }
+            });
+        }
+        
+        // Refresh statistics
+        function refreshStats() {
+            const loadingMessage = document.getElementById('loading-message');
+            const container = document.getElementById('results-container');
+            const noDataMessage = document.getElementById('no-data-message');
+            
+            // Show loading
+            loadingMessage.classList.remove('hidden');
+            container.classList.add('hidden');
+            noDataMessage.classList.add('hidden');
+            
+            loadRealStats().then(data => {
+                if (data) {
+                    showMessage('تم تحديث الإحصائيات بنجاح', 'success');
+                    
+                    // إعادة تطبيق الفلتر إن كان موجوداً
+                    if (selectedPollTitle) {
+                        filterByTitle(selectedPollTitle);
+                    }
+                }
+            });
+        }
+
+
+
+        // Print current survey report
+        function printCurrentSurveyReport() {
+            if (!currentStatsData || !currentStatsData.stats_by_title_grade || currentStatsData.stats_by_title_grade.length === 0) {
+                showMessage('لا توجد بيانات متاحة للطباعة', 'error');
+                return;
+            }
+
+            // تحديد البيانات المراد طباعتها
+            let dataToPrint = currentStatsData.stats_by_title_grade;
+            if (selectedPollTitle) {
+                dataToPrint = dataToPrint.filter(s => s.title === selectedPollTitle);
+            }
+
+            // إنشاء نافذة الطباعة
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            
+            // إنشاء محتوى التقرير
+            const reportContent = createPrintReportContent(dataToPrint);
+            
+            printWindow.document.write(reportContent);
+            printWindow.document.close();
+            
+            // انتظار تحميل المحتوى ثم الطباعة
+            printWindow.onload = function() {
+                printWindow.print();
+                printWindow.close();
+            };
+        }
+
+        // إنشاء محتوى التقرير للطباعة
+        function createPrintReportContent(data) {
+            // جلب بيانات الإعدادات من الصفحة
+            let schoolSettings = null;
+            try {
+                const schoolNameDataElement = document.querySelector('[data-school-name]');
+                const schoolLogoDataElement = document.querySelector('[data-school-logo]');
+                const schoolRegionDataElement = document.querySelector('[data-school-region]');
+                
+                if (schoolNameDataElement || schoolLogoDataElement || schoolRegionDataElement) {
+                    schoolSettings = {
+                        school_name: schoolNameDataElement ? schoolNameDataElement.dataset.schoolName : '{{ school_settings.school_name if school_settings else "اسم المدرسة" }}',
+                        school_logo: schoolLogoDataElement ? schoolLogoDataElement.dataset.schoolLogo : null,
+                        school_region: schoolRegionDataElement ? schoolRegionDataElement.dataset.schoolRegion : '{{ school_settings.school_region if school_settings else "منطقة الجهراء التعليمية" }}',
+                        academic_year: '{{ school_settings.academic_year if school_settings else "2024-2025" }}',
+                        academic_semester: '{{ school_settings.academic_semester if school_settings else "الفصل الدراسي الأول" }}'
+                    };
+                }
+            } catch (e) {
+                console.log('لا يمكن جلب بيانات الإعدادات:', e);
+                schoolSettings = {
+                    school_name: '{{ school_settings.school_name if school_settings else "اسم المدرسة" }}',
+                    academic_year: '{{ school_settings.academic_year if school_settings else "2024-2025" }}',
+                    academic_semester: '{{ school_settings.academic_semester if school_settings else "الفصل الدراسي الأول" }}',
+                    school_region: '{{ school_settings.school_region if school_settings else "منطقة الجهراء التعليمية" }}'
+                };
+            }
+
+            let reportHTML = `
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير نجوم المدرسة</title>
+    <style>
+        @media print {
+            body { 
+                margin: 0; 
+                background-color: white;
+                font-size: 12px;
+            }
+            .no-print { display: none !important; }
+            .grade-section {
+                page-break-inside: avoid;
+                margin: 8px 0;
+                padding: 8px;
+            }
+            table {
+                page-break-inside: avoid;
+                margin: 6px 0;
+                font-size: 11px;
+            }
+            .header, .school-logo, .main-title, .stats-summary, .footer {
+                margin: 6px 0;
+                padding: 8px;
+            }
+            th, td {
+                padding: 4px 6px;
+                font-size: 11px;
+            }
+            .header h1 { font-size: 20px; }
+            .header h2 { font-size: 18px; }
+            .header h3 { font-size: 16px; }
+            .main-title { font-size: 18px; }
+        }
+        
+        body {
+            font-family: 'Arial', 'Tahoma', sans-serif;
+            margin: 10px;
+            direction: rtl;
+            text-align: right;
+            background-color: #f8f9fa;
+            line-height: 1.4;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #2c5aa0;
+            padding-bottom: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2c5aa0, #1e3a8a, #2c5aa0);
+        }
+        
+        .header h1::before {
+            content: '🏛️';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+        }
+        
+        .header h2::before {
+            content: '📍';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+        }
+        
+        .header h3::before {
+            content: '🎯';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin: 0 0 8px 0;
+            color: #2c5aa0;
+            font-weight: bold;
+            position: relative;
+            padding-right: 50px;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            margin: 0 0 8px 0;
+            color: #495057;
+            font-weight: bold;
+            position: relative;
+            padding-right: 50px;
+        }
+        
+        .header h3 {
+            font-size: 18px;
+            margin: 0;
+            color: #6c757d;
+            font-weight: bold;
+            position: relative;
+            padding-right: 50px;
+        }
+        
+        .header h1, .header h2, .header h3 {
+            transition: all 0.3s ease;
+        }
+        
+        .header h1:hover, .header h2:hover, .header h3:hover {
+            transform: translateX(-5px);
+            color: #1e3a8a;
+        }
+        
+        .school-logo {
+            text-align: center;
+            margin: 10px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            border: 2px solid #2c5aa0;
+            position: relative;
+            overflow: hidden;
+            padding-right: 60px;
+        }
+        
+        .school-logo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2c5aa0, #1e3a8a, #2c5aa0);
+        }
+        
+        .school-logo::after {
+            content: '🏫';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: #2c5aa0;
+        }
+        
+        .school-logo img {
+            max-width: 150px;
+            height: auto;
+            transition: transform 0.3s ease;
+        }
+        
+        .school-logo img:hover {
+            transform: scale(1.05);
+        }
+        
+        .school-logo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(44, 90, 160, 0.3);
+        }
+        
+        .main-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #2c5aa0;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d1ecf1 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #2c5aa0;
+            box-shadow: 0 4px 8px rgba(44, 90, 160, 0.2);
+            position: relative;
+            overflow: hidden;
+            padding-right: 60px;
+            padding-left: 60px;
+        }
+        
+        .main-title::before {
+            content: '⭐';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: #ffc107;
+        }
+        
+        .main-title::after {
+            content: '⭐';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: #ffc107;
+        }
+        
+        .main-title:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(44, 90, 160, 0.4);
+        }
+        
+        .grade-section {
+            margin: 15px 0;
+            page-break-inside: avoid;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid #2c5aa0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .grade-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2c5aa0, #1e3a8a, #2c5aa0);
+        }
+        
+        .grade-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(44, 90, 160, 0.4);
+        }
+        
+
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+            font-size: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            table-layout: fixed;
+        }
+        
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 6px 8px;
+            text-align: center;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        th:nth-child(1), td:nth-child(1) { width: 45%; } /* اسم الطالب */
+        th:nth-child(2), td:nth-child(2) { width: 12%; } /* الصف */
+        th:nth-child(3), td:nth-child(3) { width: 12%; } /* الشعبة */
+        th:nth-child(4), td:nth-child(4) { width: 12%; } /* مجموع النقاط */
+        th:nth-child(5), td:nth-child(5) { width: 19%; } /* عدد الترشيحات */
+        
+        th {
+            background: linear-gradient(135deg, #2c5aa0 0%, #1e3a8a 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        td {
+            background-color: white;
+            transition: background-color 0.3s ease;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tbody tr:nth-child(odd) {
+            background-color: white;
+        }
+        
+        tbody tr:hover {
+            background-color: #e8f4fd !important;
+            transition: background-color 0.3s ease;
+        }
+        
+        .print-button {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 20px 0;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .print-button:hover {
+            background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 123, 255, 0.4);
+        }
+        
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            border-top: 2px solid #2c5aa0;
+            padding-top: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2c5aa0, #1e3a8a, #2c5aa0);
+        }
+        
+        .stats-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #2c5aa0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-summary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2c5aa0, #1e3a8a, #2c5aa0);
+        }
+        
+        .stats-summary h4 {
+            margin: 0 0 10px 0;
+            color: #2c5aa0;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #2c5aa0;
+            padding-bottom: 8px;
+            position: relative;
+            overflow: hidden;
+            padding-right: 50px;
+        }
+        
+        .stats-summary h4::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #2c5aa0, #1e3a8a, #2c5aa0);
+        }
+        
+        .stats-summary h4::after {
+            content: '📊';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+        }
+        
+        .stats-summary p {
+            margin: 8px 0;
+            color: #495057;
+            font-size: 15px;
+            text-align: center;
+        }
+        
+        .stats-summary .grid > div {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stats-summary .grid > div:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(44, 90, 160, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; border-radius: 12px; border: 3px solid #2c5aa0; box-shadow: 0 4px 8px rgba(44, 90, 160, 0.2);">
+        <!-- معلومات الوزارة - أعلى يسار -->
+        <div style="order: 1; text-align: left; min-width: 200px;">
+            <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #2c5aa0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="font-size: 18px; font-weight: bold; color: #2c5aa0; margin-bottom: 8px; text-align: center;">وزارة التربية</div>
+                <div style="font-size: 16px; font-weight: bold; color: #495057; margin-bottom: 8px; text-align: center;">${schoolSettings.school_region}</div>
+                <div style="font-size: 16px; font-weight: bold; color: #2c5aa0; text-align: center;">${schoolSettings.school_name}</div>
+            </div>
+        </div>
+        
+        <!-- الشعار - أعلى الوسط -->
+        <div style="order: 2; text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center;">
+            <div style="margin-bottom: 10px;">
+                {% if school_settings and school_settings.school_logo %}
+                    <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" style="border: 3px solid #2c5aa0; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); max-width: 120px; height: auto;">
+                {% else %}
+                    <div style="width: 120px; height: 80px; background: linear-gradient(135deg, #e8f4fd 0%, #d1ecf1 100%); display: flex; align-items: center; justify-content: center; border: 3px solid #2c5aa0; border-radius: 10px; color: #2c5aa0; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                        شعار المدرسة
+                    </div>
+                {% endif %}
+            </div>
+            <div style="text-align: center; color: #2c5aa0; font-weight: bold;">
+                <div style="font-size: 18px; margin-bottom: 5px;">الواحة الثانوية - بنين</div>
+                
+            </div>
+        </div>
+        
+        <!-- معلومات العام الدراسي - أعلى يمين -->
+        <div style="order: 3; text-align: right; min-width: 200px;">
+            <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #2c5aa0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="margin-bottom: 10px;">
+                    <div style="font-size: 14px; color: #495057; margin-bottom: 5px;">
+                        <strong style="color: #2c5aa0;">العام الدراسي: ${schoolSettings.academic_year}</strong>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 16px; font-weight: bold; color: #2c5aa0; text-align: center;">${schoolSettings.academic_semester}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-title">
+        الاستطلاع الحالي - نجوم المدرسة
+    </div>
+`;
+
+            // إضافة ملخص الإحصائيات
+            const totalNominations = data.reduce((sum, item) => sum + (item.nominations_count || 0), 0);
+            const totalStudents = data.reduce((sum, item) => sum + (item.ranked_students ? item.ranked_students.length : 0), 0);
+            const totalTeachers = new Set();
+            
+            // حساب عدد المعلمين الفريدين
+            data.forEach(item => {
+                if (item.ranked_students) {
+                    item.ranked_students.forEach(student => {
+                        if (student.teachers && Array.isArray(student.teachers)) {
+                            student.teachers.forEach(teacher => {
+                                if (teacher && teacher.trim()) {
+                                    totalTeachers.add(teacher.trim());
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+            
+            reportHTML += `
+    <div class="stats-summary">
+        <h4>ملخص الإحصائيات</h4>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px;">
+            <div style="background: white; padding: 12px; border-radius: 8px; border: 2px solid #2c5aa0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="font-size: 22px; font-weight: bold; color: #2c5aa0; margin-bottom: 3px;">${totalNominations}</div>
+                <div style="font-size: 13px; color: #495057;">إجمالي الترشيحات</div>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 8px; border: 2px solid #2c5aa0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="font-size: 22px; font-weight: bold; color: #2c5aa0; margin-bottom: 3px;">${totalStudents}</div>
+                <div style="font-size: 13px; color: #495057;">عدد الطلاب المرشحين</div>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 8px; border: 2px solid #2c5aa0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="font-size: 22px; font-weight: bold; color: #2c5aa0; margin-bottom: 3px;">${data.length}</div>
+                <div style="font-size: 13px; color: #495057;">عدد دورات التصويت</div>
+            </div>
+            <div style="background: white; padding: 12px; border-radius: 8px; border: 2px solid #2c5aa0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="font-size: 22px; font-weight: bold; color: #2c5aa0; margin-bottom: 3px;">${totalTeachers.size}</div>
+                <div style="font-size: 13px; color: #495057;">عدد المعلمين المشاركين</div>
+            </div>
+        </div>
+    </div>
+`;
+
+            // تجميع البيانات حسب الصف
+            const groupedByGrade = {};
+            data.forEach(item => {
+                if (!groupedByGrade[item.grade]) {
+                    groupedByGrade[item.grade] = [];
+                }
+                groupedByGrade[item.grade].push(item);
+            });
+
+            // ترتيب الصفوف
+            const gradeOrder = ['10', '11 أدبي', '11 علمي', '12 أدبي', '12 علمي', 'أفضل فصل'];
+            
+            gradeOrder.forEach(grade => {
+                if (groupedByGrade[grade] && groupedByGrade[grade].length > 0) {
+                    reportHTML += `
+    <div class="grade-section">
+`;
+                    
+                    // إنشاء جدول لكل صف
+                    groupedByGrade[grade].forEach(item => {
+                        if (item.ranked_students && item.ranked_students.length > 0) {
+                            reportHTML += `
+        <div style="margin: 10px 0; text-align: center;">
+            <h4 style="margin: 0; color: #2c5aa0; font-size: 16px; font-weight: bold; padding: 12px; background: linear-gradient(135deg, #e8f4fd 0%, #d1ecf1 100%); border-radius: 10px; border: 2px solid #2c5aa0; box-shadow: 0 2px 4px rgba(44, 90, 160, 0.2); display: inline-block; min-width: 350px;">
+                <i style="margin-left: 8px; color: #ffc107;">⭐</i>
+                الصف ${grade} - ${item.title}
+                <i style="margin-right: 8px; color: #ffc107;">⭐</i>
+            </h4>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>اسم الطالب</th>
+                    <th>الصف</th>
+                    <th>الشعبة</th>
+                    <th>مجموع النقاط</th>
+                    <th>عدد الترشيحات</th>
+                </tr>
+            </thead>
+            <tbody>
+`;
+                            
+                            item.ranked_students.forEach((student, index) => {
+                                // تحديد نوع البيانات (طالب عادي أم أفضل فصل)
+                                const isBestClass = item.grade === 'أفضل فصل';
+                                const displayName = isBestClass ? student.name : student.name;
+                                const displaySection = isBestClass ? (student.section || '-') : (student.section || '-');
+                                
+                                reportHTML += `
+                                                <tr>
+                                    <td>${displayName}</td>
+                                    <td>${item.grade}</td>
+                                    <td>${displaySection}</td>
+                                    <td><strong>${student.total_score.toFixed(1)}</strong></td>
+                                    <td>${student.nominations_count}</td>
+                                </tr>
+`;
+                            });
+                            
+                            reportHTML += `
+            </tbody>
+        </table>
+`;
+                        }
+                    });
+                    
+                    reportHTML += `
+    </div>
+`;
+                }
+            });
+
+            // إضافة أزرار الطباعة والإغلاق
+            reportHTML += `
+    <div class="no-print" style="text-align: center; margin-top: 30px;">
+        <button onclick="window.print()" class="print-button">
+            <i style="margin-left: 8px; font-size: 18px;">🖨️</i>
+            طباعة التقرير
+        </button>
+        <button onclick="window.close()" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin: 20px 0 0 20px; box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3); transition: all 0.3s ease;">
+            <i style="margin-left: 8px; font-size: 18px;">❌</i>
+            إغلاق النافذة
+        </button>
+    </div>
+</body>
+</html>`;
+
+            return reportHTML;
+        }
+
+        // Toggle poll group visibility
+        function togglePollGroup(groupId) {
+            const content = document.getElementById('content-' + groupId);
+            const arrow = document.getElementById('arrow-' + groupId);
+            
+            if (content.classList.contains('hidden')) {
+                // Show content
+                content.classList.remove('hidden');
+                content.style.maxHeight = 'none';
+                arrow.style.transform = 'rotate(90deg)';
+                
+                // Add smooth animation
+                content.style.opacity = '0';
+                content.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    content.style.transition = 'all 0.3s ease';
+                    content.style.opacity = '1';
+                    content.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                // Hide content with animation
+                content.style.transition = 'all 0.3s ease';
+                content.style.opacity = '0';
+                content.style.transform = 'translateY(-10px)';
+                arrow.style.transform = 'rotate(0deg)';
+                
+                setTimeout(() => {
+                    content.classList.add('hidden');
+                    content.style.transition = '';
+                }, 300);
+            }
+        }
+
+        // Update poll status periodically
+        function updatePollStatus() {
+            // يمكن إضافة AJAX call هنا لتحديث حالة الدورات
+            // للوقت الحالي، سنكتفي بإعادة تحميل الصفحة كل 5 دقائق
+            setTimeout(() => {
+                if (document.querySelector('.tab-content:not(.hidden)').id === 'content-active-polls') {
+                    window.location.reload();
+                }
+            }, 300000); // 5 دقائق
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            // Start poll status updates
+            updatePollStatus();
+            
+            // Check if custom title should be shown on load  
+            // This will be handled by the form data if needed
+
+
+
+            // Typing effect
+            const typingText = document.querySelector('.typing-text');
+            if (typingText) {
+                const text = typingText.textContent;
+                typingText.textContent = '';
+                
+                let i = 0;
+                const typeWriter = () => {
+                    if (i < text.length) {
+                        typingText.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 100);
+                    }
+                };
+                typeWriter();
+            }
+
+            // File upload drag and drop
+            const fileUploadArea = document.querySelector('.file-upload-area');
+            const fileInput = document.getElementById('photoInput');
+            
+            if (fileUploadArea && fileInput) {
+                fileUploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+                
+                fileUploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+                
+                fileUploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        fileInput.files = files;
+                    }
+                });
+            }
+
+            // تعيين التواريخ الافتراضية
+            setDefaultDates();
+            
+            // إضافة تفاعلية للبطاقات الإحصائية
+            setTimeout(() => {
+                addStatsCardInteractivity();
+            }, 1000);
+
+            // إضافة مؤشرات بصرية للإحصائيات
+            addStatsIndicators();
+        });
+
+        // إضافة مؤشرات بصرية للإحصائيات
+        function addStatsIndicators() {
+            const statCards = document.querySelectorAll('.stats-card');
+            
+            statCards.forEach(card => {
+                // إضافة مؤشر حالة
+                const indicator = document.createElement('div');
+                indicator.className = 'absolute top-4 left-4 w-2 h-2 bg-white rounded-full opacity-75';
+                card.appendChild(indicator);
+                
+                // إضافة تأثير التوهج
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.02)';
+                    this.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.2)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1)';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
+<script src="/assets/js/ui-enhancements.js"></script>
+

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رقم الجلوس</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Improve touch targets on touch devices */
+        @media (pointer: coarse) {
+            .touch-target { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        }
+
+        /* Responsive max-width for the main card */
+        @media (min-width: 768px) { /* md */
+            .seat-card { max-width: 32rem; }
+        }
+        @media (min-width: 1024px) { /* lg */
+            .seat-card { max-width: 36rem; }
+        }
+
+        /* Handle long unbroken strings gracefully */
+        .break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
+    </style>
+</head>
+<body class="font-['Cairo'] bg-gradient-to-br from-blue-50 to-green-100 min-h-screen flex items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md flex flex-col items-center">
+        {% if school_settings and school_settings.school_logo %}
+            <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 mb-4 object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, 20vw" style="aspect-ratio: auto;">
+        {% else %}
+            {% if school_settings and school_settings.school_logo %}
+                <img src="/assets/images/{{ school_settings.school_logo }}" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 mb-4 object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, 20vw" style="aspect-ratio: auto;">
+            {% else %}
+                <img src="/assets/images/logo.png" alt="شعار المدرسة" class="h-24 md:h-28 lg:h-32 mb-4 object-contain" loading="eager" decoding="async" sizes="(max-width: 640px) 40vw, 20vw" style="aspect-ratio: auto;">
+            {% endif %}
+        {% endif %}
+        <h2 class="text-2xl font-bold text-blue-700 mb-2">رقم الجلوس</h2>
+        {% if seat %}
+        <div class="w-full text-center mt-4">
+            <div class="mb-2 text-lg text-gray-700 break-anywhere">الاسم: <span class="font-bold text-blue-700 break-anywhere">{{ seat.name }}</span></div>
+            <div class="mb-2 text-lg text-gray-700 break-anywhere">الرقم المدني: <span class="font-bold break-anywhere">{{ seat.civil_id }}</span></div>
+            <div class="mb-6 text-2xl font-extrabold text-green-700 bg-green-100 rounded-lg py-4">رقم الجلوس: {{ seat.seat_number }}</div>
+            <div class="grid grid-cols-1 gap-2 text-center">
+                <div class="bg-blue-50 rounded-lg p-2"><span class="font-bold text-blue-700">اللجنة الرئيسية:</span> <span class="text-lg font-bold break-anywhere">{{ seat.main_committee }}</span></div>
+                <div class="bg-purple-50 rounded-lg p-2"><span class="font-bold text-purple-700">اللجنة الفرعية:</span> <span class="text-lg font-bold break-anywhere">{{ seat.sub_committee }}</span></div>
+                <div class="bg-orange-50 rounded-lg p-2"><span class="font-bold text-orange-700">موقع اللجنة:</span> <span class="text-lg font-bold break-anywhere">{{ seat.location }}</span></div>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-red-50 text-red-700 rounded-lg p-6 text-center text-lg mt-4">
+            لم يتم العثور على رقم جلوس لهذا الرقم المدني.
+        </div>
+        {% endif %}
+        <a href="/student_home" class="mt-8 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center space-x-2 space-x-reverse touch-target" title="العودة إلى صفحة الطالب">
+            <i class="fas fa-home"></i>
+            <span>العودة إلى صفحة الطالب</span>
+        </a>
+    </div>
+</body>
+</html> 
+<script src="/assets/js/ui-enhancements.js"></script>
